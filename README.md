@@ -9,8 +9,28 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 - **Drums**: a kit of 15 synthesized 909-style voices: kick, snare, clap, rimshot, hi-hats, ride, crash, toms, cowbell, shaker, tambourine and conga. Each voice has its own step sequencer with velocity and per-step chance.
 - **Instruments**: ten synth and sampler devices modeled on Ableton Live's (Drift, Analog, Operator, Wavetable, Meld, Simpler, Sampler, Collision, Tension and Electric). Each has a piano-roll clip with scales, chords, note length, velocity and chance.
 - **Samples**: built-in samples, plus your own audio files loaded into Simpler or Sampler.
-- **Audio effects**: about 40 effects modeled on Live's, including filters, EQs, compressors, saturation and distortion, delays, reverbs, and spectral effects. Chain them per sound or on the master. Every sound also has A (reverb) and B (delay) sends.
-- **MIDI effects**: Arpeggiator, Chord, Scale, Note Length, Pitch, Random and Velocity.
+- **Effects**: effects are nodes too. Add one from the library and drop it on a wire, and it processes what flows down that wire.
+  - **Where they act**: on the main canvas, each wire runs from a node to the master, so an effect there processes the whole node. Inside a node, each wire runs from one sound to the node's center, so an effect there processes just that sound. An effect that isn't on a wire does nothing and shows as an outline.
+  - **Order**: effects on a wire run in order from the sound toward the master. Drag the middle of a wire to insert, move or reorder effects. MIDI effects always go before audio effects, as in Live.
+  - **Editing**: tap an effect to bypass it, double-tap it for its settings. Each has a Mix amount. Drag it to the bottom bar to remove it.
+  - **FX chains**: drop one effect onto another to merge them into a chain. Open the chain to see its effects on a ring, and drag one off the ring to split it out.
+  - **Audio effects**: 45, modeled on Live 12's, including some of the Max for Live devices in Live 12 Suite.
+    - Dynamics: Compressor, Glue Compressor, Multiband Dynamics, Drum Buss, Limiter, Color Limiter, Gate, Re-Enveloper
+    - EQ and filters: EQ Three, EQ Eight, Channel EQ, Auto Filter
+    - Distortion: Saturator, Overdrive, Pedal, Amp, Cabinet, Dynamic Tube, Roar, Erosion, Redux, Vinyl Distortion
+    - Delay: Delay, Echo, Filter Delay, Grain Delay, Gated Delay, Vector Delay
+    - Reverb: Reverb, Hybrid Reverb, Convolution Reverb
+    - Modulation: Chorus-Ensemble, Phaser-Flanger, Auto Pan-Tremolo
+    - Pitch and spectral: Shifter, Pitch Hack, PitchLoop89, Spectral Blur, Spectral Resonator, Spectral Time
+    - Other: Beat Repeat, Corpus, Resonators, Vocoder, Utility
+  - **MIDI effects**: 7, which change the notes before they reach the sound.
+    - Arpeggiator: up, down, up-down or random, at 1/32 to 1/4 notes, with gate and steps.
+    - Chord: adds up to three notes, each up to 24 semitones up or down.
+    - Scale: moves notes onto a root and scale.
+    - Note Length: sets every note's length, from 1/32 note to 1 bar.
+    - Pitch: transposes by up to 48 semitones.
+    - Random: randomly shifts the pitch of some notes.
+    - Velocity: reshapes velocity with drive, an output range and randomness.
 - **Modulators**: six modulators modeled on Live 12's. Each one can drive up to 8 settings on nodes, effects or the master volume, each with its own amount, which can be negative.
   - **LFO**: sine, triangle, saw up, saw down, square, random or wander waves, in Hz or synced to the tempo (1/16 note to 8 bars), with depth, offset and phase.
   - **Shaper**: loops a 16-point shape you draw, in Hz or synced to the tempo.

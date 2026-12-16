@@ -62,7 +62,7 @@ el.querySelector('.cfull').onclick=e=>{const c=C();c.full=!c.full;later();render
 el.querySelector('.clock').onclick=()=>{const c=C();c.lock=!c.lock;later();render()};
 el.querySelectorAll('.cch').forEach(b=>b.onclick=()=>chSheet(b.dataset.s));
 const vel=()=>C().full?127:100;
-const one=()=>C().lay==='one',tab=()=>C().tab||'pads',full=s=>one()&&tab()===s;
+const one=()=>C().lay!=='split',tab=()=>C().tab||'pads',full=s=>one()&&tab()===s;
 el.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{C().tab=b.dataset.t;later();render()});
 el.querySelector('.cgear').onclick=()=>{const c=C();spn.innerHTML=`<h3>Layout</h3><div class="clay"><button data-l="split" class="${one()?'':'on'}"><b>Split view</b><span>Knobs, pads and keys together on one screen</span></button><button data-l="one" class="${one()?'on':''}"><b>One screen</b><span>One controller at a time, full size, switched with tabs in the bottom bar</span></button></div><button class="ld cdone">Done</button>`;
   spn.querySelectorAll('.clay button').forEach(b=>b.onclick=()=>{c.lay=b.dataset.l;later();closeSheet();render()});spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false};

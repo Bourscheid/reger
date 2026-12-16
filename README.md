@@ -7,8 +7,21 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 ## Features
 
 - **Drums**: a kit of 15 synthesized 909-style voices: kick, snare, clap, rimshot, hi-hats, ride, crash, toms, cowbell, shaker, tambourine and conga. Each voice has its own step sequencer with velocity and per-step chance.
-- **Instruments**: ten synth and sampler devices modeled on Ableton Live's (Drift, Analog, Operator, Wavetable, Meld, Simpler, Sampler, Collision, Tension and Electric). Each has a piano-roll clip with scales, chords, note length, velocity and chance.
-- **Samples**: built-in samples, plus your own audio files loaded into Simpler or Sampler.
+- **Instruments**: ten synths and samplers modeled on Ableton Live's, each with its settings on its Device page.
+  - **Drift**: two oscillators and noise. Oscillator 1 is sine, triangle, shark tooth, saturated, saw, pulse or rectangle, with a shape control. Oscillator 2 is sine, triangle, saw or rectangle, with octave and detune. A 12 or 24 dB filter with its own envelope.
+  - **Analog**: two oscillators (sine, saw, rectangle or noise) with octave, semitone and detune. A lowpass, highpass or bandpass filter with its own envelope.
+  - **Operator**: FM synthesis with four operators (A to D) in six routings, each with a frequency ratio and level, plus a modulation envelope and a filter.
+  - **Wavetable**: two wavetable oscillators (Basics, Harmonics, Formant or Digital) with position, Classic or Shimmer unison, and a filter with its own envelope.
+  - **Meld**: two engines, each one of Basic Shapes, Swarm Saw, Harmonic FM, Square Sync or Bitgrunge, with two macros, and a filter.
+  - **Simpler**: plays one sample across the keyboard, in Classic or One-Shot mode, with start, length, loop, root note, transpose and a filter.
+  - **Sampler**: maps several samples to key zones, each with a root, low and high key. A filter with its own envelope, and an LFO to pitch and filter.
+  - **Collision**: a mallet striking a resonator: beam, marimba, string, membrane, plate, pipe or tube, with decay, material, brightness and inharmonics.
+  - **Tension**: a string played by a bow, hammer or plectrum, with damping, inharmonics and a piano, guitar, violin or generic body.
+  - **Electric**: an electric piano, with mallet, tine, damper and pickup controls.
+
+  Every instrument has an amp envelope (except the physical models: Collision, Tension and Electric) and Volume, Pan, Send A and Send B knobs. Drift, Analog, Operator, Wavetable and Meld can also play mono with glide. Velocity sets how loud each note is, and how far the filter envelope opens on instruments that have one. Any drum pad can use an instrument in place of its Drum Synth.
+- **Clips**: each instrument has a piano-roll clip. Pick a root, an octave and one of ten scales (Minor, Major, Dorian, Phrygian, Mixolydian, Harmonic minor, Minor pentatonic, Major pentatonic, Blues and Chromatic), and notes stay in the scale. Stack notes on one step for chords. Set the grid to 1/8, 1/16 or 1/32 notes and the loop to 1 to 8 bars, and edit each note's length, velocity and chance.
+- **Samples**: six built-in samples (Kalimba, Felt Keys, Vox Ah, Glass, Brass Stab and Warm Pad), plus your own audio files, which Simpler and Sampler can play. Your files are saved in the browser.
 - **Returns**: as in Live, the master has two return tracks, A (reverb) and B (delay). Every sound has Send A and Send B knobs in its Device page that set how much of it goes to each return, after its own effects. Double-tap the master to set the reverb's decay and level, and the delay's time (1/16 to 1/4 note, following the tempo), feedback and level. Modulators and the controller's knobs can drive the sends too.
 - **Effects**: effects are nodes too. Add one from the library and drop it on a wire, and it processes what flows down that wire.
   - **Where they act**: on the main canvas, each wire runs from a node to the master, so an effect there processes the whole node. Inside a node, each wire runs from one sound to the node's center, so an effect there processes just that sound. An effect that isn't on a wire does nothing and shows as an outline.

@@ -23,7 +23,15 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 - **Arrangement**: loops of 1 to 8 bars, swing grooves, quantized launching, and scenes with their own tempo.
 - **Projects**: work autosaves as you go, and you can keep several projects.
 - **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) or as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later).
-- **Controller**: an on-screen controller with pads, keys and knobs. Play your sounds by touch and record what you play into their clips.
+- **Controller**: an on-screen controller, opened from the toolbar button next to Play. It has three sections, and each one plays the sounds on a channel you pick.
+  - **Pads**: on a drums channel, pads play the kit's voices, dimmed for voices that aren't on the table. On an instrument channel, they play the notes of its scale. Two banks of 8 (A and B). Pads play at velocity 100, or 127 with Full level on.
+  - **Keys**: a piano keyboard of 13 keys in portrait and 25 in landscape, with octave − and +. Scale lock disables the keys outside the instrument's scale.
+  - **Knobs**: 8 knobs for the first sound on the channel. Drag a knob up or down to change it, or tap it to choose which device setting it controls. Reger remembers your choice for each sound.
+  - **Channels**: like MIDI channels, numbered 1 to 16. Every drum node and instrument gets one, shown as a badge on its node: drums from channel 10, instruments from channel 1. Sounds that share a channel play together. Change channels in the controller or from a node's long-press menu.
+  - **Layout**: Split view shows all three sections on one screen. One screen shows one section at a time, full size, with tabs. There you get 16 knobs, 16 pads and two rows of keys.
+  - **Record**: starts playback if it's stopped, and writes what you play into the clips while the loop runs. Drum hits land on the nearest step. Instrument notes keep their length and snap to the nearest note in the scale, replacing any note at the same step and pitch.
+
+  The controller is touch only: it doesn't take input from a hardware MIDI keyboard.
 - **Phones and tablets**: the layout works in portrait and landscape, with touch gestures.
 
 ## Running it
@@ -45,7 +53,7 @@ Opening `index.html` straight from disk (`file://`) won't fully work, because th
 | `index.html` | The app: canvas, sequencers, sound engine, effects, scenes and projects |
 | `export.js` | Export to MIDI, Ableton Live Set and DAWproject |
 | `alstpl.b64` | Gzipped Ableton Live Set template used by the `.als` export |
-| `controller.js`, `controller.css` | The on-screen controller: pads, keys, knobs and recording |
+| `controller.js`, `controller.css` | The on-screen controller: pads, keys, knobs, channels and recording |
 | `knobs.js`, `knobs.css` | Turns device sliders into knobs, matching the controls that are knobs in Live |
 
 ## Saved data

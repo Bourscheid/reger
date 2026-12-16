@@ -119,10 +119,8 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
   uiT()}
 function openCtl(){audio();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
 function closeCtl(){el.hidden=true;document.body.classList.remove('ctlo');held.forEach((_,k)=>noteUp(k));later()}
-/* channel badges on canvas nodes */
-function badges(){const c=C();chans();document.querySelectorAll('#nodes .node').forEach(b=>{const id=b.dataset.id,chs=[...new Set(Object.entries(c.ch).filter(([k])=>k.split('|')[0]===id).map(([,v])=>v))].sort((a,b)=>a-b);
-  let i=b.querySelector('.chb');if(!chs.length){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='chb';i.setAttribute('aria-hidden','true');b.append(i)}i.textContent=chs.join('·')})}
-new MutationObserver(()=>badges()).observe($('#nodes'),{childList:true});setTimeout(badges,300);
+/* channel pips on canvas nodes were removed: channels are set in group and instrument settings */
+function badges(){}
 /* toolbar button, after play */
 {const tb=$('#tbar'),pl=$('#play');if(tb){const cb=document.createElement('button');cb.id='ctlb';cb.setAttribute('aria-label','Controller');
   cb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 20v-6M11 20v-6M15 20v-6M19 20v-6M6.5 8h2M10.5 8h2"/><circle cx="16.5" cy="8" r="1.2"/></svg>';
@@ -134,5 +132,5 @@ window.__chItems=(nid,key,anchor)=>{const L=chans().filter(s=>s.nd.id===nid&&(!k
   return L.map(s=>({l:(L.length>1||key?s.name+' · ':'')+'Channel '+s.ch+' ▾',f:()=>setTimeout(()=>{const r=anchor.getBoundingClientRect();
     const used=new Set(chans().filter(x=>x.id!==s.id).map(x=>x.ch));const items=Array.from({length:16},(_,i)=>({l:`<span class="${i+1===s.ch?'on':''}${used.has(i+1)?' u':''}">${i+1}</span>`,f:()=>{C().ch[s.id]=i+1;later();badges();toast(`${s.name} → channel ${i+1}`)}}));
     ctx.classList.add('chg');N.menu(r.left+r.width/2,r.top,items);ctx.querySelectorAll('button>span').forEach(sp=>{sp.className.split(' ').filter(Boolean).forEach(c=>sp.parentNode.classList.add('c'+c))})},0)}))};
-window.__ctl={openCtl,closeCtl,chans,render};
+window.__ctl={openCtl,closeCtl,chans,render,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
 })();

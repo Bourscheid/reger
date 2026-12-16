@@ -16,6 +16,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--dr);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* group bar */
+#gbar{display:none;align-items:center;gap:8px;flex:1 1 100%;min-height:44px}
+#gbar h2{flex:1;margin:0;text-align:center;font:400 20px var(--px);text-transform:uppercase;line-height:1.1}
+#gbar h2 small{display:block;margin-top:3px;font:11px var(--mono);color:var(--mute);text-transform:none;letter-spacing:.02em}
+#gbar .lsp{width:44px;flex:none}
+body[data-view=kit] #top>:not(#gbar){display:none!important}
+body[data-view=kit] #top>#gbar{display:flex!important}
+body[data-view=kit] #stage>#scn{display:none!important}
+.csp .cnote{margin:0;font:12px/1.5 var(--mono);color:var(--mute)}
+@media (orientation:landscape) and (max-height:700px){#gbar{flex-direction:column;flex:1 1 auto}#gbar .lsp{display:none}#gbar h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}#gbar .gset{order:-1}}
+</style>
 </head>
 <body data-view="main">
 
@@ -2598,6 +2610,26 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
   g.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   edh.append(g);g.onclick=()=>{sh.hidden=false};sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.csxX'))sh.hidden=true});
   new MutationObserver(()=>{if(sec.hidden)sh.hidden=true}).observe(sec,{attributes:true,attributeFilter:['hidden']})});
+/* ---------- group bar: inside a group the top bar shows the group and its settings, and the scenes bar hides ---------- */
+{const GEAR=$('#bed .cset').innerHTML,X='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const chOpts=(cur,none)=>(none?`<option value="" disabled selected>${none}</option>`:'')+Array.from({length:16},(_,i)=>`<option value="${i+1}"${cur===i+1?' selected':''}>Channel ${i+1}</option>`).join('');
+  const gb=document.createElement('div');gb.id='gbar';gb.innerHTML=`<span class="lsp"></span><h2 id="gName"></h2><button class="rb gset" aria-label="Group settings">${GEAR}</button>`;$('#top').append(gb);
+  const gs=document.createElement('div');gs.className='csx';gs.hidden=true;
+  gs.innerHTML=`<div class="csp" role="dialog" aria-label="Group settings"><div class="row crow"><span class="lab">Channel</span><select id="gCh" class="addfx" aria-label="Group channel"></select></div><p class="cnote">The controller plays every sound in this group from this channel. An instrument can still pick its own channel in its settings.</p></div>`;document.body.append(gs);
+  const gSrc=()=>window.__ctl&&curNode?window.__ctl.chans().filter(x=>x.nd===curNode):[];
+  function gFill(){const L=gSrc(),chs=[...new Set(L.map(x=>x.ch))],sel=$('#gCh');sel.disabled=!L.length;sel.innerHTML=chOpts(chs.length===1?chs[0]:null,!L.length?'No sounds yet':chs.length>1?'Mixed':null)}
+  function gUpd(){if(document.body.dataset.view!=='kit'||!curNode)return;const T=nodeT(curNode);$('#gName').innerHTML=`${T.n}<small>Group</small>`;$('#gName').style.color=T.c}
+  gb.querySelector('.gset').onclick=()=>{gFill();gs.hidden=false};
+  gs.addEventListener('click',e=>{if(e.target===gs)gs.hidden=true});
+  $('#gCh').onchange=e=>{const v=+e.target.value;if(!v)return;gSrc().forEach(x=>window.__ctl.setCh(x.id,v));gFill();toast(`${nodeT(curNode).n} → channel ${v}`)};
+  new MutationObserver(()=>{gUpd();if(document.body.dataset.view!=='kit')gs.hidden=true}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  /* instrument settings: the instrument's own channel */
+  const bsh=$('#bed .csx'),bp=bsh.querySelector('.csp'),r=document.createElement('div');r.className='row crow';r.innerHTML=`<span class="lab">Channel</span><select id="bCh" class="addfx" aria-label="Instrument channel"></select>`;
+  bp.insertBefore(r,bp.children[1]||null);
+  const bSrc=()=>window.__ctl&&bNode?window.__ctl.chans().find(x=>x.nd===bNode&&x.key===bId):null;
+  function bFill(){const s=bSrc(),sel=$('#bCh');sel.disabled=!s;sel.innerHTML=chOpts(s?s.ch:null,s?null:'Not on the table')}
+  new MutationObserver(()=>{if(!bsh.hidden)bFill()}).observe(bsh,{attributes:true,attributeFilter:['hidden']});
+  $('#bCh').onchange=e=>{const s=bSrc(),v=+e.target.value;if(!s||!v)return;window.__ctl.setCh(s.id,v);toast(`${s.name} → channel ${v}`)}}
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=[...document.querySelectorAll('.csx')].find(x=>!x.hidden);if(o){o.hidden=true;e.stopImmediatePropagation()}},true);
 addEventListener('resize',()=>{if(!bed.hidden)buildPR();if(!ed.hidden)buildLinD()});
 [ed,bed].forEach(x=>x.addEventListener('animationend',e=>{if(e.target!==x)return;if(x===bed&&!bed.hidden)buildPR();if(x===ed&&!ed.hidden)buildLinD()}));

@@ -45,3 +45,4 @@
 
 #ctl .pad{position:relative;container-type:size}#ctl .pad .pic{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(46cqw,40cqh,72px);height:auto;aspect-ratio:1;color:var(--ink);opacity:.8;pointer-events:none}#ctl .pad .pic .ic{width:100%;height:100%}
 @container (max-height:90px){#ctl .pad .pic{left:auto;right:10px;transform:translateY(-50%);width:min(56cqh,34cqw,40px)}}
+#ctl .keys,#ctl .keys *,#ctl .pads,#ctl .pads *,#ctl .knobs,#ctl .knobs *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}

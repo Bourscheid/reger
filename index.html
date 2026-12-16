@@ -17,16 +17,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--dr);outline-off
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>
-/* group bar */
-#gbar{display:none;align-items:center;gap:8px;flex:1 1 100%;min-height:44px}
+/* group: top bar shows the group; bottom bar with Close and Instruments / Settings tabs; toolbar sits above it */
+#gbar{display:none;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px}
 #gbar h2{flex:1;margin:0;text-align:center;font:400 20px var(--px);text-transform:uppercase;line-height:1.1}
 #gbar h2 small{display:block;margin-top:3px;font:11px var(--mono);color:var(--mute);text-transform:none;letter-spacing:.02em}
-#gbar .lsp{width:44px;flex:none}
 body[data-view=kit] #top>:not(#gbar){display:none!important}
 body[data-view=kit] #top>#gbar{display:flex!important}
 body[data-view=kit] #stage>#scn{display:none!important}
-.csp .cnote{margin:0;font:12px/1.5 var(--mono);color:var(--mute)}
-@media (orientation:landscape) and (max-height:700px){#gbar{flex-direction:column;flex:1 1 auto}#gbar .lsp{display:none}#gbar h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}#gbar .gset{order:-1}}
+#gbb{display:none;z-index:19}
+body[data-view=kit] #gbb{display:flex}
+#gbb .tabs button{padding:0 14px;display:grid;place-items:center}
+body[data-view=kit] #tray{bottom:calc(82px + env(safe-area-inset-bottom))!important}
+body[data-view=kit] #tbar #back{display:none!important}
+body.gseto #tray{display:none!important}
+#gst{position:absolute;inset:0;z-index:17;background:#08080a;overflow-y:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom));--acc:#3ddc84}
+#gst[hidden]{display:none}
+#gst .sheet{max-width:560px}
+.cnote,.csp .cnote{margin:0;font:12px/1.5 var(--mono);color:var(--mute)}
+#gst .gin{flex:1;height:40px;padding:0 12px;border-radius:10px;border:1px solid #2a2f36;background:#121417;color:var(--ink);font:14px var(--mono)}
+#gst .gcol{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+#gst .gcol button{width:28px;height:28px;border-radius:50%;background:var(--sw);border:2px solid transparent;box-shadow:inset 0 0 0 2px #08080a}
+#gst .gcol button.def{background:conic-gradient(var(--sw) 0 50%,#2a2f36 0)}
+#gst .gcol button[aria-checked=true]{border-color:var(--ink)}
+#gst select{flex:1}
+#gst .gms{gap:8px}
+#gst .gtg{flex:1;height:44px;border-radius:12px;border:1px solid #2a2f36;background:#121417;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+#gst .gtg[data-tg=mute][aria-pressed=true]{background:#ffb020;color:#000;border-color:#ffb020}
+#gst .gtg[data-tg=solo][aria-pressed=true]{background:#4ea8ff;color:#000;border-color:#4ea8ff}
+#gst .gmac{display:grid;gap:8px;padding:10px 12px;border:1px solid #2a2f36;border-radius:14px;background:#0e1013}
+#gst .gmap .lab{width:auto;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none}
+#gst .gmap input{flex:0 1 120px}
+#gst .gx{width:36px;height:36px;flex:none}
+#gst .gadd{justify-self:start}
+@media (orientation:landscape) and (max-height:700px){
+  #gbar{flex-direction:column;flex:1 1 auto}#gbar h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}
+  body[data-view=kit] #tray{bottom:auto!important;right:calc(82px + env(safe-area-inset-right))!important}
+  #gst{padding:16px calc(96px + env(safe-area-inset-right)) 16px 16px}
+}
 </style>
 </head>
 <body data-view="main">
@@ -1088,7 +1115,7 @@ const typeOf=id=>TYPES.find(t=>t.id===id);
 const activeCount=n=>Object.keys(n.kit||{}).filter(k=>n.placed[k]&&!n.kit[k].mute&&hasC(n.kit[k])).length;
 const placedList=n=>Object.keys(n.kit||{}).filter(k=>n.placed[k]).map(subDef);
 const MIXC='#e2dccf',oneKey=n=>Object.keys(n.placed)[0];
-const nodeT=n=>n.type==='one'?{n:subDef(oneKey(n)).n,c:typeOf(kindOf(oneKey(n))).c}:n.type==='mix'?{n:'Mix',c:MIXC}:typeOf(n.type);
+const nodeT0=n=>n.type==='one'?{n:subDef(oneKey(n)).n,c:typeOf(kindOf(oneKey(n))).c}:n.type==='mix'?{n:'Mix',c:MIXC}:typeOf(n.type),nodeT=n=>{const T=nodeT0(n);return n&&n.grp&&n.grp.color?{...T,c:n.grp.color}:T};
 const kc=k=>typeOf(kindOf(k)).c;
 /* ---------- sound icons ---------- */
 const tomI=(rx,h)=>{const y=12-h/2;return`<ellipse cx="12" cy="${y}" rx="${rx}" ry="2.4"/><path d="M${12-rx} ${y}v${h}a${rx} 2.4 0 0 0 ${2*rx} 0v-${h}"/>`};
@@ -1143,7 +1170,7 @@ const icB=id=>ic(id)+(dupN(id)?`<em class="dn">${dupN(id)}</em>`:'');
 
 function subXY(d){const p=curNode&&curNode.placed[d.id];if(!p||p.auto)return subPos(d);return{x:CX()+p.x*Z,y:CY()+p.y*Z}}
 function renderNodes(spawnId){
-  nodesEl.innerHTML=S.nodes.map(n=>{const t=nodeT(n);return`<button class="node${n.id===spawnId?' spawn':''}${n.paused?' paused':''}${n.type==='one'?' one':''}" data-id="${n.id}" style="--c:${t.c}" aria-label="${t.n} node${n.paused?', paused':''}. Tap to play or pause, double-tap to open"><span class="core"></span>${n.type==='one'?`<span class="nic">${icB(oneKey(n))}</span>`:`<span class="nic">${ic('T_'+(n.type==='mix'?'mix':n.type))}</span>`}${n.label?`<em class="nlab">${n.label}</em>`:''}<small>${n.paused?'paused':activeCount(n)+' on'}</small></button>`}).join('');
+  nodesEl.innerHTML=S.nodes.map(n=>{const t=nodeT(n);return`<button class="node${n.id===spawnId?' spawn':''}${n.paused?' paused':''}${n.type==='one'?' one':''}" data-id="${n.id}" style="--c:${t.c}" aria-label="${t.n} node${n.paused?', paused':''}. Tap to play or pause, double-tap to open"><span class="core"></span>${n.type==='one'?`<span class="nic">${icB(oneKey(n))}</span>`:`<span class="nic">${ic('T_'+(n.type==='mix'?'mix':n.type))}</span>`}${n.label?`<em class="nlab">${String(n.label).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</em>`:''}<small>${n.paused?'paused':activeCount(n)+' on'}</small></button>`}).join('');
   placeAll();updNodes();hint()}
 function renderSubs(){
   subsEl.innerHTML=placedList(curNode).map((d,i)=>`<button class="sub" data-d="${d.id}" style="transition-delay:${i*18}ms;--sc:${kc(d.id)}" aria-label="${d.n}">${icB(d.id)}</button>`).join('');
@@ -1796,12 +1823,14 @@ function rebuildSlot(s,list){try{s.i.disconnect()}catch(e){}Object.values(s.unit
 const fsig=f=>f.id+f.t+(f.items?'['+f.items.map(i=>i.id+(i.on===false?0:1)).join('.')+']':'');
 function applySlot(s,list){const sig=list.map(([f])=>fsig(f)).join();if(sig!==s.sig){rebuildSlot(s,list);s.sig=sig}list.forEach(([f,w])=>s.units[f.id].upd(w,f))}
 const nbuses={};let mslot=null;
-function nodeBus(nid){let nb=nbuses[nid];if(!nb){nb={slot:mkSlot(),g:G(1)};nb.slot.o.connect(nb.g);nb.g.connect(out);nbuses[nid]=nb;schedSpatial()}return nb.slot.i}
+function nodeBus(nid){let nb=nbuses[nid];if(!nb){nb={slot:mkSlot(),pan:ac.createStereoPanner(),g:G(1),sa:G(0),sb:G(0)};nb.slot.o.connect(nb.pan);nb.pan.connect(nb.g);nb.g.connect(out);if(rvIn){nb.g.connect(nb.sa);nb.sa.connect(rvIn);nb.g.connect(nb.sb);nb.sb.connect(dlIn)}nbuses[nid]=nb;schedSpatial()}return nb.slot.i}
 function infl(L,x,y){const m=Math.min(W,H);return(L||[]).filter(f=>f.on!==false).map(f=>{const d=Math.hypot(clampX(f.x)-x,clampY(f.y)-y),R=f.r*m;return[f,d<R?1-d/R:0]}).filter(a=>a[1]>0)}
 function soundOff(n,sid){const p=n.placed&&n.placed[sid];if(!p)return null;if(p.auto){const q=subPos(subDef(sid));return{x:(q.x-CX())/Z,y:(q.y-CY())/Z}}return{x:(p.x),y:clampY(p.y)}}
+/* group mixer: volume, pan and sends after the group's effects; mute and solo silence the group's sounds and their own sends */
+const gx=n=>(n&&n.grp)||{},gAud=n=>{const X=gx(n);if(X.mute)return 0;if(S.nodes.some(o=>gx(o).solo)&&!X.solo)return 0;return 1},gVol=n=>gAud(n)*(gx(n).vol??1);
 function spatialUpdate(){if(!ac||!mslot)return;applySlot(mslot,[]);
-  Object.entries(nbuses).forEach(([nid,nb])=>{const n=S.nodes.find(x=>x.id===nid);if(nb.g)nb.g.gain.setTargetAtTime(n&&(n.unp||(wd&&wd.m&&wd.v==='main'&&wd.tid===nid))?0:1,ac.currentTime,.015);applySlot(nb.slot,n?chainOf(S.fx,nid,n).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])});
-  Object.entries(buses).forEach(([key,b])=>{if(!b.slot)return;const[nid,sid]=key.split(':'),n=S.nodes.find(x=>x.id===nid),o=n&&soundOff(n,sid);if(b.g)b.g.gain.setTargetAtTime(n&&((n.unps&&n.unps[sid])||(wd&&wd.m&&wd.v==='kit'&&wd.n===nid&&wd.tid===sid))?0:1,ac.currentTime,.015);applySlot(b.slot,o?chainOf(n.fx,sid,o).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])})}
+  Object.entries(nbuses).forEach(([nid,nb])=>{const n=S.nodes.find(x=>x.id===nid);if(nb.g)nb.g.gain.setTargetAtTime(n&&(n.unp||(wd&&wd.m&&wd.v==='main'&&wd.tid===nid))?0:gVol(n),ac.currentTime,.015);{const X=gx(n);if(nb.pan)nb.pan.pan.setTargetAtTime(X.pan||0,ac.currentTime,.015);if(nb.sa)nb.sa.gain.setTargetAtTime(X.sa||0,ac.currentTime,.015);if(nb.sb)nb.sb.gain.setTargetAtTime(X.sb||0,ac.currentTime,.015)}applySlot(nb.slot,n?chainOf(S.fx,nid,n).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])});
+  Object.entries(buses).forEach(([key,b])=>{if(!b.slot)return;const[nid,sid]=key.split(':'),n=S.nodes.find(x=>x.id===nid),o=n&&soundOff(n,sid);if(b.g)b.g.gain.setTargetAtTime(n&&((n.unps&&n.unps[sid])||(wd&&wd.m&&wd.v==='kit'&&wd.n===nid&&wd.tid===sid))?0:gAud(n),ac.currentTime,.015);applySlot(b.slot,o?chainOf(n.fx,sid,o).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])})}
 let spQ=false;function schedSpatial(){if(spQ)return;spQ=true;requestAnimationFrame(()=>{spQ=false;spatialUpdate()})}
 /* fx node layer */
 const arcD=(cx,cy,r,a0,a1)=>{const p=a=>[(cx+r*Math.cos(a*Math.PI/180)).toFixed(2),(cy+r*Math.sin(a*Math.PI/180)).toFixed(2)],[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`};
@@ -2019,7 +2048,7 @@ function newMod(t,x,y){const m={id:uid(),t,x,y,on:true,maps:[]};MODP[t].forEach(
   if(t==='shp')m.pts=[0,.25,.5,.75,1,.75,.5,.25,0,.5,1,.5,0,.25,.5,.25];if(t==='sm')m.pts=Array.from({length:16},(_,i)=>+(1-i/15).toFixed(2));return m}
 function modPhase(m,T){const per=m.sync==='Sync'?SYB[m.sr]*60/S.bpm:1/Math.max(.01,m.hz);return(T-(playing?songT0:0))/per+(m.ph||0)}
 function lastTrig(m,T){const a=TRG[m.id];if(!a)return null;for(let i=a.length-1;i>=0;i--)if(a[i].t<=T+1e-4)return a[i];return null}
-function modVal(m,T){if(m.on===false)return 0;
+function modVal(m,T){if(m.t==='mac')return m.v||0;if(m.on===false)return 0;
   if(m.t==='lfo'||m.t==='shp'){const P=modPhase(m,T),p=P-Math.floor(P),c=Math.floor(P);let w;
     if(m.t==='shp')w=ptsAt(m.pts,p)*2-1;
     else w=m.shape==='Triangle'?1-4*Math.abs(p-.5):m.shape==='Saw Up'?2*p-1:m.shape==='Saw Down'?1-2*p:m.shape==='Square'?(p<.5?1:-1):m.shape==='Random'?hsh(c)*2-1:m.shape==='Wander'?(()=>{const a=hsh(c)*2-1,b=hsh(c+1)*2-1,k=(1-Math.cos(Math.PI*p))/2;return a+(b-a)*k})():Math.sin(2*Math.PI*p);
@@ -2031,7 +2060,7 @@ function modVal(m,T){if(m.on===false)return 0;
   const x=m.inp==='Keytrack'?Math.max(0,Math.min(1,(tr.m-36)/60)):m.inp==='Random'?tr.rnd:tr.vel/127;return m.lo+(m.hi-m.lo)*x**m.cv}
 function modNote(nid,t,dur,vel,mm){for(const m of S.mods){if(m.src!==nid||!['em','sm','ex'].includes(m.t))continue;const a=TRG[m.id]||(TRG[m.id]=[]);a.push({t,dur,vel,m:mm,rnd:Math.random()});a.sort((x,y)=>x.t-y.t);if(a.length>16)a.shift()}}
 let MIDX=new Map();
-function rebuildMidx(){MIDX=new Map();S.mods.forEach(m=>m.maps.forEach(mp=>{const key=mp.tg==='n'?mp.n+'|'+mp.k:mp.tg==='f'?'f|'+mp.f:'m';if(!MIDX.has(key))MIDX.set(key,[]);MIDX.get(key).push([m,mp])}))}
+function rebuildMidx(){MIDX=new Map();[...S.mods,...S.nodes.flatMap(n=>gx(n).mac||[])].forEach(m=>m.maps.forEach(mp=>{const key=mp.tg==='n'?mp.n+'|'+mp.k:mp.tg==='f'?'f|'+mp.f:'m';if(!MIDX.has(key))MIDX.set(key,[]);MIDX.get(key).push([m,mp])}))}
 function modApply(v,mp,s){if(mp.tm)return tTo(Math.max(0,Math.min(1000,tFrom(v)+mp.amt*s*1000)));let r=Math.max(mp.min,Math.min(mp.max,v+mp.amt*s*(mp.max-mp.min)));if(mp.st>=1)r=Math.round(r);return r}
 const optApply=(v,mp,s)=>{const L=mp.opts,i=Math.max(0,L.findIndex(x=>x==v));return L[Math.max(0,Math.min(L.length-1,Math.round(i+mp.amt*s*(L.length-1))))]};
 function eff(obj,key,T){const L=MIDX.get(key);if(!L||!obj)return obj;const o={...obj};if(o.ip)o.ip={...o.ip};
@@ -2128,8 +2157,8 @@ ctx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dis
 addEventListener('pointerdown',e=>{if(!ctx.hidden&&!e.target.closest('#ctx'))ctx.hidden=true},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!ctx.hidden){ctx.hidden=true;e.stopImmediatePropagation()}},true);
 const LP=500;
-function dupNode(n){const c=JSON.parse(JSON.stringify(n));c.id=uid();(c.fx||[]).forEach(f=>{f.id=uid();(f.items||[]).forEach(it=>it.id=uid())});
-  c.x=clampX(n.x+64);c.y=clampY(n.y+48);S.nodes.push(c);renderNodes();schedSpatial();save();toast(`${nodeT(n).n} duplicated`)}
+function dupNode(n){const c=JSON.parse(JSON.stringify(n));c.id=uid();(c.fx||[]).forEach(f=>{f.id=uid();(f.items||[]).forEach(it=>it.id=uid())});(gx(c).mac||[]).forEach(m=>m.maps.forEach(mp=>{if(mp.n===n.id)mp.n=c.id}));
+  c.x=clampX(n.x+64);c.y=clampY(n.y+48);S.nodes.push(c);rebuildMidx();renderNodes();schedSpatial();save();toast(`${nodeT(n).n} duplicated`)}
 nodesEl.addEventListener('pointerdown',()=>{if(!nd||view!=='main'||mapM)return;const me=nd;me.lt=setTimeout(()=>{if(nd!==me||me.m)return;me.long=true;const r=me.el.getBoundingClientRect();
   menu(r.left+r.width/2,r.top,[{l:'Duplicate',f:()=>dupNode(me.n)},{l:'Detach',f:()=>detachNode(me.n)},...(window.__chItems?__chItems(me.n.id,null,me.el):[])])},LP)});
 /* long-press menus for sounds in a group, effects and modulators */
@@ -2137,7 +2166,7 @@ const lpMenu=(me,items)=>{me.long=true;const r=me.el.getBoundingClientRect();men
 subsEl.addEventListener('pointerdown',()=>{if(!sh||view!=='kit'||mapM)return;const me=sh;me.t=setTimeout(()=>{if(sh!==me||me.m)return;lpMenu(me,[{l:'Duplicate',f:()=>dupSound(me.id)},{l:'Detach',f:()=>detachSound(me.id)},...(window.__chItems&&curNode?__chItems(curNode.id,me.id,me.el):[])])},LP)});
 fxEl.addEventListener('pointerdown',()=>{if(!fd||fd.h||mapM)return;const me=fd;me.t=setTimeout(()=>{if(fd!==me||me.m)return;lpMenu(me,[{l:'Duplicate',f:()=>dupFx(me.f)},{l:'Detach',f:()=>{unwireFx(me.f);dropMaps(mp=>mp.tg==='f'&&mp.f===me.f.id);renderFx();save();toast(`${FXN[me.f.t]||'Effect'} detached`)}}])},LP)});
 mdEl.addEventListener('pointerdown',()=>{if(!mdd||mapM)return;const me=mdd;me.t=setTimeout(()=>{if(mdd!==me||me.mv)return;lpMenu(me,[{l:'Duplicate',f:()=>dupMod(me.m)},{l:'Detach',dis:!me.m.maps.length,f:()=>{me.m.maps=[];dropMaps(()=>false);toast(`${MDN[me.m.t]} unmapped`)}}])},LP)});
-function dropMaps(fn){S.mods.forEach(m=>m.maps=m.maps.filter(mp=>!fn(mp)));rebuildMidx();retUpd();schedSpatial();save()}
+function dropMaps(fn){[...S.mods,...S.nodes.flatMap(n=>gx(n).mac||[])].forEach(m=>m.maps=m.maps.filter(mp=>!fn(mp)));rebuildMidx();retUpd();schedSpatial();save()}
 function unwireFx(f){if(!f.cap)return;const L=fxLayer(),tid=f.cap,all=chainOf(L,tid),u=getU(tid);if(u&&u.h===f.id){const nx=all[all.indexOf(f)+1];setUnp(tid,{...u,h:nx?nx.id:null})}f.cap=null;delete f.ci;renum(L,tid);schedSpatial()}
 function detachNode(n){S.fx.filter(f=>f.cap===n.id).forEach(f=>{f.cap=null;delete f.ci});n.unp={h:null,ue:null};const kf=new Set((n.fx||[]).map(f=>f.id));
   dropMaps(mp=>(mp.tg==='n'&&mp.n===n.id)||(mp.tg==='f'&&kf.has(mp.f)));renderFx();toast(`${nodeT(n).n} detached`)}
@@ -2610,19 +2639,66 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
   g.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   edh.append(g);g.onclick=()=>{sh.hidden=false};sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.csxX'))sh.hidden=true});
   new MutationObserver(()=>{if(sec.hidden)sh.hidden=true}).observe(sec,{attributes:true,attributeFilter:['hidden']})});
-/* ---------- group bar: inside a group the top bar shows the group and its settings, and the scenes bar hides ---------- */
-{const GEAR=$('#bed .cset').innerHTML,X='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+/* ---------- group: the top bar shows the group, a bottom bar holds Close and the Instruments / Settings tabs, the scenes bar hides ---------- */
+{const GEAR=$('#bed .cset').innerHTML,XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  INS='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="4.6" r="2"/><circle cx="18.4" cy="15.7" r="2"/><circle cx="5.6" cy="15.7" r="2"/></svg>';
   const chOpts=(cur,none)=>(none?`<option value="" disabled selected>${none}</option>`:'')+Array.from({length:16},(_,i)=>`<option value="${i+1}"${cur===i+1?' selected':''}>Channel ${i+1}</option>`).join('');
-  const gb=document.createElement('div');gb.id='gbar';gb.innerHTML=`<span class="lsp"></span><h2 id="gName"></h2><button class="rb gset" aria-label="Group settings">${GEAR}</button>`;$('#top').append(gb);
-  const gs=document.createElement('div');gs.className='csx';gs.hidden=true;
-  gs.innerHTML=`<div class="csp" role="dialog" aria-label="Group settings"><div class="row crow"><span class="lab">Channel</span><select id="gCh" class="addfx" aria-label="Group channel"></select></div><p class="cnote">The controller plays every sound in this group from this channel. An instrument can still pick its own channel in its settings.</p></div>`;document.body.append(gs);
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const COLS=['#ff6a3d','#ffb020','#f5e663','#3ddc84','#2ec4b6','#4ea8ff','#9b7bff','#ff5fa2'];
+  const gb=document.createElement('div');gb.id='gbar';gb.innerHTML=`<h2 id="gName"></h2>`;$('#top').append(gb);
+  /* bottom bar */
+  const bb=document.createElement('div');bb.id='gbb';bb.className='bbar';bb.setAttribute('role','toolbar');bb.setAttribute('aria-label','Group');
+  bb.innerHTML=`<button class="bcl" id="gClose" aria-label="Close group" title="Close group">${XI}</button><div class="tabs" role="tablist" aria-label="Group pages"><button role="tab" data-gt="ins" aria-selected="true" aria-label="Instruments" title="Instruments">${INS}</button><button role="tab" data-gt="set" aria-selected="false" aria-label="Settings" title="Settings">${GEAR}</button></div>`;
+  document.body.append(bb);
+  /* settings screen */
+  const gst=document.createElement('div');gst.id='gst';gst.hidden=true;gst.setAttribute('role','tabpanel');gst.setAttribute('aria-label','Group settings');
+  gst.innerHTML=`<div class="sheet"><div id="gsbody" style="display:grid;gap:14px"></div></div>`;$('#stage').append(gst);
+  const pk=document.createElement('div');pk.className='csx';pk.hidden=true;pk.innerHTML=`<div class="csp" role="dialog" aria-label="Map a macro"><div id="gpk"></div></div>`;document.body.append(pk);
+  const gN=()=>curNode,X=()=>{const n=gN();if(!n.grp)n.grp={};const g=n.grp;if(!g.mac)g.mac=[0,1,2,3].map(()=>({t:'mac',v:0,maps:[]}));return g};
   const gSrc=()=>window.__ctl&&curNode?window.__ctl.chans().filter(x=>x.nd===curNode):[];
-  function gFill(){const L=gSrc(),chs=[...new Set(L.map(x=>x.ch))],sel=$('#gCh');sel.disabled=!L.length;sel.innerHTML=chOpts(chs.length===1?chs[0]:null,!L.length?'No sounds yet':chs.length>1?'Mixed':null)}
-  function gUpd(){if(document.body.dataset.view!=='kit'||!curNode)return;const T=nodeT(curNode);$('#gName').innerHTML=`${T.n}<small>Group</small>`;$('#gName').style.color=T.c}
-  gb.querySelector('.gset').onclick=()=>{gFill();gs.hidden=false};
-  gs.addEventListener('click',e=>{if(e.target===gs)gs.hidden=true});
-  $('#gCh').onchange=e=>{const v=+e.target.value;if(!v)return;gSrc().forEach(x=>window.__ctl.setCh(x.id,v));gFill();toast(`${nodeT(curNode).n} → channel ${v}`)};
-  new MutationObserver(()=>{gUpd();if(document.body.dataset.view!=='kit')gs.hidden=true}).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  const rng=(k,lab,min,max,st,v,f)=>`<div class="row"><label>${lab}</label><input type="range" data-g="${k}" min="${min}" max="${max}" step="${st}" value="${v}"><output>${f(v)}</output></div>`;
+  const FMT={vol:pc,pan:panf,sa:pc,sb:pc};
+  const sndName=(n,k)=>{const d=placedList(n).find(d=>d.id===k);return d?d.n:subDef(k).n};
+  function render(){const n=gN();if(!n)return;const g=X(),T=nodeT0(n),L=gSrc(),chs=[...new Set(L.map(x=>x.ch))];
+    let h=`<h3 class="sh">Group</h3>
+<div class="row"><label for="gNm">Name</label><input id="gNm" class="gin" maxlength="24" placeholder="${esc(T.n)}" value="${esc(n.label||'')}" autocomplete="off"></div>
+<div class="row"><span class="lab">Color</span><div class="gcol" role="radiogroup" aria-label="Group color"><button role="radio" data-col="" aria-checked="${!g.color}" aria-label="Default color" style="--sw:${T.c}" class="def"></button>${COLS.map(c=>`<button role="radio" data-col="${c}" aria-checked="${g.color===c}" aria-label="Color ${c}" style="--sw:${c}"></button>`).join('')}</div></div>
+<div class="row"><label for="gCh">Channel</label><select id="gCh" class="addfx" aria-label="Group channel"${L.length?'':' disabled'}>${chOpts(chs.length===1?chs[0]:null,!L.length?'No sounds yet':chs.length>1?'Mixed':null)}</select></div>
+<p class="cnote">The controller plays every sound in this group from this channel. An instrument can still pick its own channel in its settings.</p>
+<h3 class="sh">Mixer</h3>`+rng('vol','Volume',0,1.5,.01,g.vol??1,pc)+rng('pan','Pan',-1,1,.01,g.pan||0,panf)+rng('sa','Send A',0,1,.01,g.sa||0,pc)+rng('sb','Send B',0,1,.01,g.sb||0,pc)+
+`<p class="cnote">After the group's effects. Send A goes to the reverb return, Send B to the delay return.</p>
+<div class="row gms"><button class="gtg" data-tg="mute" aria-pressed="${!!g.mute}">Mute</button><button class="gtg" data-tg="solo" aria-pressed="${!!g.solo}">Solo</button></div>
+<h3 class="sh">Macros</h3>`;
+    g.mac.forEach((m,i)=>{h+=`<div class="gmac" data-mi="${i}">`+`<div class="row"><label>Macro ${i+1}</label><input type="range" data-mv="${i}" min="0" max="1" step="0.01" value="${m.v||0}"><output>${pc(m.v||0)}</output></div>`+
+      m.maps.map((mp,j)=>`<div class="row gmap" data-mj="${j}"><span class="lab" title="${esc(mp.lab)}">${esc(sndName(n,mp.k))} · ${esc(mp.lab0||mp.p)}</span><input type="range" data-ma="${j}" min="-1" max="1" step="0.01" value="${mp.amt}" aria-label="Amount"><output>${fmtX('sg',mp.amt)}</output><button class="rb gx" data-mx="${j}" aria-label="Remove mapping">${XI}</button></div>`).join('')+
+      (m.maps.length<8?`<button class="ld gadd" data-map="${i}">＋ Map a setting</button>`:'')+`</div>`});
+    h+=`<p class="cnote">A macro turns several settings of this group's sounds at once. Each mapping moves its setting from where it is by the amount, as the macro goes up.</p>`;
+    $('#gsbody').innerHTML=h}
+  let tab='ins';
+  function setTab(t){tab=t;bb.querySelectorAll('[data-gt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.gt===t));gst.hidden=t!=='set';document.body.classList.toggle('gseto',t==='set');if(t==='set'){if(document.body.classList.contains('libo'))$('#libb').click();render();gst.scrollTop=0}}
+  bb.addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b)setTab(b.dataset.gt)});
+  $('#gClose').onclick=()=>back();
+  function gUpd(){const k=document.body.dataset.view==='kit';if(!k){if(tab!=='ins')setTab('ins');pk.hidden=true;return}if(!curNode)return;const T=nodeT(curNode);$('#gName').innerHTML=`${esc(curNode.label||T.n)}<small>Group</small>`;$('#gName').style.color=T.c}
+  new MutationObserver(gUpd).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+  const live=()=>{schedSpatial();save()};
+  gst.addEventListener('input',e=>{const i=e.target,n=gN();if(!n)return;const g=X();
+    if(i.id==='gNm'){n.label=i.value.trim()||undefined;if(!n.label)delete n.label;renderNodes();gUpd();save();return}
+    if(i.dataset.g){g[i.dataset.g]=+i.value;i.nextElementSibling.textContent=FMT[i.dataset.g](+i.value);live();return}
+    if(i.dataset.mv!=null){g.mac[+i.dataset.mv].v=+i.value;i.nextElementSibling.textContent=pc(+i.value);save();return}
+    if(i.dataset.ma!=null){const m=g.mac[+i.closest('[data-mi]').dataset.mi],mp=m.maps[+i.dataset.ma];mp.amt=+i.value;i.nextElementSibling.textContent=fmtX('sg',mp.amt);save()}});
+  gst.addEventListener('change',e=>{if(e.target.id!=='gCh')return;const v=+e.target.value;if(!v)return;gSrc().forEach(x=>window.__ctl.setCh(x.id,v));render();toast(`${nodeT(curNode).n} → channel ${v}`)});
+  gst.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=gN(),g=X();
+    if(b.dataset.col!=null){if(b.dataset.col)g.color=b.dataset.col;else delete g.color;renderNodes();renderFx();gUpd();save();render();return}
+    if(b.dataset.tg){const k=b.dataset.tg;g[k]=!g[k];b.setAttribute('aria-pressed',g[k]);live();toast(`${nodeT(n).n} ${g[k]?(k==='mute'?'muted':'soloed'):(k==='mute'?'unmuted':'unsoloed')}`);return}
+    if(b.dataset.mx!=null){const m=g.mac[+b.closest('[data-mi]').dataset.mi];m.maps.splice(+b.dataset.mx,1);rebuildMidx();save();render();return}
+    if(b.dataset.map!=null)openPk(+b.dataset.map)});
+  /* picker: every setting of the group's sounds */
+  let PKL=[],pkM=null;
+  function openPk(i){const n=gN(),nn=nodeT(n).n;pkM=X().mac[i];PKL=[];let h=`<div class="csh"><h3>Map Macro ${i+1}</h3></div>`;
+    const L=placedList(n);if(!L.length)h+=`<p class="cnote">This group has no sounds yet.</p>`;
+    L.forEach(d=>{const tr=n.kit[d.id];if(!tr)return;h+=`<h3 class="sh">${esc(d.n)}</h3>`;let sec='';paramsOf(tr).forEach(p=>{if(p.sec!==sec){h+=(sec?'</div>':'')+`<h3 class="sh ss">${p.sec}</h3><div class="pk">`;sec=p.sec}PKL.push({tg:'n',n:n.id,k:d.id,...p,lab0:p.lab,lab:`${d.n} · ${p.sec} ${p.lab}`});h+=`<button data-pi="${PKL.length-1}">${esc(p.lab)}</button>`});if(sec)h+='</div>'});
+    h+=`<button class="ld addz" data-pc="1">Cancel</button>`;$('#gpk').innerHTML=h;pk.hidden=false}
+  pk.addEventListener('click',e=>{if(e.target===pk||e.target.closest('[data-pc]')){pk.hidden=true;return}const b=e.target.closest('[data-pi]');if(!b||!pkM)return;const x={...PKL[+b.dataset.pi]};delete x.sec;pkM.maps.push({...x,amt:.5});rebuildMidx();save();pk.hidden=true;render();toast(`Mapped to ${x.lab}`)});
   /* instrument settings: the instrument's own channel */
   const bsh=$('#bed .csx'),bp=bsh.querySelector('.csp'),r=document.createElement('div');r.className='row crow';r.innerHTML=`<span class="lab">Channel</span><select id="bCh" class="addfx" aria-label="Instrument channel"></select>`;
   bp.insertBefore(r,bp.children[1]||null);

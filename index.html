@@ -26,7 +26,9 @@ body[data-view=kit] #top>#gbar{display:flex!important}
 body[data-view=kit] #stage>#scn{display:none!important}
 #gbb{display:none;z-index:19}
 body[data-view=kit] #gbb{display:flex}
-#gbb .tabs button{padding:0 14px;display:grid;place-items:center}
+#gbar .lsp{width:44px;flex:none}
+#gbar .gset{flex:none}
+#gbar .gset[aria-pressed=true]{background:#e9e7e2;color:#000;border-color:#e9e7e2}
 body[data-view=kit] #tray{bottom:calc(82px + env(safe-area-inset-bottom))!important}
 body[data-view=kit] #tbar #back{display:none!important}
 body.gseto #tray{display:none!important}
@@ -52,7 +54,7 @@ body[data-view=kit]:not(.gseto) #stage{margin-bottom:calc(146px + env(safe-area-
 #gst .gx{width:36px;height:36px;flex:none}
 #gst .gadd{justify-self:start}
 @media (orientation:landscape) and (max-height:700px){
-  #gbar{flex-direction:column;flex:1 1 auto}#gbar h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}
+  #gbar{flex-direction:column;flex:1 1 auto}#gbar .lsp{display:none}#gbar .gset{order:-1}#gbar h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}
   body[data-view=kit] #tray{bottom:auto!important;right:calc(82px + env(safe-area-inset-right))!important}
   #gst{padding:16px calc(96px + env(safe-area-inset-right)) 16px 16px}
   body[data-view=kit]:not(.gseto) #stage{margin-bottom:0;margin-right:calc(146px + env(safe-area-inset-right))}
@@ -2643,19 +2645,18 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
   g.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   edh.append(g);g.onclick=()=>{sh.hidden=false};sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.csxX'))sh.hidden=true});
   new MutationObserver(()=>{if(sec.hidden)sh.hidden=true}).observe(sec,{attributes:true,attributeFilter:['hidden']})});
-/* ---------- group: the top bar shows the group, a bottom bar holds Close and the Instruments / Settings tabs, the scenes bar hides ---------- */
-{const GEAR=$('#bed .cset').innerHTML,XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  INS='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="4.6" r="2"/><circle cx="18.4" cy="15.7" r="2"/><circle cx="5.6" cy="15.7" r="2"/></svg>';
+/* ---------- group: the top bar shows the group and a settings cog, a bottom bar holds Close, the scenes bar hides ---------- */
+{const GEAR=$('#bed .cset').innerHTML,XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const chOpts=(cur,none)=>(none?`<option value="" disabled selected>${none}</option>`:'')+Array.from({length:16},(_,i)=>`<option value="${i+1}"${cur===i+1?' selected':''}>Channel ${i+1}</option>`).join('');
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const COLS=['#ff6a3d','#ffb020','#f5e663','#3ddc84','#2ec4b6','#4ea8ff','#9b7bff','#ff5fa2'];
-  const gb=document.createElement('div');gb.id='gbar';gb.innerHTML=`<h2 id="gName"></h2>`;$('#top').append(gb);
+  const gb=document.createElement('div');gb.id='gbar';gb.innerHTML=`<span class="lsp"></span><h2 id="gName"></h2><button class="rb gset" id="gSet" aria-label="Group settings" title="Group settings" aria-pressed="false">${GEAR}</button>`;$('#top').append(gb);
   /* bottom bar */
   const bb=document.createElement('div');bb.id='gbb';bb.className='bbar';bb.setAttribute('role','toolbar');bb.setAttribute('aria-label','Group');
-  bb.innerHTML=`<button class="bcl" id="gClose" aria-label="Close group" title="Close group">${XI}</button><div class="tabs" role="tablist" aria-label="Group pages"><button role="tab" data-gt="ins" aria-selected="true" aria-label="Instruments" title="Instruments">${INS}</button><button role="tab" data-gt="set" aria-selected="false" aria-label="Settings" title="Settings">${GEAR}</button></div>`;
+  bb.innerHTML=`<button class="bcl" id="gClose" aria-label="Close group" title="Close group">${XI}</button>`;
   document.body.append(bb);
   /* settings screen */
-  const gst=document.createElement('div');gst.id='gst';gst.hidden=true;gst.setAttribute('role','tabpanel');gst.setAttribute('aria-label','Group settings');
+  const gst=document.createElement('div');gst.id='gst';gst.hidden=true;gst.setAttribute('role','region');gst.setAttribute('aria-label','Group settings');
   gst.innerHTML=`<div class="sheet"><div id="gsbody" style="display:grid;gap:14px"></div></div>`;$('#stage').append(gst);
   const pk=document.createElement('div');pk.className='csx';pk.hidden=true;pk.innerHTML=`<div class="csp" role="dialog" aria-label="Map a macro"><div id="gpk"></div></div>`;document.body.append(pk);
   const gN=()=>curNode,X=()=>{const n=gN();if(!n.grp)n.grp={};const g=n.grp;if(!g.mac)g.mac=[0,1,2,3].map(()=>({t:'mac',v:0,maps:[]}));return g};
@@ -2679,8 +2680,8 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
     h+=`<p class="cnote">A macro turns several settings of this group's sounds at once. Each mapping moves its setting from where it is by the amount, as the macro goes up.</p>`;
     $('#gsbody').innerHTML=h}
   let tab='ins';
-  function setTab(t){tab=t;bb.querySelectorAll('[data-gt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.gt===t));gst.hidden=t!=='set';document.body.classList.toggle('gseto',t==='set');if(t==='set'){if(document.body.classList.contains('libo'))$('#libb').click();render();gst.scrollTop=0}}
-  bb.addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(b)setTab(b.dataset.gt)});
+  function setTab(t){tab=t;$('#gSet').setAttribute('aria-pressed',t==='set');gst.hidden=t!=='set';document.body.classList.toggle('gseto',t==='set');if(t==='set'){if(document.body.classList.contains('libo'))$('#libb').click();render();gst.scrollTop=0}}
+  $('#gSet').onclick=()=>setTab(tab==='set'?'ins':'set');
   $('#gClose').onclick=()=>back();
   function gUpd(){const k=document.body.dataset.view==='kit';if(!k){if(tab!=='ins')setTab('ins');pk.hidden=true;return}if(!curNode)return;const T=nodeT(curNode);$('#gName').innerHTML=`${esc(curNode.label||T.n)}<small>Group</small>`;$('#gName').style.color=T.c}
   new MutationObserver(gUpd).observe(document.body,{attributes:true,attributeFilter:['data-view']});

@@ -54,14 +54,12 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Expression Control**: turns each note's velocity or pitch, or a random value, into a setting, with min, max and curve.
 
   Effects and master volume follow a modulator continuously. Instrument settings take the modulated value when each note starts.
-- **Groups**: a node that holds several sounds, like the Drums node, is a group, as in Live. Open one to see its sounds wired to its center. While you're inside, the top bar shows the group's name and the scenes bar hides. A bottom bar holds Close (which takes you back to the table) and two icon tabs, with the toolbar floating above it:
-  - **Instruments**: the group's sounds on the canvas.
-  - **Settings**:
-    - **Name** and **Color**: rename the group and recolor its node.
-    - **Channel**: puts every sound in the group on one controller channel.
-    - **Mixer**: Volume, Pan, Send A (reverb) and Send B (delay) for the whole group, after its effects.
-    - **Mute** and **Solo**: solo one or more groups to hear only them.
-    - **Macros**: four knobs. Map each to up to 8 settings of the group's sounds, each with its own amount, to turn them all at once.
+- **Groups**: a node that holds several sounds, like the Drums node, is a group, as in Live. Open one to see its sounds wired to its center. While you're inside, the top bar shows the group's name with a settings cog on the right, the scenes bar hides, and a bottom bar holds Close (which takes you back to the table), with the toolbar floating above it. The cog opens and closes the group's settings:
+  - **Name** and **Color**: rename the group and recolor its node.
+  - **Channel**: puts every sound in the group on one controller channel.
+  - **Mixer**: Volume, Pan, Send A (reverb) and Send B (delay) for the whole group, after its effects.
+  - **Mute** and **Solo**: solo one or more groups to hear only them.
+  - **Macros**: four knobs. Map each to up to 8 settings of the group's sounds, each with its own amount, to turn them all at once.
 - **Arrangement**: loops of 1 to 8 bars, swing grooves, quantized launching, and scenes with their own tempo.
 - **Projects**: work autosaves as you go, and you can keep several projects.
 - **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) or as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later).

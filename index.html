@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Reger</title>
-<meta name="claude:search" content="A music-making table with solid halftone circle nodes, pixel type and thick curved wires with drum, bass, mids and spatial effect nodes, each preloaded with sample patterns, inspired by Reactable and rotor-style circular sequencers. Drag nodes onto the canvas and they wire themselves to a glowing master circle in the center. The Drums node opens a ring of 909-style drum voices, and each voice has a circular 4-bar step sequencer with a sweeping needle. Also known as a node-based drum machine or circular step sequencer.">
+<meta name="claude:search" content="A music-making table with solid halftone circle nodes, pixel type and thick curved wires with drum, bass, mids and spatial effect nodes, each preloaded with sample patterns, with reverb and delay returns every sound can send to, inspired by Reactable and rotor-style circular sequencers. Drag nodes onto the canvas and they wire themselves to a glowing master circle in the center. The Drums node opens a ring of 909-style drum voices, and each voice has a circular 4-bar step sequencer with a sweeping needle. Also known as a node-based drum machine or circular step sequencer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
@@ -870,7 +870,7 @@ function audio(){
   out=ac.createGain();out.gain.value=.8;
   const cp=ac.createDynamicsCompressor();cp.threshold.value=-12;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.15;
   an=ac.createAnalyser();an.fftSize=512;abuf=new Float32Array(an.fftSize);
-  mslot=mkSlot();if(ac.createStereoPanner){mpan=ac.createStereoPanner();out.connect(mpan);mpan.connect(mslot.i)}else out.connect(mslot.i);mslot.o.connect(cp);cp.connect(an);an.connect(ac.destination);
+  mslot=mkSlot();if(ac.createStereoPanner){mpan=ac.createStereoPanner();out.connect(mpan);mpan.connect(mslot.i)}else out.connect(mslot.i);mslot.o.connect(cp);cp.connect(an);an.connect(ac.destination);initReturns();
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   setTimeout(()=>{Object.keys(USR).forEach(smpBuf);const used=new Set();S.nodes.forEach(n=>Object.values(n.kit||{}).forEach(k=>{const o=k.ip||k;if(o.smp)used.add(o.smp);(o.zones||[]).forEach(z=>used.add(z.s))}));used.forEach(smpBuf)},30);
   return ac}
@@ -1222,9 +1222,12 @@ stok.addEventListener('pointerup',stEnd);stok.addEventListener('pointercancel',s
 subsEl.addEventListener('click',e=>{if(subsEl.dataset.skip){delete subsEl.dataset.skip;return}const el=e.target.closest('.sub');if(el){if(kindOf(el.dataset.d)!=='drums')openBass(curNode,el.dataset.d);else openEd(el.dataset.d)}});
 master.addEventListener('click',()=>mapM?openPick('m'):tapOr('master',toggle,()=>openMas()));
 const mas=$('#mas'),masbody=$('#masbody');
-function openMas(){const R=S.ret;masbody.innerHTML=`<h3 class="sh">Mixer</h3><div class="row"><label>Volume</label><input type="range" data-r="mv" min="0" max="1" step="0.01" value="${R.mv}"><output>${pc(R.mv)}</output></div><div class="row"><label>Pan</label><input type="range" data-r="mp" min="-1" max="1" step="0.01" value="${R.mp||0}"><output>${panf(R.mp||0)}</output></div><div class="acts"><button id="masPlay">${playing?'Stop':'Play'}</button></div><p class="note">Tap the master to play or stop; double-tap for these controls. Modulators can be mapped to the master volume.</p>`;mas.hidden=false}
-masbody.addEventListener('input',e=>{const i=e.target;if(!i.dataset.r)return;S.ret[i.dataset.r]=+i.value;i.nextElementSibling.textContent=i.dataset.r==='mp'?panf(+i.value):pc(+i.value);retUpd();save()});
-masbody.addEventListener('click',e=>{if(e.target.id==='masPlay'){toggle();e.target.textContent=playing?'Stop':'Play'}});
+function openMas(){const R=S.ret;masbody.innerHTML=`<h3 class="sh">Mixer</h3><div class="row"><label>Volume</label><input type="range" data-r="mv" min="0" max="1" step="0.01" value="${R.mv}"><output>${pc(R.mv)}</output></div><div class="row"><label>Pan</label><input type="range" data-r="mp" min="-1" max="1" step="0.01" value="${R.mp||0}"><output>${panf(R.mp||0)}</output></div><h3 class="sh">Return A · Reverb</h3><div class="row"><label>Decay</label><input type="range" data-r="rvDecay" min="0.3" max="10" step="0.1" value="${R.rvDecay}"><output>${(+R.rvDecay).toFixed(1)} s</output></div><div class="row"><label>Level</label><input type="range" data-r="rvVol" min="0" max="1" step="0.01" value="${R.rvVol}"><output>${pc(R.rvVol)}</output></div>`+
+  `<h3 class="sh">Return B · Delay</h3><div class="row"><span class="lab">Time</span><div class="seg" data-r="dlSync">${[[1,'1/16'],[2,'1/8'],[3,'3/16'],[4,'1/4']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${R.dlSync==v}">${l}</button>`).join('')}</div></div><div class="row"><label>Feedback</label><input type="range" data-r="dlFb" min="0" max="0.9" step="0.01" value="${R.dlFb}"><output>${pc(R.dlFb)}</output></div><div class="row"><label>Level</label><input type="range" data-r="dlVol" min="0" max="1" step="0.01" value="${R.dlVol}"><output>${pc(R.dlVol)}</output></div>`+
+  `<div class="acts"><button id="masPlay">${playing?'Stop':'Play'}</button></div><p class="note">Tap the master to play or stop; double-tap for these controls. Every sound sends to the returns with the Send A and Send B knobs in its Device page. Modulators can be mapped to the master volume.</p>`;mas.hidden=false}
+masbody.addEventListener('input',e=>{const i=e.target,k=i.dataset.r;if(!k)return;S.ret[k]=+i.value;i.nextElementSibling.textContent=k==='mp'?panf(+i.value):k==='rvDecay'?(+i.value).toFixed(1)+' s':pc(+i.value);retUpd();save()});
+masbody.addEventListener('change',e=>{if(e.target.dataset.r==='rvDecay'&&conv)mkIR()});
+masbody.addEventListener('click',e=>{if(e.target.id==='masPlay'){toggle();e.target.textContent=playing?'Stop':'Play';return}const b=e.target.closest('.seg[data-r] button');if(!b)return;S.ret.dlSync=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));retUpd();save()});
 $('#masClose').onclick=()=>sheetOut(mas);$('#play').addEventListener('click',toggle);
 
 /* ---------- bpm ---------- */
@@ -1267,7 +1270,7 @@ function bindCtl(el,getO,after){
       if(ld.dataset.za==='x'){o.zones.splice(+zi.dataset.z,1);save();after('zones');return}
       pickSample(id=>{if(zi)o.zones[+zi.dataset.z].s=id;else o[ld.dataset.load]=id;save();after(zi?'zones':'smp')});return}
     const b=e.target.closest('.seg[data-k] button');if(!b)return;const g=b.parentElement,k=g.dataset.k,v=b.dataset.v;getO()[k]=isNaN(+v)?v:+v;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();after(k)})}
-const DSPEC=[['Mixer',[['r','vol','Volume',0,1,.01,pc],['r','pan','Pan',-1,1,.01,panf]]],
+const DSPEC=[['Mixer',[['r','vol','Volume',0,1,.01,pc],['r','pan','Pan',-1,1,.01,panf],['r','sa','Send A',0,1,.01,pc],['r','sb','Send B',0,1,.01,pc]]],
   ['Drum Synth',[['r','tune','Transpose',-24,24,1,v=>(v>0?'+':'')+v+' st'],['r','decay','Decay',.3,2,.05,v=>(+v).toFixed(2)+'×'],['r','tone','Tone',0,1,.01,pc]]],
   ['Choke',[['sel','choke','Group',[[0,'None'],...Array.from({length:16},(_,i)=>[i+1,String(i+1)])]]]]];
 const MSPEC=[['Oscillator',[['seg','oct','Octave',[1,2,3,4,5].map(v=>[v,String(v)])]]],
@@ -1275,13 +1278,13 @@ const MSPEC=[['Oscillator',[['seg','oct','Octave',[1,2,3,4,5].map(v=>[v,String(v
   ['Envelope 2 → filter',[['r','fenv','Amount',0,1,.01,pc],['t','fdec','Decay']]],
   ['Envelope 1 (amp)',[['t','a','Attack'],['t','d','Decay'],['r','s','Sustain',0,1,.01,pc],['t','r','Release']]],
   ['Voices',[['seg','mode','Mode',[['mono','Mono'],['poly','Poly']]],['t','glide','Glide']]],
-  ['Mixer',[['r','vol','Volume',0,1,.01,pc],['r','pan','Pan',-1,1,.01,panf]]]];
+  ['Mixer',[['r','vol','Volume',0,1,.01,pc],['r','pan','Pan',-1,1,.01,panf],['r','sa','Send A',0,1,.01,pc],['r','sb','Send B',0,1,.01,pc]]]];
 
 const FQ=['r','cut','Freq',0,1,.01,v=>{const h=60*2**(v*7.5);return h<1000?Math.round(h)+' Hz':(h/1000).toFixed(1)+' kHz'}],RS=['r','q','Res',0,1,.01,pc],
   ADSR=[['t','a','Attack'],['t','d','Decay'],['r','s','Sustain',0,1,.01,pc],['t','r','Release']],L_=(k,l='Level')=>['r',k,l,0,1,.01,pc],
   STf=v=>(v>0?'+':'')+v+' st',ST=(k,l,a=-24,b=24)=>['r',k,l,a,b,1,STf],SEC=(k,l,a,b)=>['r',k,l,a,b,.05,v=>(+v).toFixed(2)+' s'],
   FT4=[['LP12','Lowpass 12'],['LP24','Lowpass 24'],['HP','Highpass'],['BP','Bandpass']],o_=a=>a.map(v=>[v,v]),
-  VOI=['Voices',[['seg','mode','Mode',[['mono','Mono'],['poly','Poly']]],['t','glide','Glide']]],MIX=['Mixer',[['r','vol','Volume',0,1,.01,pc],['r','pan','Pan',-1,1,.01,panf]]],
+  VOI=['Voices',[['seg','mode','Mode',[['mono','Mono'],['poly','Poly']]],['t','glide','Glide']]],MIX=['Mixer',[['r','vol','Volume',0,1,.01,pc],['r','pan','Pan',-1,1,.01,panf],['r','sa','Send A',0,1,.01,pc],['r','sb','Send B',0,1,.01,pc]]],
   RAT=[.5,1,2,3,4,5,6,7,8,10,12,14,16].map(v=>[v,String(v)]),opn=x=>['Oscillator '+x.toUpperCase(),[['sel','r'+x,'Coarse',RAT],L_('l'+x)]];
 const ISP={
   drift:[['Oscillator 1',[['sel','w1','Shape',[['sine','Sine'],['tri','Triangle'],['shark','Shark Tooth'],['sat','Saturated'],['saw','Saw'],['pulse','Pulse'],['rect','Rectangle']]],L_('shp','Shape'),L_('l1','Gain')]],
@@ -1504,11 +1507,13 @@ const DEV={
 const newFx2=t=>{const f={t,on:true};DEV[t].p.forEach(p=>f[p[0]]=Array.isArray(p[2])?p[2][0]:p[5]);return f};
 let rvIn,conv,rvOut,dlIn,dl,dlFb,dlOut;const buses={};
 function mkIR(){if(!ac)return;const sr=ac.sampleRate,len=Math.max(.3,S.ret.rvDecay),n=Math.floor(sr*len),b=ac.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2.5}conv.buffer=b}
-function retUpd(){if(ac){out.gain.value=S.ret.mv;if(mpan)mpan.pan.value=S.ret.mp||0}}
+function retUpd(){if(!ac)return;const R=S.ret,n=ac.currentTime;out.gain.value=R.mv;if(mpan)mpan.pan.value=R.mp||0;
+  if(rvOut){rvOut.gain.setTargetAtTime(R.rvVol,n,.02);dlOut.gain.setTargetAtTime(R.dlVol,n,.02);dlFb.gain.setTargetAtTime(R.dlFb,n,.02);dl.delayTime.setTargetAtTime(R.dlSync*60/S.bpm/4,n,.05)}}
 function initReturns(){rvIn=G(1);conv=ac.createConvolver();rvOut=G(.7);chain(rvIn,conv,rvOut,out);dlIn=G(1);dl=ac.createDelay(2);dlFb=G(.4);dlOut=G(.6);chain(dlIn,dl,dlOut,out);chain(dl,F('lowpass',4500),dlFb,dl);mkIR();retUpd()}
 function rebuild(b,tr){try{b.inp.disconnect()}catch(e){}(b.devs||[]).forEach(x=>{try{x.d.o.disconnect()}catch(e){}if(x.d.stop)try{x.d.stop()}catch(e){}});b.devs=[];let last=b.inp;
   (tr.fx||[]).forEach((f,i)=>{if(!f.on||!DEV[f.t])return;const d=DEV[f.t].mk();last.connect(d.i);last=d.o;b.devs.push({i,d})});last.connect(b.post)}
-function bus(nid,sid){const key=nid+':'+sid;let b=buses[key];if(!b){b={slot:mkSlot(),g:G(1)};b.slot.o.connect(b.g);b.g.connect(nodeBus(nid));buses[key]=b;schedSpatial()}return b.slot.i}
+function bus(nid,sid,tr){const key=nid+':'+sid;let b=buses[key];if(!b){b={slot:mkSlot(),g:G(1),sa:G(0),sb:G(0)};b.slot.o.connect(b.g);b.g.connect(nodeBus(nid));if(rvIn){b.g.connect(b.sa);b.sa.connect(rvIn);b.g.connect(b.sb);b.sb.connect(dlIn)}buses[key]=b;schedSpatial()}
+  if(tr&&b.sa){const n=ac.currentTime;b.sa.gain.setTargetAtTime(tr.sa||0,n,.01);b.sb.gain.setTargetAtTime(tr.sb||0,n,.01)}return b.slot.i}
 function fxHTML(tr){
   const sends=`<h3 class="sh">Sends</h3>`+[['sa','A · Reverb'],['sb','B · Delay']].map(([k,l])=>`<div class="row"><label>${l}</label><input type="range" data-s="${k}" min="0" max="1" step="0.01" value="${tr[k]||0}"><output>${pc(tr[k]||0)}</output></div>`).join('');
   const devs=(tr.fx||[]).map((f,i)=>{const D=DEV[f.t];return`<div class="dev${f.on?'':' off'}" data-i="${i}"><div class="dvh"><button class="don" data-a="on" aria-pressed="${f.on}" aria-label="${D.n} on or off">${f.on?'On':'Off'}</button><b>${D.n}</b><button data-a="up" aria-label="Move ${D.n} up">↑</button><button data-a="dn" aria-label="Move ${D.n} down">↓</button><button data-a="x" aria-label="Remove ${D.n}">✕</button></div>`+
@@ -2219,7 +2224,7 @@ const saveUP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(UP))}catch(e){toa
 const capturePreset=()=>JSON.parse(JSON.stringify(Object.fromEntries(PFIELDS.map(k=>[k,S[k]]))));
 function loadPreset(D,name){if(playing)stop();if(view!=='main'){view='main';document.body.dataset.view='main';curNode=null;subsEl.innerHTML=''}
   ['#ed','#bed','#fxed','#mded','#mas','#mst','#scs'].forEach(q=>{const el=$(q);if(el)el.hidden=true});closePal();
-  const d=JSON.parse(JSON.stringify(D));S.nodes=d.nodes||[];S.fx=d.fx||[];S.mods=d.mods||[];S.scenes=d.scenes||[];S.bpm=d.bpm||124;S.quant=d.quant??32;S.groove=d.groove||S.groove;S.ret={...S.ret,...(d.ret||{})};S.sceneOn=d.sceneOn||null;
+  const d=JSON.parse(JSON.stringify(D));S.nodes=d.nodes||[];S.fx=d.fx||[];S.mods=d.mods||[];S.scenes=d.scenes||[];S.bpm=d.bpm||124;S.quant=d.quant??32;S.groove=d.groove||S.groove;S.ret={...S.ret,...(d.ret||{})};if(conv){mkIR();retUpd()}S.sceneOn=d.sceneOn||null;
   sceneOn=S.sceneOn;sceneQ=null;S.nodes.forEach(n=>{if(!n.bars)n.bars=4;if(!n.fx)n.fx=[]});rebuildMidx();setBpm(S.bpm);$('#quant').value=String(S.quant);
   PX=(d.pan||{}).x||0;PY=(d.pan||{}).y||0;S.pan={x:PX,y:PY};Z=d.cz||1;setZ(Z);renderNodes();renderFx();renderMods();renderScenes();retUpd();schedSpatial();refreshUI();save()}
 const pre=$('#pre'),pres=$('#pres'),prebody=$('#prebody');

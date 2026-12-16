@@ -63,7 +63,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Keys**: a piano keyboard of 13 keys in portrait and 25 in landscape, with octave − and +. Scale lock disables the keys outside the instrument's scale.
   - **Knobs**: 8 knobs for the first sound on the channel. Drag a knob up or down to change it, or tap it to choose which device setting it controls. Reger remembers your choice for each sound.
   - **Channels**: like MIDI channels, numbered 1 to 16. Every drum node and instrument gets one: drums from channel 10, instruments from channel 1. Sounds that share a channel play together. Change channels in the controller, from a node's long-press menu, in a group's settings (which moves every sound in the group to one channel) or in an instrument's settings.
-  - **Layout**: a toggle button at the top right switches between two layouts. One controller at a time, the default, shows one section full size, with tabs: 16 knobs, 16 pads or two rows of keys. All controllers in one screen shows knobs, pads and keys together.
+  - **Layout**: a toggle button at the top right switches between two layouts. One controller at a time, the default, shows one section full size, with tabs: 16 knobs, 16 pads or two rows of keys. All controllers in one screen shows knobs, pads and keys together, with one row of 4 knobs and 1–4 and 5–8 tabs to switch rows.
   - **Record**: starts playback if it's stopped, and writes what you play into the clips while the loop runs. Drum hits land on the nearest step. Instrument notes keep their length and snap to the nearest note in the scale, replacing any note at the same step and pitch.
 
   The controller is touch only: it doesn't take input from a hardware MIDI keyboard.

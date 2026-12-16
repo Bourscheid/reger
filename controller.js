@@ -40,7 +40,7 @@ function degOf(k,m){const L=sc(k),base=12*(k.oct+1)+k.key,max=L.length*2;let r=m
 /* ---------- UI ---------- */
 const el=document.createElement('section');el.id='ctl';el.hidden=true;el.setAttribute('aria-label','Controller');
 el.innerHTML=`<div class="ctop"><span class="ctsp"></span><h2 class="cttl">Controller</h2><button class="cgear clayt" aria-pressed="false"></button></div><div class="cbody">
-<div class="csec ck"><div class="chd"><b>Knobs</b><button class="cch" data-s="knobs"></button><span class="cnote"></span></div><div class="knobs"></div></div>
+<div class="csec ck"><div class="chd"><b>Knobs</b><button class="cch" data-s="knobs"></button><div class="seg cbank ckpg" role="group" aria-label="Knob row"><button data-k="0" aria-label="Knobs 1 to 4">1–4</button><button data-k="1" aria-label="Knobs 5 to 8">5–8</button></div><span class="cnote"></span></div><div class="knobs"></div></div>
 <div class="csec cp"><div class="chd"><b>Pads</b><button class="cch" data-s="pads"></button><div class="seg cbank"><button data-b="0">A</button><button data-b="1">B</button></div><button class="cfull" aria-pressed="false">Full level</button></div><div class="pads"></div></div>
 <div class="csec cky"><div class="chd"><b>Keys</b><button class="cch" data-s="keys"></button><button class="clock" aria-pressed="false">Scale lock</button><div class="coctb"><button class="coD" aria-label="Octave down">−</button><button class="coU" aria-label="Octave up">+</button></div></div><div class="keysw"><div class="keys k2"></div><div class="keys k1"></div></div></div>
 </div>
@@ -59,7 +59,8 @@ el.querySelector('.crec').onclick=()=>{recOn=!recOn;if(recOn&&!N.playing)$('#pla
 el.querySelector('.cclose').onclick=()=>closeCtl();
 el.querySelector('.coD').onclick=()=>{const c=C();c.oct=Math.max(-1,c.oct-1);later();render()};
 el.querySelector('.coU').onclick=()=>{const c=C();c.oct=Math.min(7,c.oct+1);later();render()};
-el.querySelectorAll('.cbank button').forEach(b=>b.onclick=()=>{C().bank=+b.dataset.b;later();render()});
+el.querySelectorAll('.cbank:not(.ckpg) button').forEach(b=>b.onclick=()=>{C().bank=+b.dataset.b;later();render()});
+el.querySelectorAll('.ckpg button').forEach(b=>b.onclick=()=>{C().kpg=+b.dataset.k;later();render()});
 el.querySelector('.cfull').onclick=e=>{const c=C();c.full=!c.full;later();render()};
 el.querySelector('.clock').onclick=()=>{const c=C();c.lock=!c.lock;later();render()};
 el.querySelectorAll('.cch').forEach(b=>b.onclick=()=>chSheet(b.dataset.s));
@@ -102,12 +103,13 @@ function mapSheet(i){const K=knobParams();if(!K)return;spn.innerHTML=`<h3>Knob K
   spn.querySelectorAll('.cpo').forEach(b=>b.onclick=()=>{const c=C();const arr=(c.km[K.id]||K.ps.map(p=>p&&p.p)).slice();arr[i]=b.dataset.p;c.km[K.id]=arr;later();closeSheet();render()});
   spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false}
 function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const b=el.querySelector(`.cch[data-s="${sx}"]`),ch=secCh(sx);b.innerHTML=`<i>${ch}</i>${chName(ch)}`});
-  el.querySelectorAll('.cbank button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===c.bank));
+  el.querySelectorAll('.cbank:not(.ckpg) button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===c.bank));el.querySelectorAll('.ckpg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===(c.kpg||0)));
   el.querySelector('.cfull').setAttribute('aria-pressed',!!c.full);el.querySelector('.clock').setAttribute('aria-pressed',!!c.lock);
   el.dataset.lay=one()?'one':'split';layUI();el.dataset.tab=tab();el.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab()));el.querySelector('.cttl').textContent=one()?{knobs:'Knobs',pads:'Pads',keys:'Keys'}[tab()]:'Controller';
   /* knobs */
   const K=knobParams(),kn=el.querySelector('.knobs');el.querySelector('.cnote').textContent=K?subDef(K.ks.key).n:'';
-  kn.innerHTML=Array.from({length:full('knobs')?16:8},(_,i)=>{const p=K&&K.ps[i];if(!p)return`<div class="kb off"><span class="kd"></span><em>K${i+1}</em></div>`;const v=K.tr[p.p],f=(v-p.min)/(p.max-p.min||1);
+  /* all controllers in one screen: one row of 4 knobs, paged with the 1–4 / 5–8 tabs */
+  kn.innerHTML=Array.from({length:full('knobs')?16:8},(_,i)=>i).filter(i=>full('knobs')||one()||Math.floor(i/4)===(c.kpg||0)).map(i=>{const p=K&&K.ps[i];if(!p)return`<div class="kb off"><span class="kd"></span><em>K${i+1}</em></div>`;const v=K.tr[p.p],f=(v-p.min)/(p.max-p.min||1);
     return`<button class="kb" data-i="${i}" style="--f:${Math.max(0,Math.min(1,f))}" aria-label="K${i+1}: ${p.lab} ${fmt(p,v)}"><span class="kd"><i></i></span><em>${p.lab}</em><small>${fmt(p,v)}</small></button>`}).join('');
   kn.querySelectorAll('.kb[data-i]').forEach(b=>{const i=+b.dataset.i;let st=null;
     b.onpointerdown=e=>{const K2=knobParams();const p=K2.ps[i];st={y:e.clientY,x:e.clientX,v:K2.tr[p.p],p,tr:K2.tr,moved:false};b.setPointerCapture(e.pointerId)};

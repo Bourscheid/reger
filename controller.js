@@ -39,7 +39,7 @@ function degOf(k,m){const L=sc(k),base=12*(k.oct+1)+k.key,max=L.length*2;let r=m
   let d=o*L.length+i;while(d<0)d+=L.length;while(d>max)d-=L.length;return d}
 /* ---------- UI ---------- */
 const el=document.createElement('section');el.id='ctl';el.hidden=true;el.setAttribute('aria-label','Controller');
-el.innerHTML=`<div class="ctop"><span class="ctsp"></span><h2 class="cttl">Controller</h2><button class="cgear" aria-label="Controller settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="cbody">
+el.innerHTML=`<div class="ctop"><span class="ctsp"></span><h2 class="cttl">Controller</h2><button class="cgear clayt" aria-pressed="false"></button></div><div class="cbody">
 <div class="csec ck"><div class="chd"><b>Knobs</b><button class="cch" data-s="knobs"></button><span class="cnote"></span></div><div class="knobs"></div></div>
 <div class="csec cp"><div class="chd"><b>Pads</b><button class="cch" data-s="pads"></button><div class="seg cbank"><button data-b="0">A</button><button data-b="1">B</button></div><button class="cfull" aria-pressed="false">Full level</button></div><div class="pads"></div></div>
 <div class="csec cky"><div class="chd"><b>Keys</b><button class="cch" data-s="keys"></button><button class="clock" aria-pressed="false">Scale lock</button><div class="coctb"><button class="coD" aria-label="Octave down">−</button><button class="coU" aria-label="Octave up">+</button></div></div><div class="keysw"><div class="keys k2"></div><div class="keys k1"></div></div></div>
@@ -66,8 +66,12 @@ el.querySelectorAll('.cch').forEach(b=>b.onclick=()=>chSheet(b.dataset.s));
 const vel=()=>C().full?127:100;
 const one=()=>C().lay!=='split',tab=()=>C().tab||'pads',full=s=>one()&&tab()===s;
 el.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{C().tab=b.dataset.t;later();render()});
-el.querySelector('.cgear').onclick=()=>{const c=C();spn.innerHTML=`<h3>Layout</h3><div class="clay"><button data-l="split" class="${one()?'':'on'}"><b>Split view</b><span>Knobs, pads and keys together on one screen</span></button><button data-l="one" class="${one()?'on':''}"><b>One screen</b><span>One controller at a time, full size, switched with tabs in the bottom bar</span></button></div><button class="ld cdone">Done</button>`;
-  spn.querySelectorAll('.clay button').forEach(b=>b.onclick=()=>{c.lay=b.dataset.l;later();closeSheet();render()});spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false};
+/* layout toggle: the icon shows the current layout; tapping switches to the other */
+const LAYN={one:'One controller at a time',split:'All controllers in one screen'};
+const LAYI={one:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.5"/></svg>',
+  split:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="4.5" rx="1.5"/><rect x="4.5" y="9.75" width="15" height="4.5" rx="1.5"/><rect x="4.5" y="16" width="15" height="4.5" rx="1.5"/></svg>'};
+function layUI(){const b=el.querySelector('.clayt'),k=one()?'one':'split',o=one()?'split':'one';b.innerHTML=LAYI[k];b.setAttribute('aria-pressed',String(!one()));b.setAttribute('aria-label',`Layout: ${LAYN[k]}. Tap for ${LAYN[o].toLowerCase()}`);b.title=LAYN[k]}
+el.querySelector('.clayt').onclick=()=>{const c=C();c.lay=one()?'split':'one';later();render();toast(LAYN[one()?'one':'split'])};
 /* channel sheet: pick where a section sends, and set each instrument's channel */
 function chSheet(sec){const L=chans(),cur=secCh(sec),lab={knobs:'Knobs',pads:'Pads',keys:'Keys'}[sec];
   const used=[...new Set(L.map(s=>s.ch))].sort((a,b)=>a-b);
@@ -100,7 +104,7 @@ function mapSheet(i){const K=knobParams();if(!K)return;spn.innerHTML=`<h3>Knob K
 function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const b=el.querySelector(`.cch[data-s="${sx}"]`),ch=secCh(sx);b.innerHTML=`<i>${ch}</i>${chName(ch)}`});
   el.querySelectorAll('.cbank button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===c.bank));
   el.querySelector('.cfull').setAttribute('aria-pressed',!!c.full);el.querySelector('.clock').setAttribute('aria-pressed',!!c.lock);
-  el.dataset.lay=one()?'one':'split';el.dataset.tab=tab();el.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab()));el.querySelector('.cttl').textContent=one()?{knobs:'Knobs',pads:'Pads',keys:'Keys'}[tab()]:'Controller';
+  el.dataset.lay=one()?'one':'split';layUI();el.dataset.tab=tab();el.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab()));el.querySelector('.cttl').textContent=one()?{knobs:'Knobs',pads:'Pads',keys:'Keys'}[tab()]:'Controller';
   /* knobs */
   const K=knobParams(),kn=el.querySelector('.knobs');el.querySelector('.cnote').textContent=K?subDef(K.ks.key).n:'';
   kn.innerHTML=Array.from({length:full('knobs')?16:8},(_,i)=>{const p=K&&K.ps[i];if(!p)return`<div class="kb off"><span class="kd"></span><em>K${i+1}</em></div>`;const v=K.tr[p.p],f=(v-p.min)/(p.max-p.min||1);

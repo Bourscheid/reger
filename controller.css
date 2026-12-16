@@ -37,7 +37,6 @@
 #ctl[data-lay=one][data-tab=pads] .pads{flex:1;grid-auto-rows:1fr}#ctl[data-lay=one][data-tab=pads] .pad{aspect-ratio:auto;min-height:64px}
 #ctl[data-lay=one][data-tab=keys] .keysw{flex:1}#ctl[data-lay=one][data-tab=keys] .keys{flex:1;height:auto;min-height:140px}
 #ctl[data-lay=one][data-tab=knobs] .knobs{gap:14px 6px;align-content:start}
-#ctl .clay{display:flex;flex-direction:column;gap:8px}#ctl .clay button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:12px;border:1px solid #2a2f36;background:#1a1d22;color:var(--ink);text-align:left}#ctl .clay button b{font:600 14px var(--mono)}#ctl .clay button span{font:400 12px var(--mono);color:var(--mute)}#ctl .clay button.on{border-color:#e9e7e2;box-shadow:inset 0 0 0 1px #e9e7e2}
 @media (orientation:landscape) and (max-height:700px){#ctl .ctop{padding:8px calc(84px + env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}#ctl .cgear{width:40px;height:40px}#ctl .ctsp{width:40px}
 #ctl[data-lay=one] .cbody{display:flex;flex-direction:column}#ctl .ctabs{margin:auto 0 0;flex-direction:column}#ctl .ctabs button{padding:0 8px;font-size:11px}
 #ctl[data-lay=one][data-tab=knobs] .knobs{grid-template-columns:repeat(8,1fr)}#ctl[data-lay=one][data-tab=pads] .pad{min-height:0;padding:6px 8px}#ctl[data-lay=one][data-tab=pads] .pads{gap:6px}#ctl[data-lay=one][data-tab=keys] .keys{min-height:0}}
@@ -46,3 +45,4 @@
 #ctl .pad{position:relative;container-type:size}#ctl .pad .pic{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(46cqw,40cqh,72px);height:auto;aspect-ratio:1;color:var(--ink);opacity:.8;pointer-events:none}#ctl .pad .pic .ic{width:100%;height:100%}
 @container (max-height:90px){#ctl .pad .pic{left:auto;right:10px;transform:translateY(-50%);width:min(56cqh,34cqw,40px)}}
 #ctl .keys,#ctl .keys *,#ctl .pads,#ctl .pads *,#ctl .knobs,#ctl .knobs *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+#ctl .clayt[aria-pressed=true]{background:#e9e7e2;color:#000;border-color:#e9e7e2}

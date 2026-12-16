@@ -1,0 +1,138 @@
+/* Node music canvas: controller (MIDI channels, keys, pads, knobs, recording) */
+(()=>{const N=window.__NC;if(!N)return;const $=s=>document.querySelector(s);{const l=document.createElement('link');l.rel='stylesheet';l.href='controller.css';document.head.append(l)}{const l=document.createElement('link');l.rel='stylesheet';l.href='knobs.css';document.head.append(l);const k=document.createElement('script');k.src='knobs.js';document.body.append(k)}
+const {kindOf,subDef,baseOf,midiOf,toast,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS}=N;
+const PADD=['kick','snare','clap','rim','ch','oh','tl','crash','tm','th','ride','cow','shk','tamb','conga'];
+const GMN={kick:36,rim:37,snare:38,clap:39,ch:42,tl:45,oh:46,tm:47,crash:49,th:50,ride:51,tamb:54,cow:56,conga:63,shk:70};
+const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],nn=m=>NOTE[m%12]+(Math.floor(m/12)-2);
+const C=()=>{const S=N.S;if(!S.ctl)S.ctl={};const c=S.ctl;c.ch=c.ch||{};c.km=c.km||{};if(c.oct==null)c.oct=3;if(c.bank==null)c.bank=0;return c};
+let saveT=0;const later=()=>{clearTimeout(saveT);saveT=setTimeout(save,300)};
+/* ---------- channels ---------- */
+function sources(){const L=[];N.S.nodes.forEach(nd=>{if(!nd.kit)return;const ks=Object.keys(nd.kit);
+  if(ks.some(k=>kindOf(k)==='drums'))L.push({id:nd.id+'|drums',nd,drum:true,name:nd.type==='mix'?'Mix drums':'Drums'});
+  ks.filter(k=>kindOf(k)!=='drums'&&(nd.placed&&nd.placed[k])).forEach(k=>L.push({id:nd.id+'|'+k,nd,key:k,drum:false,name:nd.kit[k].pn||subDef(k).n}))});return L}
+function chans(){const c=C(),L=sources(),used=new Set();L.forEach(s=>{if(c.ch[s.id])used.add(c.ch[s.id])});
+  L.forEach(s=>{if(c.ch[s.id])return;const order=s.drum?[10,11,12,13,14,15,16,1,2,3,4,5,6,7,8,9]:[1,2,3,4,5,6,7,8,9,11,12,13,14,15,16];
+    const ch=order.find(x=>!used.has(x))||(s.drum?10:1);c.ch[s.id]=ch;used.add(ch)});
+  const ids=new Set(L.map(s=>s.id));Object.keys(c.ch).forEach(k=>{if(!ids.has(k))delete c.ch[k]});
+  L.forEach(s=>s.ch=c.ch[s.id]);return L}
+const onCh=ch=>chans().filter(s=>s.ch===ch);
+const chName=ch=>{const L=onCh(ch);return L.length?L.map(s=>s.name).join(' + '):'empty'};
+function defCh(kind){const L=chans();if(!L.length)return 1;if(kind==='pads'){const d=L.find(s=>s.drum);return(d||L[0]).ch}const i=L.find(s=>!s.drum);return(i||L[0]).ch}
+const secCh=k=>{const c=C();if(!c[k+'Ch']||!onCh(c[k+'Ch']).length)c[k+'Ch']=defCh(k);return c[k+'Ch']};
+/* ---------- sound ---------- */
+const now=()=>audio().currentTime+.005;
+const tickNow=()=>N.tk-(N.nt-N.ac.currentTime)/td();
+function drumFor(src,m){const k=Object.keys(GMN).find(x=>GMN[x]===m);if(!k)return null;const keys=Object.keys(src.nd.kit).filter(x=>baseOf(x)===k);return keys.find(x=>src.nd.placed&&src.nd.placed[x])||keys[0]||null}
+function trigDrum(src,key,vel){if(!key||!src.nd.kit[key])return;hit(src.nd,key,now(),vel);rec({src,key,vel})}
+function startNote(src,m,vel){const n0=src.nd.kit[src.key],t=now(),n=eff(n0,src.nd.id+'|'+src.key,t);const vh=voice(n,t,8,hz(m),vel,bus(src.nd.id,src.key,n));return{vh,src,m,vel,t0:N.playing?tickNow():null}}
+function endNote(h){if(!h)return;const ac=N.ac;if(h.vh&&h.vh.p){try{const t=ac.currentTime,r=Math.max(.04,Math.min(1.5,(h.src.nd.kit[h.src.key].r)||.15));h.vh.p.cancelScheduledValues(t);h.vh.p.setValueAtTime(h.vh.p.value,t);h.vh.p.setTargetAtTime(0,t,r/4)}catch(e){}}
+  if(h.t0!=null)rec({src:h.src,m:h.m,vel:h.vel,t0:h.t0,t1:tickNow()})}
+/* ---------- recording ---------- */
+let recOn=false;
+function rec(e){if(!recOn||!N.playing)return;const nd=e.src.nd;const bars=nd.bars||4,NBt=bars*32;
+  if(e.key){const k=nd.kit[e.key],div=32/k.res,pt=((tickNow()%NBt)+NBt)%NBt,i=Math.round(pt/div)%(k.res*bars);k.steps[i]=Math.max(k.steps[i]||0,e.vel);if(k.chance)k.chance[i]=1;nd.placed=nd.placed||{};if(!nd.placed[e.key])nd.placed[e.key]={auto:1}}
+  else{const k=nd.kit[e.src.key],div=32/k.res,NB=k.res*bars,s=Math.round((((e.t0%NBt)+NBt)%NBt)/div)%NB,len=Math.max(1,Math.min(NB,Math.round((e.t1-e.t0)/div))),deg=degOf(k,e.m);if(deg==null)return;
+    k.notes=k.notes.filter(o=>!(o.s===s&&o.deg===deg));k.notes.push({id:Math.random().toString(36).slice(2,9),s,len,deg,vel:e.vel,chance:1})}
+  later();try{refreshUI()}catch(_){}}
+function degOf(k,m){const L=sc(k),base=12*(k.oct+1)+k.key,max=L.length*2;let r=m-base,o=Math.floor(r/12),pc=((r%12)+12)%12;
+  let i=L.indexOf(pc);if(i<0){let best=0;L.forEach((v,j)=>{if(Math.abs(v-pc)<Math.abs(L[best]-pc))best=j});i=best}
+  let d=o*L.length+i;while(d<0)d+=L.length;while(d>max)d-=L.length;return d}
+/* ---------- UI ---------- */
+const el=document.createElement('section');el.id='ctl';el.hidden=true;el.setAttribute('aria-label','Controller');
+el.innerHTML=`<div class="ctop"><span class="ctsp"></span><h2 class="cttl">Controller</h2><button class="cgear" aria-label="Controller settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div><div class="cbody">
+<div class="csec ck"><div class="chd"><b>Knobs</b><button class="cch" data-s="knobs"></button><span class="cnote"></span></div><div class="knobs"></div></div>
+<div class="csec cp"><div class="chd"><b>Pads</b><button class="cch" data-s="pads"></button><div class="seg cbank"><button data-b="0">A</button><button data-b="1">B</button></div><button class="cfull" aria-pressed="false">Full level</button></div><div class="pads"></div></div>
+<div class="csec cky"><div class="chd"><b>Keys</b><button class="cch" data-s="keys"></button><button class="clock" aria-pressed="false">Scale lock</button><div class="coctb"><button class="coD" aria-label="Octave down">−</button><button class="coU" aria-label="Octave up">+</button></div></div><div class="keysw"><div class="keys k2"></div><div class="keys k1"></div></div></div>
+</div>
+<div class="bbar cbar" role="toolbar" aria-label="Controller"><button class="bcl cclose" aria-label="Close controller"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="bcl cplay" aria-label="Play"></button><button class="bcl crec" aria-label="Record" aria-pressed="false"><i></i></button><div class="seg ctabs" role="tablist"><button data-t="knobs" role="tab" aria-label="Knobs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l3.5-3.5"/><path d="M5 20l1.5-1.5M19 20l-1.5-1.5"/></svg></button><button data-t="pads" role="tab" aria-label="Pads"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button><button data-t="keys" role="tab" aria-label="Keys"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M12 4v16M16 4v16"/><rect x="6.5" y="4" width="3" height="9" rx=".5" fill="currentColor"/><rect x="14.5" y="4" width="3" height="9" rx=".5" fill="currentColor"/></svg></button></div></div>
+<div class="csheet" hidden><div class="csbg"></div><div class="cspn"></div></div>`;
+document.body.append(el);
+const sheet=el.querySelector('.csheet'),spn=el.querySelector('.cspn');
+const closeSheet=()=>{sheet.hidden=true};el.querySelector('.csbg').onclick=closeSheet;
+const PLAY='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',STOP='<svg viewBox="0 0 20 20" width="20" height="20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+function uiT(){const p=el.querySelector('.cplay');p.innerHTML=N.playing?STOP:PLAY;p.setAttribute('aria-label',N.playing?'Stop':'Play');const r=el.querySelector('.crec');r.classList.toggle('on',recOn);r.setAttribute('aria-pressed',recOn)}
+setInterval(()=>{if(!el.hidden)uiT()},300);
+el.querySelector('.cplay').onclick=()=>{$('#play').click();setTimeout(uiT,50)};
+el.querySelector('.crec').onclick=()=>{recOn=!recOn;if(recOn&&!N.playing)$('#play').click();toast(recOn?'Recording: what you play goes into the clips':'Recording off');setTimeout(uiT,50)};
+el.querySelector('.cclose').onclick=()=>closeCtl();
+el.querySelector('.coD').onclick=()=>{const c=C();c.oct=Math.max(-1,c.oct-1);later();render()};
+el.querySelector('.coU').onclick=()=>{const c=C();c.oct=Math.min(7,c.oct+1);later();render()};
+el.querySelectorAll('.cbank button').forEach(b=>b.onclick=()=>{C().bank=+b.dataset.b;later();render()});
+el.querySelector('.cfull').onclick=e=>{const c=C();c.full=!c.full;later();render()};
+el.querySelector('.clock').onclick=()=>{const c=C();c.lock=!c.lock;later();render()};
+el.querySelectorAll('.cch').forEach(b=>b.onclick=()=>chSheet(b.dataset.s));
+const vel=()=>C().full?127:100;
+const one=()=>C().lay==='one',tab=()=>C().tab||'pads',full=s=>one()&&tab()===s;
+el.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{C().tab=b.dataset.t;later();render()});
+el.querySelector('.cgear').onclick=()=>{const c=C();spn.innerHTML=`<h3>Layout</h3><div class="clay"><button data-l="split" class="${one()?'':'on'}"><b>Split view</b><span>Knobs, pads and keys together on one screen</span></button><button data-l="one" class="${one()?'on':''}"><b>One screen</b><span>One controller at a time, full size, switched with tabs in the bottom bar</span></button></div><button class="ld cdone">Done</button>`;
+  spn.querySelectorAll('.clay button').forEach(b=>b.onclick=()=>{c.lay=b.dataset.l;later();closeSheet();render()});spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false};
+/* channel sheet: pick where a section sends, and set each instrument's channel */
+function chSheet(sec){const L=chans(),cur=secCh(sec),lab={knobs:'Knobs',pads:'Pads',keys:'Keys'}[sec];
+  const used=[...new Set(L.map(s=>s.ch))].sort((a,b)=>a-b);
+  spn.innerHTML=`<h3>${lab} send to</h3><div class="cchs">${used.map(ch=>`<button class="cco${ch===cur?' on':''}" data-c="${ch}"><b>${ch}</b><span>${chName(ch)}</span></button>`).join('')||'<p class="cmt">Add an instrument to the canvas first.</p>'}</div>
+  <h3>Instrument channels</h3><div class="cins">${L.map(s=>`<div class="cin"><span>${s.name}</span><button data-i="${s.id}" data-d="-1" aria-label="Lower channel">−</button><b>${s.ch}</b><button data-i="${s.id}" data-d="1" aria-label="Raise channel">+</button></div>`).join('')}</div>
+  <p class="cmt">Instruments that share a channel play together.</p><button class="ld cdone">Done</button>`;
+  spn.querySelectorAll('.cco').forEach(b=>b.onclick=()=>{C()[sec+'Ch']=+b.dataset.c;later();closeSheet();render()});
+  spn.querySelectorAll('.cin button').forEach(b=>b.onclick=()=>{const c=C();c.ch[b.dataset.i]=((c.ch[b.dataset.i]-1+(+b.dataset.d)+16)%16)+1;later();badges();chSheet(sec)});
+  spn.querySelector('.cdone').onclick=()=>{closeSheet();render()};sheet.hidden=false}
+/* pads */
+function padList(){const ch=secCh('pads'),L=onCh(ch),F=full('pads'),b=F?0:C().bank;const d=L.find(s=>s.drum),ins=L.find(s=>!s.drum);
+  return Array.from({length:F?16:8},(_,i)=>{const j=b*8+i;if(d){const base=PADD[j];if(!base)return{lab:'',off:1};const k=drumFor(d,GMN[base]);const pl=k&&d.nd.placed&&d.nd.placed[k];return{lab:subDef(base).s||subDef(base).n,go:()=>trigDrum(d,k,vel()),src:d,dim:!pl}}
+    if(ins){const k=ins.nd.kit[ins.key],m=midiOf(k,j);return{lab:nn(m),m,src:ins}}return{lab:'',off:1}})}
+/* keys */
+function keyList(up){const base=12*(C().oct+1)+(up?12*Math.round((nKeys()-1)/12):0),ch=secCh('keys'),L=onCh(ch),ins=L.find(s=>!s.drum),k=ins&&ins.nd.kit[ins.key],sca=k?sc(k).map(v=>(v+k.key)%12):null;
+  return Array.from({length:nKeys()},(_,i)=>{const m=base+i,bl=[1,3,6,8,10].includes(m%12);return{m,bl,out:!!(C().lock&&sca&&!sca.includes(m%12))}})}
+const held=new Map();
+const LS=matchMedia('(orientation:landscape)'),nKeys=()=>LS.matches?25:13;LS.addEventListener('change',()=>{if(!el.hidden)render()});
+function noteDown(ch,m,pid){const L=onCh(ch),hs=[];L.forEach(s=>{if(s.drum){trigDrum(s,drumFor(s,m),vel())}else hs.push(startNote(s,m,vel()))});held.set(pid,hs)}
+function noteUp(pid){const hs=held.get(pid);if(hs)hs.forEach(endNote);held.delete(pid)}
+window.addEventListener('pointerup',e=>noteUp(e.pointerId));window.addEventListener('pointercancel',e=>noteUp(e.pointerId));
+/* knobs */
+function knobSrc(){const L=onCh(secCh('knobs'));const s=L.find(x=>!x.drum)||L[0];if(!s)return null;if(s.drum){const k=Object.keys(s.nd.kit).find(x=>kindOf(x)==='drums'&&s.nd.placed&&s.nd.placed[x])||Object.keys(s.nd.kit).find(x=>kindOf(x)==='drums');return{s,key:k}}return{s,key:s.key}}
+function knobParams(){const ks=knobSrc();if(!ks)return null;const tr=ks.s.nd.kit[ks.key],all=paramsOf(tr).filter(p=>!p.tm&&!p.ip&&typeof tr[p.p]==='number');const id=ks.s.nd.id+'|'+ks.key,km=C().km[id];
+  const ps=Array.from({length:full('knobs')?16:8},(_,i)=>{const want=km&&km[i];return(want&&all.find(p=>p.p===want))||all[i]||null});return{ks,tr,all,ps,id}}
+const fmt=(p,v)=>{const a=Math.abs(v);return(a>=100?Math.round(v):a>=10?v.toFixed(1):v.toFixed(2)).replace(/\.0+$/,'')};
+function mapSheet(i){const K=knobParams();if(!K)return;spn.innerHTML=`<h3>Knob K${i+1}</h3><div class="cprm">${K.all.map(p=>`<button class="cpo${K.ps[i]&&K.ps[i].p===p.p?' on':''}" data-p="${p.p}"><small>${p.sec}</small>${p.lab}</button>`).join('')}</div><button class="ld cdone">Done</button>`;
+  spn.querySelectorAll('.cpo').forEach(b=>b.onclick=()=>{const c=C();const arr=(c.km[K.id]||K.ps.map(p=>p&&p.p)).slice();arr[i]=b.dataset.p;c.km[K.id]=arr;later();closeSheet();render()});
+  spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false}
+function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const b=el.querySelector(`.cch[data-s="${sx}"]`),ch=secCh(sx);b.innerHTML=`<i>${ch}</i>${chName(ch)}`});
+  el.querySelectorAll('.cbank button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===c.bank));
+  el.querySelector('.cfull').setAttribute('aria-pressed',!!c.full);el.querySelector('.clock').setAttribute('aria-pressed',!!c.lock);
+  el.dataset.lay=one()?'one':'split';el.dataset.tab=tab();el.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab()));el.querySelector('.cttl').textContent=one()?{knobs:'Knobs',pads:'Pads',keys:'Keys'}[tab()]:'Controller';
+  /* knobs */
+  const K=knobParams(),kn=el.querySelector('.knobs');el.querySelector('.cnote').textContent=K?subDef(K.ks.key).n:'';
+  kn.innerHTML=Array.from({length:full('knobs')?16:8},(_,i)=>{const p=K&&K.ps[i];if(!p)return`<div class="kb off"><span class="kd"></span><em>K${i+1}</em></div>`;const v=K.tr[p.p],f=(v-p.min)/(p.max-p.min||1);
+    return`<button class="kb" data-i="${i}" style="--f:${Math.max(0,Math.min(1,f))}" aria-label="K${i+1}: ${p.lab} ${fmt(p,v)}"><span class="kd"><i></i></span><em>${p.lab}</em><small>${fmt(p,v)}</small></button>`}).join('');
+  kn.querySelectorAll('.kb[data-i]').forEach(b=>{const i=+b.dataset.i;let st=null;
+    b.onpointerdown=e=>{const K2=knobParams();const p=K2.ps[i];st={y:e.clientY,x:e.clientX,v:K2.tr[p.p],p,tr:K2.tr,moved:false};b.setPointerCapture(e.pointerId)};
+    b.onpointermove=e=>{if(!st)return;const d=(st.y-e.clientY)+(e.clientX-st.x)*.5;if(Math.abs(d)>4)st.moved=true;if(!st.moved)return;const p=st.p;let v=st.v+d/160*(p.max-p.min);v=Math.max(p.min,Math.min(p.max,v));if(p.st)v=Math.round(v/p.st)*p.st;st.tr[p.p]=+v.toFixed(4);
+      const f=(v-p.min)/(p.max-p.min||1);b.style.setProperty('--f',f);b.querySelector('small').textContent=fmt(p,v);later()};
+    b.onpointerup=()=>{if(st&&!st.moved)mapSheet(i);st=null}});
+  /* pads */
+  const P=padList(),pe=el.querySelector('.pads');pe.innerHTML=P.map((p,i)=>`<button class="pad${p.off?' off':''}${p.dim?' dim':''}" data-i="${i}" ${p.off?'disabled':''}><em>${full('pads')?(i<8?'A':'B')+(i%8+1):(c.bank?'B':'A')+(i+1)}</em><b>${p.lab}</b></button>`).join('');
+  pe.querySelectorAll('.pad').forEach(b=>{const p=P[+b.dataset.i];b.onpointerdown=e=>{e.preventDefault();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);if(p.go)p.go();else if(p.m!=null){held.set(e.pointerId,[startNote(p.src,p.m,vel())])}}});
+  /* keys */
+  const lane=(ke,KL)=>{const wh=KL.filter(k=>!k.bl).length;let wi=0;
+  ke.innerHTML=KL.map(k=>{const L=k.m%12===0?nn(k.m):NOTE[k.m%12];if(!k.bl){const h=`<button class="wk${k.out?' out':''}" data-m="${k.m}" style="left:${wi/wh*100}%;width:${100/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`;wi++;return h}return`<button class="bk${k.out?' out':''}" data-m="${k.m}" style="left:${(wi-.32)/wh*100}%;width:${64/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`}).join('');
+  ke.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(b.classList.contains('out'))return;b.classList.add('dn');const pid=e.pointerId;noteDown(secCh('keys'),+b.dataset.m,pid);const up=ev=>{if(ev.pointerId!==pid)return;b.classList.remove('dn');window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}})};
+  lane(el.querySelector('.keys.k1'),keyList(false));const k2=el.querySelector('.keys.k2');if(full('keys'))lane(k2,keyList(true));else k2.innerHTML='';
+  uiT()}
+function openCtl(){audio();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
+function closeCtl(){el.hidden=true;document.body.classList.remove('ctlo');held.forEach((_,k)=>noteUp(k));later()}
+/* channel badges on canvas nodes */
+function badges(){const c=C();chans();document.querySelectorAll('#nodes .node').forEach(b=>{const id=b.dataset.id,chs=[...new Set(Object.entries(c.ch).filter(([k])=>k.split('|')[0]===id).map(([,v])=>v))].sort((a,b)=>a-b);
+  let i=b.querySelector('.chb');if(!chs.length){if(i)i.remove();return}if(!i){i=document.createElement('i');i.className='chb';i.setAttribute('aria-hidden','true');b.append(i)}i.textContent=chs.join('·')})}
+new MutationObserver(()=>badges()).observe($('#nodes'),{childList:true});setTimeout(badges,300);
+/* toolbar button, after play */
+{const tb=$('#tbar'),pl=$('#play');if(tb){const cb=document.createElement('button');cb.id='ctlb';cb.setAttribute('aria-label','Controller');
+  cb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 20v-6M11 20v-6M15 20v-6M19 20v-6M6.5 8h2M10.5 8h2"/><circle cx="16.5" cy="8" r="1.2"/></svg>';
+  if(pl&&pl.parentNode===tb)pl.after(cb);else tb.append(cb);cb.onclick=openCtl}}
+
+/* channel items for the long-press menus on nodes and on sounds inside a group */
+const ctx=$('#ctx');if(ctx)new MutationObserver(()=>{if(ctx.hidden)ctx.classList.remove('chg')}).observe(ctx,{attributes:true,attributeFilter:['hidden']});
+window.__chItems=(nid,key,anchor)=>{const L=chans().filter(s=>s.nd.id===nid&&(!key||(kindOf(key)==='drums'?s.drum:s.key===key)));
+  return L.map(s=>({l:(L.length>1||key?s.name+' · ':'')+'Channel '+s.ch+' ▾',f:()=>setTimeout(()=>{const r=anchor.getBoundingClientRect();
+    const used=new Set(chans().filter(x=>x.id!==s.id).map(x=>x.ch));const items=Array.from({length:16},(_,i)=>({l:`<span class="${i+1===s.ch?'on':''}${used.has(i+1)?' u':''}">${i+1}</span>`,f:()=>{C().ch[s.id]=i+1;later();badges();toast(`${s.name} → channel ${i+1}`)}}));
+    ctx.classList.add('chg');N.menu(r.left+r.width/2,r.top,items);ctx.querySelectorAll('button>span').forEach(sp=>{sp.className.split(' ').filter(Boolean).forEach(c=>sp.parentNode.classList.add('c'+c))})},0)}))};
+window.__ctl={openCtl,closeCtl,chans,render};
+})();

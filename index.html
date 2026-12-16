@@ -29,6 +29,8 @@ body[data-view=kit] #gbb{display:flex}
 #gbar .lsp{width:44px;flex:none}
 #gbar .gset{flex:none}
 #gbar .gset[aria-pressed=true]{background:#e9e7e2;color:#000;border-color:#e9e7e2}
+#gbb .gmixb{margin-left:auto}
+#gbb .gmixb[aria-pressed=true]{background:#e9e7e2;color:#000;border-color:#e9e7e2}
 body[data-view=kit] #tray{bottom:calc(82px + env(safe-area-inset-bottom))!important}
 body[data-view=kit] #tbar #back{display:none!important}
 body.gseto #tray{display:none!important}
@@ -39,8 +41,8 @@ body[data-view=kit]:not(.gseto) #stage{margin-bottom:calc(146px + env(safe-area-
 #gst .sheet{max-width:560px}
 .cnote,.csp .cnote{margin:0;font:12px/1.5 var(--mono);color:var(--mute)}
 #gst .gin{flex:1;height:40px;padding:0 12px;border-radius:10px;border:1px solid #2a2f36;background:#121417;color:var(--ink);font:14px var(--mono)}
-#gst .gcol{display:flex;flex-wrap:wrap;gap:5px;flex:1}
-#gst .gcol button{width:28px;height:28px;border-radius:50%;background:var(--sw);border:2px solid transparent;box-shadow:inset 0 0 0 2px #08080a}
+#gst .gcol{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+#gst .gcol button{width:25px;height:25px;border-radius:50%;background:var(--sw);border:2px solid transparent;box-shadow:inset 0 0 0 2px #08080a}
 #gst .gcol button.def{background:conic-gradient(var(--sw) 0 50%,#2a2f36 0)}
 #gst .gcol button[aria-checked=true]{border-color:var(--ink)}
 #gst select{flex:1}
@@ -57,6 +59,7 @@ body[data-view=kit]:not(.gseto) #stage{margin-bottom:calc(146px + env(safe-area-
   #gbar{flex-direction:column;flex:1 1 auto}#gbar .lsp{display:none}#gbar .gset{order:-1}#gbar h2{writing-mode:vertical-rl;transform:rotate(180deg);font-size:16px}
   body[data-view=kit] #tray{bottom:auto!important;right:calc(82px + env(safe-area-inset-right))!important}
   #gst{padding:16px calc(96px + env(safe-area-inset-right)) 16px 16px}
+  #gbb .gmixb{margin:auto 0 0}
   body[data-view=kit]:not(.gseto) #stage{margin-bottom:0;margin-right:calc(146px + env(safe-area-inset-right))}
 }
 </style>
@@ -2645,7 +2648,7 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
   g.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   edh.append(g);g.onclick=()=>{sh.hidden=false};sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.csxX'))sh.hidden=true});
   new MutationObserver(()=>{if(sec.hidden)sh.hidden=true}).observe(sec,{attributes:true,attributeFilter:['hidden']})});
-/* ---------- group: the top bar shows the group and a settings cog, a bottom bar holds Close, the scenes bar hides ---------- */
+/* ---------- group: the top bar shows the group and a settings cog (name, color, channel), the bottom bar holds Close and a knob button (mixer, mute/solo, macros), the scenes bar hides ---------- */
 {const GEAR=$('#bed .cset').innerHTML,XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const chOpts=(cur,none)=>(none?`<option value="" disabled selected>${none}</option>`:'')+Array.from({length:16},(_,i)=>`<option value="${i+1}"${cur===i+1?' selected':''}>Channel ${i+1}</option>`).join('');
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2653,7 +2656,7 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
   const gb=document.createElement('div');gb.id='gbar';gb.innerHTML=`<span class="lsp"></span><h2 id="gName"></h2><button class="rb gset" id="gSet" aria-label="Group settings" title="Group settings" aria-pressed="false">${GEAR}</button>`;$('#top').append(gb);
   /* bottom bar */
   const bb=document.createElement('div');bb.id='gbb';bb.className='bbar';bb.setAttribute('role','toolbar');bb.setAttribute('aria-label','Group');
-  bb.innerHTML=`<button class="bcl" id="gClose" aria-label="Close group" title="Close group">${XI}</button>`;
+  bb.innerHTML=`<button class="bcl" id="gClose" aria-label="Close group" title="Close group">${XI}</button><button class="bcl gmixb" id="gMix" aria-label="Group mixer and macros" title="Mixer and macros" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l3.5-3.5"/><path d="M5 20l1.5-1.5M19 20l-1.5-1.5"/></svg></button>`;
   document.body.append(bb);
   /* settings screen */
   const gst=document.createElement('div');gst.id='gst';gst.hidden=true;gst.setAttribute('role','region');gst.setAttribute('aria-label','Group settings');
@@ -2669,19 +2672,19 @@ Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){ret
 <div class="row"><label for="gNm">Name</label><input id="gNm" class="gin" maxlength="24" placeholder="${esc(T.n)}" value="${esc(n.label||'')}" autocomplete="off"></div>
 <div class="row"><span class="lab">Color</span><div class="gcol" role="radiogroup" aria-label="Group color"><button role="radio" data-col="" aria-checked="${!g.color}" aria-label="Default color" style="--sw:${T.c}" class="def"></button>${COLS.map(c=>`<button role="radio" data-col="${c}" aria-checked="${g.color===c}" aria-label="Color ${c}" style="--sw:${c}"></button>`).join('')}</div></div>
 <div class="row"><label for="gCh">Channel</label><select id="gCh" class="addfx" aria-label="Group channel"${L.length?'':' disabled'}>${chOpts(chs.length===1?chs[0]:null,!L.length?'No sounds yet':chs.length>1?'Mixed':null)}</select></div>
-<p class="cnote">The controller plays every sound in this group from this channel. An instrument can still pick its own channel in its settings.</p>
-<h3 class="sh">Mixer</h3>`+rng('vol','Volume',0,1.5,.01,g.vol??1,pc)+rng('pan','Pan',-1,1,.01,g.pan||0,panf)+rng('sa','Send A',0,1,.01,g.sa||0,pc)+rng('sb','Send B',0,1,.01,g.sb||0,pc)+
+<p class="cnote">The controller plays every sound in this group from this channel. An instrument can still pick its own channel in its settings.</p>`;
+    if(tab==='mix')h=`<h3 class="sh">Mixer</h3>`+rng('vol','Volume',0,1.5,.01,g.vol??1,pc)+rng('pan','Pan',-1,1,.01,g.pan||0,panf)+rng('sa','Send A',0,1,.01,g.sa||0,pc)+rng('sb','Send B',0,1,.01,g.sb||0,pc)+
 `<p class="cnote">After the group's effects. Send A goes to the reverb return, Send B to the delay return.</p>
 <div class="row gms"><button class="gtg" data-tg="mute" aria-pressed="${!!g.mute}">Mute</button><button class="gtg" data-tg="solo" aria-pressed="${!!g.solo}">Solo</button></div>
 <h3 class="sh">Macros</h3>`;
-    g.mac.forEach((m,i)=>{h+=`<div class="gmac" data-mi="${i}">`+`<div class="row"><label>Macro ${i+1}</label><input type="range" data-mv="${i}" min="0" max="1" step="0.01" value="${m.v||0}"><output>${pc(m.v||0)}</output></div>`+
+    if(tab==='mix')g.mac.forEach((m,i)=>{h+=`<div class="gmac" data-mi="${i}">`+`<div class="row"><label>Macro ${i+1}</label><input type="range" data-mv="${i}" min="0" max="1" step="0.01" value="${m.v||0}"><output>${pc(m.v||0)}</output></div>`+
       m.maps.map((mp,j)=>`<div class="row gmap" data-mj="${j}"><span class="lab" title="${esc(mp.lab)}">${esc(sndName(n,mp.k))} · ${esc(mp.lab0||mp.p)}</span><input type="range" data-ma="${j}" min="-1" max="1" step="0.01" value="${mp.amt}" aria-label="Amount"><output>${fmtX('sg',mp.amt)}</output><button class="rb gx" data-mx="${j}" aria-label="Remove mapping">${XI}</button></div>`).join('')+
       (m.maps.length<8?`<button class="ld gadd" data-map="${i}">＋ Map a setting</button>`:'')+`</div>`});
-    h+=`<p class="cnote">A macro turns several settings of this group's sounds at once. Each mapping moves its setting from where it is by the amount, as the macro goes up.</p>`;
+    if(tab==='mix')h+=`<p class="cnote">A macro turns several settings of this group's sounds at once. Each mapping moves its setting from where it is by the amount, as the macro goes up.</p>`;
     $('#gsbody').innerHTML=h}
   let tab='ins';
-  function setTab(t){tab=t;$('#gSet').setAttribute('aria-pressed',t==='set');gst.hidden=t!=='set';document.body.classList.toggle('gseto',t==='set');if(t==='set'){if(document.body.classList.contains('libo'))$('#libb').click();render();gst.scrollTop=0}}
-  $('#gSet').onclick=()=>setTab(tab==='set'?'ins':'set');
+  function setTab(t){tab=t;$('#gSet').setAttribute('aria-pressed',t==='set');$('#gMix').setAttribute('aria-pressed',t==='mix');gst.hidden=t==='ins';gst.setAttribute('aria-label',t==='mix'?'Group mixer and macros':'Group settings');document.body.classList.toggle('gseto',t!=='ins');if(t!=='ins'){if(document.body.classList.contains('libo'))$('#libb').click();render();gst.scrollTop=0}}
+  $('#gSet').onclick=()=>setTab(tab==='set'?'ins':'set');$('#gMix').onclick=()=>setTab(tab==='mix'?'ins':'mix');
   $('#gClose').onclick=()=>back();
   function gUpd(){const k=document.body.dataset.view==='kit';if(!k){if(tab!=='ins')setTab('ins');pk.hidden=true;return}if(!curNode)return;const T=nodeT(curNode);$('#gName').innerHTML=`${esc(curNode.label||T.n)}<small>Group</small>`;$('#gName').style.color=T.c}
   new MutationObserver(gUpd).observe(document.body,{attributes:true,attributeFilter:['data-view']});

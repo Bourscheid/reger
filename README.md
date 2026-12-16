@@ -59,7 +59,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 - **Projects**: work autosaves as you go, and you can keep several projects.
 - **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) or as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later).
 - **Controller**: an on-screen controller, opened from the toolbar button next to Play. It has three sections, and each one plays the sounds on a channel you pick.
-  - **Pads**: on a drums channel, pads play the kit's voices, dimmed for voices that aren't on the table. On an instrument channel, they play the notes of its scale. Two banks of 8 (A and B). Pads play at velocity 100, or 127 with Full level on.
+  - **Pads**: on a drums channel, pads play the kit's voices, dimmed for voices that aren't on the table. On an instrument channel, they play the notes of its scale and show the instrument's icon. Two banks of 8 (A and B). Pads play at velocity 100, or 127 with Full level on.
   - **Keys**: a piano keyboard of 13 keys in portrait and 25 in landscape, with octave − and +. Scale lock disables the keys outside the instrument's scale.
   - **Knobs**: 8 knobs for the first sound on the channel. Drag a knob up or down to change it, or tap it to choose which device setting it controls. Reger remembers your choice for each sound.
   - **Channels**: like MIDI channels, numbered 1 to 16. Every drum node and instrument gets one: drums from channel 10, instruments from channel 1. Sounds that share a channel play together. Change channels in the controller, from a node's long-press menu, in a group's settings (which moves every sound in the group to one channel) or in an instrument's settings.

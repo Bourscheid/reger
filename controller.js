@@ -78,7 +78,7 @@ function chSheet(sec){const L=chans(),cur=secCh(sec),lab={knobs:'Knobs',pads:'Pa
 /* pads */
 function padList(){const ch=secCh('pads'),L=onCh(ch),F=full('pads'),b=F?0:C().bank;const d=L.find(s=>s.drum),ins=L.find(s=>!s.drum);
   return Array.from({length:F?16:8},(_,i)=>{const j=b*8+i;if(d){const base=PADD[j];if(!base)return{lab:'',off:1};const k=drumFor(d,GMN[base]);const pl=k&&d.nd.placed&&d.nd.placed[k];return{lab:subDef(base).s||subDef(base).n,go:()=>trigDrum(d,k,vel()),src:d,dim:!pl}}
-    if(ins){const k=ins.nd.kit[ins.key],m=midiOf(k,j);return{lab:nn(m),m,src:ins}}return{lab:'',off:1}})}
+    if(ins){const k=ins.nd.kit[ins.key],m=midiOf(k,j);return{lab:nn(m),m,src:ins,ic:ins.key}}return{lab:'',off:1}})}
 /* keys */
 function keyList(up){const base=12*(C().oct+1)+(up?12*Math.round((nKeys()-1)/12):0),ch=secCh('keys'),L=onCh(ch),ins=L.find(s=>!s.drum),k=ins&&ins.nd.kit[ins.key],sca=k?sc(k).map(v=>(v+k.key)%12):null;
   return Array.from({length:nKeys()},(_,i)=>{const m=base+i,bl=[1,3,6,8,10].includes(m%12);return{m,bl,out:!!(C().lock&&sca&&!sca.includes(m%12))}})}
@@ -109,7 +109,7 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
       const f=(v-p.min)/(p.max-p.min||1);b.style.setProperty('--f',f);b.querySelector('small').textContent=fmt(p,v);later()};
     b.onpointerup=()=>{if(st&&!st.moved)mapSheet(i);st=null}});
   /* pads */
-  const P=padList(),pe=el.querySelector('.pads');pe.innerHTML=P.map((p,i)=>`<button class="pad${p.off?' off':''}${p.dim?' dim':''}" data-i="${i}" ${p.off?'disabled':''}><em>${full('pads')?(i<8?'A':'B')+(i%8+1):(c.bank?'B':'A')+(i+1)}</em><b>${p.lab}</b></button>`).join('');
+  const P=padList(),pe=el.querySelector('.pads');pe.innerHTML=P.map((p,i)=>`<button class="pad${p.off?' off':''}${p.dim?' dim':''}" data-i="${i}" ${p.off?'disabled':''}><em>${full('pads')?(i<8?'A':'B')+(i%8+1):(c.bank?'B':'A')+(i+1)}</em><b>${p.lab}</b>${p.ic&&N.ic?`<span class="pic" title="${subDef(p.ic).n}">${N.ic(p.ic)}</span>`:''}</button>`).join('');
   pe.querySelectorAll('.pad').forEach(b=>{const p=P[+b.dataset.i];b.onpointerdown=e=>{e.preventDefault();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);if(p.go)p.go();else if(p.m!=null){held.set(e.pointerId,[startNote(p.src,p.m,vel())])}}});
   /* keys */
   const lane=(ke,KL)=>{const wh=KL.filter(k=>!k.bl).length;let wi=0;

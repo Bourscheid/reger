@@ -1,12 +1,12 @@
-/* Node music canvas: export (MIDI, Ableton Live Set, DAWproject) */
-(()=>{const N=window.__NC,$=s=>document.querySelector(s),{kindOf,subDef,baseOf,midiOf,pjFlush,toast}=N;
+/* Reger: export (MIDI, Ableton Live Set, DAWproject) */
+(()=>{const N=window.__REGER,$=s=>document.querySelector(s),{kindOf,subDef,baseOf,midiOf,pjFlush,toast}=N;
 /* ---------- export the open project: MIDI, Ableton Live Set, DAWproject ---------- */
 
 const GM={kick:36,rim:37,snare:38,clap:39,ch:42,tl:45,oh:46,tm:47,crash:49,th:50,ride:51,tamb:54,cow:56,conga:63,shk:70};
 const xEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 const xFmt=x=>Number.isInteger(x)?String(x):String(+x.toFixed(6));
-const pjName=()=>{const p=N.PJ.find(p=>p.id===N.PJCURID);return(p&&p.n)||'Node canvas'};
-const fileBase=()=>pjName().replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'Node canvas';
+const pjName=()=>{const p=N.PJ.find(p=>p.id===N.PJCURID);return(p&&p.n)||'Reger'};
+const fileBase=()=>pjName().replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,' ').trim()||'Reger';
 /* the tracks: every instrument sound is a track; each node's drums share one track (GM drum notes, like a Drum Rack) */
 function expTracks(){const S=N.S,T=[];
   S.nodes.forEach(nd=>{if(!nd.kit)return;const keys=Object.keys(nd.kit).filter(k=>nd.placed&&nd.placed[k]),bars=nd.bars||4;
@@ -85,8 +85,8 @@ function toDawproject(G){let n=0;const id=()=>'id'+(n++),vel=v=>(v/127).toFixed(
   const struct=G.tracks.map((t,i)=>`<Track contentType="notes" loaded="true" id="${tid[i]}" name="${xEsc(t.name)}">${chan(cid[i],1)}</Track>`).join('')+`<Track contentType="audio notes" loaded="true" id="${mT}" name="Master">${chan(mC,0)}</Track>`;
   const arr=`<Arrangement id="${id()}"><Lanes timeUnit="beats" id="${id()}">${G.tracks.map((t,i)=>`<Lanes track="${tid[i]}" id="${id()}"><Clips id="${id()}">${t.song.length?`<Clip time="0.0" duration="${xFmt(G.len)}" playStart="0.0" name="${xEsc(t.name)}"><Notes id="${id()}">${nts(t.song)}</Notes></Clip>`:''}</Clips></Lanes>`).join('')}</Lanes></Arrangement>`;
   const scn=`<Scenes>${G.sec.map(r=>`<Scene id="${id()}" name="${xEsc(r.name)}"><Lanes id="${id()}">${G.tracks.map((t,i)=>{const c=t.slots[G.sec.indexOf(r)];return`<ClipSlot track="${tid[i]}" hasStop="true" id="${id()}">${c?`<Clip time="0.0" duration="${xFmt(c.len)}" playStart="0.0" loopStart="0.0" loopEnd="${xFmt(c.len)}" name="${xEsc(t.name)}"><Notes id="${id()}">${nts(c.notes)}</Notes></Clip>`:''}</ClipSlot>`}).join('')}</Lanes></Scene>`).join('')}</Scenes>`;
-  const proj=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project version="1.0"><Application name="Node music canvas" version="1.0"/><Transport><Tempo max="666.000000" min="20.000000" unit="bpm" value="${G.bpm.toFixed(6)}" id="${id()}" name="Tempo"/><TimeSignature denominator="4" numerator="4" id="${id()}"/></Transport><Structure>${struct}</Structure>${arr}${scn}</Project>`;
-  const meta=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<MetaData><Title>${xEsc(G.name)}</Title><Comment>Made with Node music canvas</Comment></MetaData>`;
+  const proj=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project version="1.0"><Application name="Reger" version="1.0"/><Transport><Tempo max="666.000000" min="20.000000" unit="bpm" value="${G.bpm.toFixed(6)}" id="${id()}" name="Tempo"/><TimeSignature denominator="4" numerator="4" id="${id()}"/></Transport><Structure>${struct}</Structure>${arr}${scn}</Project>`;
+  const meta=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<MetaData><Title>${xEsc(G.name)}</Title><Comment>Made with Reger</Comment></MetaData>`;
   return zipStore([['project.xml',proj],['metadata.xml',meta]])}
 window.__exp={expSong,toMidi,toAls,toDawproject};
 /* ---- export sheet ---- */

@@ -795,7 +795,9 @@ body.libo #libp #trayMsg{display:none}body.libo #toast{top:calc(env(safe-area-in
 <script>
 {
 const $=s=>document.querySelector(s);
-const KEY='nodecanvas.v5',TPL=128,R0=96,R1=172;
+/* storage moved from the old 'nodecanvas.*' keys to 'reger.*': copy anything saved under the old names once */
+try{['v5','presets','projects','curProject'].forEach(k=>{const v=localStorage.getItem('nodecanvas.'+k);if(v!=null&&localStorage.getItem('reger.'+k)==null)localStorage.setItem('reger.'+k,v)})}catch(e){}
+const KEY='reger.v5',TPL=128,R0=96,R1=172;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TYPES=[{id:'snd',n:'Sounds',c:'#b88cff',on:1},{id:'drums',n:'Drums',c:'#ff6a3d',on:1},{id:'inst',n:'Instruments',c:'#3d7bff',on:1},{id:'afx',n:'Audio Effects',c:'#ff4fa3',on:1},{id:'mfx',n:'MIDI Effects',c:'#ffc93d',on:1},{id:'mod',n:'Modulators',c:'#3ddc84',on:1}];
 const DRUMS=[['kick','Kick','Kick',0],['snare','Snare','Snare',0],['clap','Clap','Clap',0],['rim','Rimshot','Rim',0],['ch','Closed hi-hat','CH',0],['oh','Open hi-hat','OH',0],['ride','Ride','Ride',0],['crash','Crash','Crash',1],['tl','Low tom','Tom L',1],['tm','Mid tom','Tom M',1],['th','High tom','Tom H',1],['cow','Cowbell','Cow',1],['shk','Shaker','Shaker',1],['tamb','Tambourine','Tamb',1],['conga','Conga','Conga',1]].map(([id,n,s,ring])=>({id,n,s,ring}));
@@ -1308,7 +1310,10 @@ const zonesHTML=o=>(o.zones||[]).map((z,i)=>`<div class="dev" data-z="${i}"><div
 let smpIn=null;
 function pickSample(cb){if(!smpIn){smpIn=document.createElement('input');smpIn.type='file';smpIn.accept='audio/*';smpIn.hidden=true;document.body.appendChild(smpIn)}
   smpIn.value='';smpIn.onchange=async()=>{const fl=smpIn.files[0];if(!fl)return;audio();try{const raw=await fl.arrayBuffer(),b=await ac.decodeAudioData(raw.slice(0)),id='u'+uid(),n=fl.name.replace(/\.[^.]+$/,'').slice(0,28);USR[id]={n,b};idbPut({id,n,data:raw});cb(id);toast(`Loaded ${n}`)}catch(e){toast('Could not read that audio file')}};smpIn.click()}
-const idbP=new Promise(r=>{try{const q=indexedDB.open('nodecanvas',1);q.onupgradeneeded=()=>q.result.createObjectStore('smp',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const idbP=new Promise(r=>{try{let fresh=0;const q=indexedDB.open('reger',1);q.onupgradeneeded=()=>{fresh=1;q.result.createObjectStore('smp',{keyPath:'id'})};q.onerror=()=>r(null);
+  q.onsuccess=()=>{const db=q.result;if(!fresh)return r(db);/* first run as Reger: copy samples saved under the old 'nodecanvas' database */
+    try{const o=indexedDB.open('nodecanvas');o.onupgradeneeded=()=>o.transaction.abort();o.onerror=()=>r(db);o.onsuccess=()=>{const od=o.result,done=()=>{od.close();r(db)};if(!od.objectStoreNames.contains('smp'))return done();
+      const g=od.transaction('smp').objectStore('smp').getAll();g.onerror=done;g.onsuccess=()=>{const tx=db.transaction('smp','readwrite'),st=tx.objectStore('smp');g.result.forEach(x=>st.put(x));tx.oncomplete=tx.onerror=done}}}catch(e){r(db)}}}catch(e){r(null)}});
 function idbPut(o){idbP.then(db=>{if(!db)return;try{db.transaction('smp','readwrite').objectStore('smp').put(o)}catch(e){}})}
 idbP.then(db=>{if(!db)return;try{const q=db.transaction('smp').objectStore('smp').getAll();q.onsuccess=()=>q.result.forEach(o=>{if(!USR[o.id])USR[o.id]={n:o.n,raw:o.data}})}catch(e){}});
 const DEVOPTS=[['ds','Drum Synth'],...INSTS.map(d=>[d.id,d.n])];
@@ -2208,7 +2213,7 @@ scbody.addEventListener('click',e=>{const b=e.target.closest('button'),s=scCur;i
 renderScenes();
 
 /* ---------- presets ---------- */
-const PKEY='nodecanvas.presets',PFIELDS=['nodes','fx','mods','scenes','bpm','quant','groove','ret','cz','pan','sceneOn'];
+const PKEY='reger.presets',PFIELDS=['nodes','fx','mods','scenes','bpm','quant','groove','ret','cz','pan','sceneOn'];
 let UP=[];try{UP=JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){}
 const saveUP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(UP))}catch(e){toast('Not enough space to save presets')}};
 const capturePreset=()=>JSON.parse(JSON.stringify(Object.fromEntries(PFIELDS.map(k=>[k,S[k]]))));
@@ -2219,7 +2224,7 @@ function loadPreset(D,name){if(playing)stop();if(view!=='main'){view='main';docu
   PX=(d.pan||{}).x||0;PY=(d.pan||{}).y||0;S.pan={x:PX,y:PY};Z=d.cz||1;setZ(Z);renderNodes();renderFx();renderMods();renderScenes();retUpd();schedSpatial();refreshUI();save()}
 const pre=$('#pre'),pres=$('#pres'),prebody=$('#prebody');
 /* ---------- projects: the open canvas is always a project and saves itself ---------- */
-const PJKEY='nodecanvas.projects',PJCUR='nodecanvas.curProject';
+const PJKEY='reger.projects',PJCUR='reger.curProject';
 let PJ=[];try{PJ=JSON.parse(localStorage.getItem(PJKEY))||[]}catch(e){}
 let PJCURID=localStorage.getItem(PJCUR)||null;
 const savePJ=()=>{try{localStorage.setItem(PJKEY,JSON.stringify(PJ));if(PJCURID)localStorage.setItem(PJCUR,PJCURID)}catch(e){toast('Not enough space to save projects')}};
@@ -2577,8 +2582,8 @@ setTimeout(()=>{let ch=0;if(view==='main')S.nodes.forEach(n=>chainOf(S.fx,n.id,n
   cl.className='bcl';cl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';bar.append(cl);
   const tb=sec.querySelector('.tabs.top');if(tb)bar.append(tb);sec.append(bar)});
 {const bar=$('#pres .bbar');if(bar){const nb=document.createElement('button');nb.className='ld pjnewb';nb.dataset.pn='1';nb.textContent='＋ New project';bar.append(nb);nb.onclick=()=>{if(pjTwoStep(nb,'pn'))newProject(PJBLANK,pjNextName())}}}
-window.__NC={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
-Object.defineProperties(window.__NC,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__NC,{menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
+window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
+Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
 /* clip settings sheet: everything except the grid moves here; the top bar shows the name and a settings button */
 [['ed','#edName'],['bed','#bName']].forEach(([sid,hn])=>{const sec=$('#'+sid),edh=sec.querySelector('.edh'),sh=document.createElement('div');sh.className='csx';sh.hidden=true;
   sh.innerHTML='<div class="csp" role="dialog" aria-label="Clip settings"><div class="csh"><h3>Clip settings</h3><button class="bcl csxX" aria-label="Close settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';

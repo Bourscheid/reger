@@ -1,4 +1,4 @@
-/* Node music canvas: device controls that are knobs in Ableton Live become knobs */
+/* Reger: device controls that are knobs in Ableton Live become knobs */
 (()=>{const SEL='#bsnd,#dsA,#dsB',SKIP=new Set(['root']);
 const fmtN=(i)=>{const o=i.nextElementSibling;return o?o.textContent:''};
 function enhance(box){box.querySelectorAll('.row>input[type=range][data-k]').forEach(inp=>{const row=inp.parentNode;if(row.classList.contains('krow')||SKIP.has(inp.dataset.k))return;

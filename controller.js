@@ -1,5 +1,5 @@
-/* Node music canvas: controller (MIDI channels, keys, pads, knobs, recording) */
-(()=>{const N=window.__NC;if(!N)return;const $=s=>document.querySelector(s);{const l=document.createElement('link');l.rel='stylesheet';l.href='controller.css';document.head.append(l)}{const l=document.createElement('link');l.rel='stylesheet';l.href='knobs.css';document.head.append(l);const k=document.createElement('script');k.src='knobs.js';document.body.append(k)}
+/* Reger: controller (MIDI channels, keys, pads, knobs, recording) */
+(()=>{const N=window.__REGER;if(!N)return;const $=s=>document.querySelector(s);{const l=document.createElement('link');l.rel='stylesheet';l.href='controller.css';document.head.append(l)}{const l=document.createElement('link');l.rel='stylesheet';l.href='knobs.css';document.head.append(l);const k=document.createElement('script');k.src='knobs.js';document.body.append(k)}
 const {kindOf,subDef,baseOf,midiOf,toast,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS}=N;
 const PADD=['kick','snare','clap','rim','ch','oh','tl','crash','tm','th','ride','cow','shk','tamb','conga'];
 const GMN={kick:36,rim:37,snare:38,clap:39,ch:42,tl:45,oh:46,tm:47,crash:49,th:50,ride:51,tamb:54,cow:56,conga:63,shk:70};

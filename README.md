@@ -11,7 +11,15 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 - **Samples**: built-in samples, plus your own audio files loaded into Simpler or Sampler.
 - **Audio effects**: about 40 effects modeled on Live's, including filters, EQs, compressors, saturation and distortion, delays, reverbs, and spectral effects. Chain them per sound or on the master. Every sound also has A (reverb) and B (delay) sends.
 - **MIDI effects**: Arpeggiator, Chord, Scale, Note Length, Pitch, Random and Velocity.
-- **Modulators**: LFO-style modulators that you map onto node, effect or master parameters.
+- **Modulators**: six modulators modeled on Live 12's. Each one can drive up to 8 settings on nodes, effects or the master volume, each with its own amount, which can be negative.
+  - **LFO**: sine, triangle, saw up, saw down, square, random or wander waves, in Hz or synced to the tempo (1/16 note to 8 bars), with depth, offset and phase.
+  - **Shaper**: loops a 16-point shape you draw, in Hz or synced to the tempo.
+  - **Envelope Follower**: follows the volume of a node or the master, with gain, rise and fall.
+  - **Envelope MIDI**: an ADSR envelope started by each note a node plays, scaled by velocity.
+  - **Shaper MIDI**: plays a drawn shape from each note, once or looped.
+  - **Expression Control**: turns each note's velocity or pitch, or a random value, into a setting, with min, max and curve.
+
+  Effects and master volume follow a modulator continuously. Instrument settings take the modulated value when each note starts.
 - **Arrangement**: loops of 1 to 8 bars, swing grooves, quantized launching, and scenes with their own tempo.
 - **Projects**: work autosaves as you go, and you can keep several projects.
 - **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) or as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later).

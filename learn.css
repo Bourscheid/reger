@@ -85,7 +85,7 @@ body.ctlo #lrn .lhud{top:calc(8px + env(safe-area-inset-top))}
 #lrs .lplay{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#e9e7e2;color:#000}
 #lrs .llk{flex:none;width:52px;display:grid;place-items:center;color:var(--mute)}
 #lrs .lsoon{margin-top:16px}
-#lrs .lback{display:inline-flex;align-items:center;gap:4px}
+#lrs .bbar .lback{display:none;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:14px;color:var(--ink);background:#1a1d22;border:1px solid #2a2f36;font:inherit;flex:none}#lrs .bbar .lback.on{display:inline-flex}#lrs .bbar .lback:active{background:#262a30}
 #lrs .lmt{margin:14px 0 0;text-align:center;font:400 20px var(--px);text-transform:uppercase;color:var(--la)}
 /* saga map */
 #lrs .lmap{position:relative;margin:8px auto 0;max-width:420px}

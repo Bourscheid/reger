@@ -1256,13 +1256,18 @@ subsEl.addEventListener('pointermove',e=>{if(!sh||sh.long)return;const dx=e.clie
   if(!sh.m&&Math.hypot(dx,dy)>8){sh.m=true;$('#trash').textContent='Drop here to remove · clears its loop';clearTimeout(sh.t);sh.el.classList.remove('hold');document.body.classList.add('dragging')}
   if(sh.m){curNode.placed[sh.id]={x:clampX(sh.ox+dx/Z),y:clampY(sh.oy+dy/Z)};const p=subXY(subDef(sh.id));sh.el.style.left=p.x+'px';sh.el.style.top=p.y+'px';sh.el.style.transitionDelay='0ms';schedSpatial();tray.classList.toggle('over',inRect(e,tray))}});
 const subEnd=e=>{if(!sh)return;clearTimeout(sh.t);sh.el.classList.remove('hold');document.body.classList.remove('dragging');if(sh.long){subsEl.dataset.skip='1';setTimeout(()=>delete subsEl.dataset.skip,50);sh=null;return}
-  if(sh.m){if(tray.classList.contains('over')&&e.type==='pointerup'){const id=sh.id;delete curNode.placed[id];if(String(id).includes('~'))delete curNode.kit[id];else curNode.kit[id]=freshTrack(0,id);renderSubs();toast(`${subDef(id).n} removed`)}
-    else if(e.type==='pointerup'){const r=stage.getBoundingClientRect(),px=e.clientX-r.left-W/2,py=e.clientY-r.top-H/2,d=Math.hypot(px,py);if(d>kB())splitOut(sh.id,px/d,py/d)}save()}
+  if(sh.m){if(tray.classList.contains('over')&&e.type==='pointerup'){const id=sh.id;delete curNode.placed[id];if(String(id).includes('~'))delete curNode.kit[id];else curNode.kit[id]=freshTrack(0,id);evenSubs();renderSubs();toast(`${subDef(id).n} removed`)}
+    else if(e.type==='pointerup'){const r=stage.getBoundingClientRect(),px=e.clientX-r.left-W/2,py=e.clientY-r.top-H/2,d=Math.hypot(px,py);if(d>kB())splitOut(sh.id,px/d,py/d);else{evenSubs(sh.id);renderSubs()}}save()}
   if(!sh.m&&e.type==='pointerup'){const id=sh.id;tapOr('s'+id,()=>toggleSub(id),()=>{if(kindOf(id)!=='drums')openBass(curNode,id);else openEd(id)})}
   subsEl.dataset.skip='1';setTimeout(()=>delete subsEl.dataset.skip,50);tray.classList.remove('over');sh=null};
 subsEl.addEventListener('pointerup',subEnd);subsEl.addEventListener('pointercancel',subEnd);
 let st_=null;const stok=$('#subtok');
-function placeSub(id,x,y){if(!curNode.kit[id])curNode.kit[id]=freshTrack(0,id);curNode.placed[id]=x==null?{auto:1}:{x:clampX(x/Z),y:clampY(y/Z)};save();renderSubs();const el=subsEl.querySelector(`[data-d="${id}"]`);if(el)el.style.transitionDelay='0ms'}
+/* sounds in a group sit evenly on one circle; the sound just moved keeps its angle and the rest follow in their order around it */
+function evenSubs(fix){if(!curNode||!curNode.placed)return;const ks=Object.keys(curNode.placed),n=ks.length;if(n<2)return;
+  const ang=k=>{const p=subXY(subDef(k));return Math.atan2(p.y-CY(),p.x-CX())},A={};ks.forEach(k=>A[k]=ang(k));
+  const f=ks.includes(fix)?fix:ks[0],a0=A[f],rel=k=>((A[k]-a0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI),ord=ks.slice().sort((a,b)=>(a===f?-1:b===f?1:rel(a)-rel(b)));
+  const r=Math.min(Math.min(W,H)*(n>8?.36:.3),kB()/Z*.78);ord.forEach((k,i)=>{const a=a0+i/n*Math.PI*2;curNode.placed[k]={x:+(Math.cos(a)*r).toFixed(1),y:+(Math.sin(a)*r).toFixed(1)}})}
+function placeSub(id,x,y){if(!curNode.kit[id])curNode.kit[id]=freshTrack(0,id);curNode.placed[id]=x==null?{auto:1}:{x:clampX(x/Z),y:clampY(y/Z)};evenSubs(id);save();renderSubs();const el=subsEl.querySelector(`[data-d="${id}"]`);if(el)el.style.transitionDelay='0ms'}
 stok.addEventListener('pointerdown',e=>{const el=e.target.closest('.stok');if(!el)return;if(el.dataset.fx){openPal(el.dataset.fx);return}audio();el.setPointerCapture(e.pointerId);st_={el,id:el.dataset.d,sx:e.clientX,sy:e.clientY,g:null}});
 stok.addEventListener('pointermove',e=>{if(!st_)return;if(!st_.g&&crossM(e,st_)>8){const g=document.createElement('div');g.className='sub has ghost';g.style.setProperty('--sc',kc(st_.id));g.innerHTML=ic(st_.id);document.body.appendChild(g);st_.g=g;document.body.classList.add('libdrag')}
   if(st_.g){st_.g.style.left=e.clientX+'px';st_.g.style.top=e.clientY+'px'}});
@@ -2024,17 +2029,20 @@ function openSnd(ty){const c=typeOf('snd').c;ptok.dataset.title=ty?'Sounds · '+
   ptok.innerHTML=ty?`<button class="ftok back" data-b="snd" aria-label="Back to Sounds">‹</button>`+abc(SP.filter(x=>x.ty===ty),x=>x.n).map(x=>`<button class="stok" style="--sc:${kc(x.e)}" data-d="${x.e}" data-p="${x.k}" aria-label="Add ${x.n}">${ic(x.e)}<em class="tl">${x.n}</em></button>`).join('')
     :`<button class="ftok back" data-b="1" aria-label="Close Sounds">‹</button>`+SPT.map(t=>{const f=SP.find(x=>x.ty===t);return`<button class="stok" style="--sc:${c}" data-st="${t}" aria-label="${t} sounds">${ic(f.e)}<em class="tl">${t}</em></button>`}).join('');
   document.body.classList.add('pal2');ptok.scrollLeft=0;const L=$('#libp .libbody');if(L)L.scrollTop=0}
-function openIPal(t){if(t==='snd')return openSnd();const c=typeOf(t).c;ptok.dataset.title=typeOf(t).n;ptok.dataset.back='';ptok.innerHTML=`<button class="ftok back" data-b="1" aria-label="Close ${typeOf(t).n} sounds">‹</button>`+abc(subsFor(t),d=>d.n).map(d=>`<button class="stok" style="--sc:${c}" data-d="${d.id}" aria-label="Add ${d.n}">${ic(d.id)}<em class="tl">${d.n}</em></button>`).join('');document.body.classList.add('pal2');ptok.scrollLeft=0}
+function openIPal(t){if(t==='snd')return openSnd();const c=typeOf(t).c;ptok.dataset.title=typeOf(t).n;ptok.dataset.back='';ptok.innerHTML=`<button class="ftok back" data-b="1" aria-label="Close ${typeOf(t).n} sounds">‹</button>`+(t==='drums'?`<button class="stok" style="--sc:${c}" data-d="rack" data-rack="1" aria-label="Add Drum rack">${ic('T_drums')}<em class="tl">Drum rack</em></button>`:'')+abc(subsFor(t),d=>d.n).map(d=>`<button class="stok" style="--sc:${c}" data-d="${d.id}" aria-label="Add ${d.n}">${ic(d.id)}<em class="tl">${d.n}</em></button>`).join('');document.body.classList.add('pal2');ptok.scrollLeft=0}
 function closeIPal(){document.body.classList.remove('pal2')}
 function addSound(id,x,y,pk){let near=null;if(x!=null)near=S.nodes.find(o=>o.kit&&Math.hypot(pos(o).x-(CX()+x),pos(o).y-(CY()+y))<52);
   if(x==null){const m=Math.min(W,H),a=S.nodes.length*2.4-2.2;x=Math.cos(a)*m*.32;y=Math.sin(a)*m*.32}
   const nn={id:uid(),type:'one',x:clampX(x/Z),y:clampY(y/Z),kit:{[id]:freshTrack(0,id)},placed:{[id]:{auto:1}}};S.nodes.push(nn);{const P=pk&&SP.find(q=>q.k===pk);if(P){Object.assign(nn.kit[id],JSON.parse(JSON.stringify(P.p)),{pn:P.n});toast(`${P.n} added`)}}
   if(near)mergeNodes(nn,near);else{renderNodes(nn.id);schedSpatial();save()}}
+/* Drum rack: a drums group that arrives with the core kit placed and playing a groove */
+function addRack(x,y){const n=demoNode('drums',clampX(x),clampY(y));S.nodes.push(n);save();renderNodes(n.id);toast('Drum rack added')}
 let pt=null;
-ptok.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(!el)return;audio();if(el.dataset.b==='snd'){openSnd();return}if(el.dataset.b){closeIPal();return}if(el.dataset.st){openSnd(el.dataset.st);return}el.setPointerCapture(e.pointerId);pt={id:el.dataset.d,p:el.dataset.p,sx:e.clientX,sy:e.clientY,g:null}});
-ptok.addEventListener('pointermove',e=>{if(!pt)return;if(!pt.g&&crossM(e,pt)>8){const g=document.createElement('div');g.className='sub has ghost';g.style.setProperty('--sc',kc(pt.id));g.innerHTML=ic(pt.id);document.body.appendChild(g);pt.g=g;document.body.classList.add('libdrag')}
-  if(pt.g){pt.g.style.left=e.clientX+'px';pt.g.style.top=e.clientY+'px';const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tg=S.nodes.find(o=>o.kit&&Math.hypot(pos(o).x-x,pos(o).y-y)<52);setRecv(tg?nodesEl.querySelector(`[data-id="${tg.id}"]`):null)}});
+ptok.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(!el)return;audio();if(el.dataset.b==='snd'){openSnd();return}if(el.dataset.b){closeIPal();return}if(el.dataset.st){openSnd(el.dataset.st);return}el.setPointerCapture(e.pointerId);pt={id:el.dataset.d,p:el.dataset.p,rack:!!el.dataset.rack,sx:e.clientX,sy:e.clientY,g:null}});
+ptok.addEventListener('pointermove',e=>{if(!pt)return;if(!pt.g&&crossM(e,pt)>8){const g=document.createElement('div');g.className='sub has ghost';g.style.setProperty('--sc',pt.rack?typeOf('drums').c:kc(pt.id));g.innerHTML=ic(pt.rack?'T_drums':pt.id);document.body.appendChild(g);pt.g=g;document.body.classList.add('libdrag')}
+  if(pt.g){pt.g.style.left=e.clientX+'px';pt.g.style.top=e.clientY+'px';const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tg=!pt.rack&&S.nodes.find(o=>o.kit&&Math.hypot(pos(o).x-x,pos(o).y-y)<52);setRecv(tg?nodesEl.querySelector(`[data-id="${tg.id}"]`):null)}});
 const ptEnd=e=>{document.body.classList.remove('libdrag');if(!pt)return;setRecv(null);const r=stage.getBoundingClientRect();
+  if(pt.rack){if(pt.g){if(e.type==='pointerup'&&inRect(e,stage))addRack(e.clientX-r.left-CX(),e.clientY-r.top-CY());pt.g.remove()}else if(e.type==='pointerup'&&mainM(e,pt)<8){const p=freeSpot();addRack(p.x,p.y)}pt=null;return}
   if(pt.g){if(e.type==='pointerup'&&inRect(e,stage))addSound(pt.id,e.clientX-r.left-CX(),e.clientY-r.top-CY(),pt.p);pt.g.remove()}
   else if(e.type==='pointerup'&&mainM(e,pt)<8){const p=freeSpot();addSound(pt.id,p.x,p.y,pt.p)}pt=null};
 ptok.addEventListener('pointerup',ptEnd);ptok.addEventListener('pointercancel',ptEnd);

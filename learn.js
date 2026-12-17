@@ -581,7 +581,9 @@ async function step(me,st,fast){live(me);
   live(me);if(BLOCK(st)&&!st.keep&&!fast)clearL()}
 const toast=t=>R.toast&&R.toast(t);
 async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d]);R.earPlay(seq);await sleep(seq.length*d*1000+250)}
-async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);await sleep(200)}
+/* a lesson starts from the app's own view: zoom, tabs and other remembered view choices go back to their defaults (leave() restores the user's) */
+function freshView(){const S=R.S;S.zoom=24;S.tab='pat';['rz','lin','lane'].forEach(k=>delete S[k]);if(S.ctl){['tab','lay','kpg','full'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
+async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
 function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
 async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
@@ -614,7 +616,7 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
 /* ---------- Learn screen: chapter cards and saga maps ---------- */
 const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.setAttribute('aria-label','Learn');
 scr.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Learn<small>Lessons</small></h2><span style="width:44px"></span></div><div id="lrbody"></div></div>
-<div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button></div>`;document.body.append(scr);
+<div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button><button class="lback" aria-label="All chapters">${I.back}<span>All chapters</span></button></div>`;document.body.append(scr);
 let mapCi=null;
 function cardsHTML(){return CH.map((c,ci)=>{const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
   return`<div class="lcard${open?'':' locked'}" data-ci="${ci}" role="button" tabindex="0" aria-label="${esc(c.n)}${open?'':', locked'}"><span class="lci">${I[c.ic]||I.book}</span><div class="lcb"><b>${esc(c.n)}</b><p>${esc(c.d)}</p>
@@ -626,11 +628,11 @@ function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=150;let y=70;cons
   const tcard=({tp,i,y})=>{const L=c.nodes.filter(n=>n.tp===c.nodes[i].tp),dn=L.filter(n=>P.done[n.id]).length,st=L.reduce((a,n)=>a+(P.done[n.id]||0),0),open=nOpen(ci,i);
     return`<div class="ltop${open?'':' locked'}${dn===L.length?' done':''}" style="top:${y}px"><span class="lci">${I[tp.ic]||I.book}</span><div class="lcb"><b>${esc(tp.n)}</b><p>${esc(tp.d)}</p>
     <div class="lprog"><i class="lbar"><i style="width:${dn/L.length*100}%"></i></i><span>${dn}/${L.length}</span><span class="lsc">${I.star}${st}/${L.length*3}</span></div></div>${open?'':`<span class="llk">${I.lock}</span>`}</div>`};
-  return`<button class="lback ld">${I.back} All chapters</button><h3 class="lmt">${esc(c.n)}</h3><div class="lmap" style="height:${h}px">
+  return`<h3 class="lmt">${esc(c.n)}</h3><div class="lmap" style="height:${h}px">
   <svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${tps.map(tcard).join('')}
   ${c.nodes.map((n,i)=>{const s=P.done[n.id]||0,open=nOpen(ci,i);return`<div class="lnode${s?' done':''}${open?'':' locked'}${i===cur&&open?' cur':''}" style="left:${pts[i].x}%;top:${pts[i].y}px"><button data-ni="${i}" aria-label="Lesson ${i+1}: ${esc(n.n)}${s?`, ${s} stars`:''}${open?'':', locked'}">${open?i+1:I.lock}</button>
   <div class="lns">${[0,1,2].map(k=>`<i class="${k<s?'on':''}">${I.star}</i>`).join('')}</div><span>${esc(n.n)}</span></div>`}).join('')}</div>`}
-function renderL(){const b=$('#lrbody');b.innerHTML=mapCi==null?cardsHTML():mapHTML(mapCi);if(mapCi!=null){const c=b.querySelector('.lnode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
+function renderL(){const b=$('#lrbody');scr.querySelector('.bbar .lback').classList.toggle('on',mapCi!=null);b.innerHTML=mapCi==null?cardsHTML():mapHTML(mapCi);if(mapCi!=null){const c=b.querySelector('.lnode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
 function openLearn(ci=null){mapCi=ci!=null&&ci>=0?ci:null;renderL();scr.hidden=false;scr.scrollTop=0}
 scr.addEventListener('click',e=>{const t=e.target;
   const pl=t.closest('[data-play]');if(pl){const ci=+pl.dataset.play;runNode(ci,resumeIdx(ci));return}

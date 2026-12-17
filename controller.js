@@ -10,11 +10,11 @@ let saveT=0;const later=()=>{clearTimeout(saveT);saveT=setTimeout(save,300)};
 function sources(){const L=[];N.S.nodes.forEach(nd=>{if(!nd.kit)return;const ks=Object.keys(nd.kit);
   if(ks.some(k=>kindOf(k)==='drums'))L.push({id:nd.id+'|drums',nd,drum:true,name:nd.type==='mix'?'Mix drums':'Drums'});
   ks.filter(k=>kindOf(k)!=='drums'&&(nd.placed&&nd.placed[k])).forEach(k=>L.push({id:nd.id+'|'+k,nd,key:k,drum:false,name:nd.kit[k].pn||subDef(k).n}))});return L}
-function chans(){const c=C(),L=sources(),used=new Set();L.forEach(s=>{if(c.ch[s.id])used.add(c.ch[s.id])});
-  L.forEach(s=>{if(c.ch[s.id])return;const order=s.drum?[10,11,12,13,14,15,16,1,2,3,4,5,6,7,8,9]:[1,2,3,4,5,6,7,8,9,11,12,13,14,15,16];
-    const ch=order.find(x=>!used.has(x))||(s.drum?10:1);c.ch[s.id]=ch;used.add(ch)});
-  const ids=new Set(L.map(s=>s.id));Object.keys(c.ch).forEach(k=>{if(!ids.has(k))delete c.ch[k]});
-  L.forEach(s=>s.ch=c.ch[s.id]);return L}
+/* c.ch holds only channels picked by hand; the rest are worked out each time, so drums default to channel 10 and instruments to 1 and up */
+function chans(){const c=C();if(c.chv!==2){c.ch={};c.chv=2}const L=sources(),used=new Set();L.forEach(s=>{if(c.ch[s.id])used.add(c.ch[s.id])});
+  L.forEach(s=>{if(c.ch[s.id]){s.ch=c.ch[s.id];return}const order=s.drum?[10,11,12,13,14,15,16,1,2,3,4,5,6,7,8,9]:[1,2,3,4,5,6,7,8,9,11,12,13,14,15,16];
+    s.ch=order.find(x=>!used.has(x))||(s.drum?10:1);used.add(s.ch)});
+  const ids=new Set(L.map(s=>s.id));Object.keys(c.ch).forEach(k=>{if(!ids.has(k))delete c.ch[k]});return L}
 const onCh=ch=>chans().filter(s=>s.ch===ch);
 const chName=ch=>{const L=onCh(ch);return L.length?L.map(s=>s.name).join(' + '):'empty'};
 function defCh(kind){const L=chans();if(!L.length)return 1;if(kind==='pads'){const d=L.find(s=>s.drum);return(d||L[0]).ch}const i=L.find(s=>!s.drum);return(i||L[0]).ch}
@@ -80,7 +80,7 @@ function chSheet(sec){const L=chans(),cur=secCh(sec),lab={knobs:'Knobs',pads:'Pa
   <h3>Instrument channels</h3><div class="cins">${L.map(s=>`<div class="cin"><span>${s.name}</span><button data-i="${s.id}" data-d="-1" aria-label="Lower channel">−</button><b>${s.ch}</b><button data-i="${s.id}" data-d="1" aria-label="Raise channel">+</button></div>`).join('')}</div>
   <p class="cmt">Instruments that share a channel play together.</p><button class="ld cdone">Done</button>`;
   spn.querySelectorAll('.cco').forEach(b=>b.onclick=()=>{C()[sec+'Ch']=+b.dataset.c;later();closeSheet();render()});
-  spn.querySelectorAll('.cin button').forEach(b=>b.onclick=()=>{const c=C();c.ch[b.dataset.i]=((c.ch[b.dataset.i]-1+(+b.dataset.d)+16)%16)+1;later();badges();chSheet(sec)});
+  spn.querySelectorAll('.cin button').forEach(b=>b.onclick=()=>{const c=C(),cur=c.ch[b.dataset.i]||(chans().find(x=>x.id===b.dataset.i)||{}).ch||1;c.ch[b.dataset.i]=((cur-1+(+b.dataset.d)+16)%16)+1;later();badges();chSheet(sec)});
   spn.querySelector('.cdone').onclick=()=>{closeSheet();render()};sheet.hidden=false}
 /* pads */
 function padList(){const ch=secCh('pads'),L=onCh(ch),F=full('pads'),b=F?0:C().bank;const d=L.find(s=>s.drum),ins=L.find(s=>!s.drum);

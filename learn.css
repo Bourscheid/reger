@@ -131,7 +131,7 @@ body.learning #hint{visibility:hidden}
 #ltool .ltt{margin:12px 0 4px;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 /* speech bubble: wobbling shape, a tail and the character outside it */
 @keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#lrn .lbub.avup .lav{top:-54px}#lrn .lbub.avdn .lav{bottom:-54px}
+#lrn .lbub.avup .lav{top:-68px}#lrn .lbub.avdn .lav{bottom:-68px}
 /* the character's eyes: they blink and look at what's highlighted */
 #lrn .leyes{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:6px}
 #lrn .leye{display:block;width:11px;height:13px;border-radius:50%;background:#fff;position:relative;overflow:hidden;box-shadow:inset 0 -1px 0 rgba(0,0,0,.12)}

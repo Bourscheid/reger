@@ -354,7 +354,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
   LY.ges.forEach((g,i)=>{const h=ov.querySelector(`.lhand[data-i="${i}"]`);if(!h)return;let x=vw/2,y=vh/2;const e=tEl(g.el);if(e){if(!shown(e)){h.style.display='none';return}const q=e.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}else if(g.x!=null){x=vw*g.x/100;y=vh*g.y/100}
     x+=g.dx||0;y+=g.dy||0;h.style.display='';h.style.left=x+'px';h.style.top=y+'px';const t=tEl(g.to);if(t&&shown(t)){const q=t.getBoundingClientRect();h.style.setProperty('--tx',q.left+q.width/2-x+'px');h.style.setProperty('--ty',q.top+q.height/2-y+'px')}else{h.style.setProperty('--tx',(g.tx||0)+'px');h.style.setProperty('--ty',(g.ty||-90)+'px')}});
-  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=56;let x,y,anc=null;const e=tEl(A.el);
+  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=70;let x,y,anc=null;const e=tEl(A.el);
     if(b._w!==bw||b._h!==bh){b._w=bw;b._h=bh;b.style.width=bw+'px';b.style.height=bh+'px'}
     if(e&&shown(e)){const q=e.getBoundingClientRect(),below=q.bottom+14,above=q.top-14-bh,side=A.side||(vh-q.bottom>bh+40?'bottom':'top');
       if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above;anc=side}}
@@ -384,7 +384,7 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   const tsN=((up?tx-r:ex+arc+ey+arc+(w-r-tx))%L+L)%L;
   for(let i=0;i<N;i++){const s=i/N*L;if(Math.abs(s-tsN)>TW+4)SS.push([s,0])}SS.push([tsN-TW,2],[tsN-4,3],[tsN,1],[tsN+4,3],[tsN+TW,2]);SS.sort((a,c)=>a[0]-c[0]);
   for(const[s,tip]of SS){const[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=(2.4*Math.sin(q*3+k*1.7+ph)+1.6*Math.sin(q*5-k*1.1-ph*1.3)+.8*Math.sin(q*8+k*2.3))*(1-mix)+(2*Math.sin(q*11+k*9+ph*3)+1.4*Math.sin(q*15-k*12-ph*2.5)+.9*Math.sin(q*19+k*14))*mix*.9;
-    const sw=Math.sin(k*1.9)*1.5,len=16,dir=up?-1:1,base=up?0:h;if(tip===1)pts.push([x+sw,base+dir*len]);else if(tip===3)pts.push([x+sw*.5,base+dir*len*.45]);else if(tip===2)pts.push([x+nx*(d*.3-1.5),y+ny*(d*.3-1.5)]);else pts.push([x+nx*d,y+ny*d])}
+    const sw=Math.sin(k*1.9)*2,len=20,dir=up?-1:1,base=up?0:h,dd=dir*d;if(tip===1)pts.push([x+sw,base+dir*len+dd*.6]);else if(tip===3)pts.push([x+sw*.5,base+dir*len*.45+dd]);else if(tip===2)pts.push([x+nx*(d-1.5),y+ny*(d-1.5)]);else pts.push([x+nx*d,y+ny*d])}
   const M=pts.length;let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<M;i++){const p0=pts[(i-1+M)%M],p1=pts[i],p2=pts[(i+1)%M],p3=pts[(i+2)%M];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
   sv.firstChild.setAttribute('d',d+'Z')}

@@ -417,7 +417,7 @@ function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.
   for(let i=0;i<M;i++){const th=i/M*Math.PI*2,x=n*th+W.rot*Math.PI*2-ph;
     let a=A;if(W.irr&&n){const L=x/(2*Math.PI)+.5,i0=Math.floor(L),fr=L-i0,s=(1-Math.cos(fr*Math.PI))/2,r0=hash(((i0%n)+n)%n),r1=hash((((i0+1)%n)+n)%n);a=A*(1+W.irr*((r0+(r1-r0)*s)-.5)*1.6)}
     let w=f(x);if(E)w+=E*.35*Math.sin(x*3+k*40);
-    const r=HRs*(1+a*w)/(1+A*.35);pts.push([CX+Math.cos(th)*r,CY+Math.sin(th)*r])}
+    const r=HRs*(1+a*w)/(1+A*.35)*(1+E*.05);pts.push([CX+Math.cos(th)*r,CY+Math.sin(th)*r])}
   return'M'+pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join('L')+'Z'}
 const EYX=5.4;
 function eyesSVG(C){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c1418',L=[CX-g,CX+g];
@@ -441,10 +441,12 @@ function animChar(svg,t,E,lx,ly){const C=svg._c;if(!C)return;svg.querySelector('
   const ml=Math.hypot(lx,ly),sc=ml>1?1/ml:1;svg.querySelectorAll('.lpup').forEach(p=>{const m=+p.dataset.m;p.setAttribute('cx',(+p.dataset.x+lx*sc*m).toFixed(2));p.setAttribute('cy',(+p.dataset.y+ly*sc*m).toFixed(2))});
   /* floating: the whole character bobs and the legs dangle, trailing the bob */
   const s=t/1000*1.8,bob=-Math.sin(s)*1.4;svg._bob=bob;const bg=svg.querySelector('.lbob');if(bg)bg.setAttribute('transform',`translate(0 ${bob.toFixed(2)})`);
-  const lg=svg.querySelectorAll('.lleg');if(lg.length){/* the right leg mirrors the left */const k=E*3*Math.sin(t/1000*14),a0=Math.sin(s-.9)*6+Math.sin(s*.53)*2+k,a1=-a0;
+  const lg=svg.querySelectorAll('.lleg');if(lg.length){/* the right leg mirrors the left */const a0=Math.sin(s-.9)*6+Math.sin(s*.53)*2,a1=-a0;
     lg[0].setAttribute('transform',`rotate(${a0.toFixed(1)} 21 44)`);lg[1].setAttribute('transform',`rotate(${a1.toFixed(1)} 27 44)`)}}
+/* music level: the character's outline ripples and swells with what is playing */
+let MUSL=0;const musE=()=>{let l=0;try{if(R.playing&&R.ac&&R.nodeLevel)l=R.nodeLevel('master')}catch(e){}MUSL=l>MUSL?MUSL+(l-MUSL)*.5:MUSL*.92;return Math.min(1.1,MUSL*1.4)};
 function lessonChar(){const v=ov.querySelector('.lsoot');if(v)mountChar(v,curChar())}lessonChar();
-(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);if(!ov.querySelector('.lbub').hidden)animChar(ov.querySelector('.lsoot'),now||0,ENERGY,eyes.x,eyes.y)}requestAnimationFrame(loop)})();
+(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);if(!ov.querySelector('.lbub').hidden)animChar(ov.querySelector('.lsoot'),now||0,musE(),eyes.x,eyes.y)}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */
@@ -616,7 +618,7 @@ const CS=[['Name','text','n'],
   ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush']];
 const SW=['#0d0b0f','#ff6a3d','#ffc23d','#a8d84a','#3aa860','#4fb3c9','#5b7cfa','#a46be8','#f07aa8','#e9e4da','#8fa3b8','#7a4b2a'];
 const gp=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),spth=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
-let EDIT=null,CMraf=0,PE=0,ptr={x:0,y:0};
+let EDIT=null,CMraf=0,ptr={x:0,y:0};
 const cm=document.createElement('section');cm.id='lcm';cm.hidden=true;cm.setAttribute('aria-label','Character maker');
 cm.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Characters<small>Maker</small></h2><span style="width:44px"></span></div>
 <div class="lcmtop"><div class="lcmcv"><svg class="lcmpv" aria-label="Character canvas"></svg><svg class="lcmov" aria-hidden="true"></svg><div class="lzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" class="lzv">100%</button><button data-z="1" aria-label="Zoom in">+</button></div></div><p class="lhint2">Drag a part to move it, turn it with the handle. Pinch or scroll to zoom, drag the background to pan.</p>
@@ -673,7 +675,7 @@ function drawWed(){const v=cm.querySelector('.lwed svg');if(!v)return;const W=ed
   cm.addEventListener('wheel',e=>{if(!e.target.closest('.lcmcv'))return;e.preventDefault();ZM=Math.max(.5,Math.min(5,ZM*Math.exp(-e.deltaY*.0015)));setVB()},{passive:false})}
 function cmSet(p,v){const c=ed();spth(c,p,v);if(p==='head'&&c.bodySame)c.body=v;saveC();cmPv();if(c.id===CHS.active)lessonChar();clearTimeout(cmSet.t);cmSet.t=setTimeout(cmList,150)}
 function openCM(){EDIT=CHS.active;ZM=1;PX=PY=0;SEL='shape';cm.hidden=false;cmList();cmCtl();cmPv();cancelAnimationFrame(CMraf);const s=cm.querySelector('.lcmpv');
-  const f=now=>{if(cm.hidden)return;PE*=.9;const r=s.getBoundingClientRect(),dx=ptr.x-(r.left+r.width/2),dy=ptr.y-(r.top+r.height*.35),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/120);animChar(s,now,PE,dx/d*k,dy/d*k);drawOv();CMraf=requestAnimationFrame(f)};CMraf=requestAnimationFrame(f)}
+  const f=now=>{if(cm.hidden)return;const r=s.getBoundingClientRect(),dx=ptr.x-(r.left+r.width/2),dy=ptr.y-(r.top+r.height*.35),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/120);animChar(s,now,musE(),dx/d*k,dy/d*k);drawOv();CMraf=requestAnimationFrame(f)};CMraf=requestAnimationFrame(f)}
 addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
 cm.addEventListener('input',e=>{const t=e.target;if(t.dataset.pt){setPart(SEL,{[t.dataset.pt]:+t.value});commitPart();return}const p=t.dataset.p;if(!p)return;let v=t.type==='range'?+t.value:t.value;if(t.type==='range'){const o=t.nextElementSibling;if(o)o.textContent=+(+v).toFixed(2)}
   cmSet(p,v);if(t.type==='color')cm.querySelectorAll(`.lsw [data-p="${p}"]`).forEach(b=>b.setAttribute('aria-pressed',JSON.parse(b.dataset.v)===v))});
@@ -692,7 +694,7 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(k==='use'){CHS.active=EDIT;saveC();lessonChar();cmList();return}
   if(k==='dup'){const c=clone(ed());c.id='c'+Date.now().toString(36);c.n+=' copy';CHS.list.push(c);EDIT=c.id;saveC();cmList();cmCtl();cmPv();return}
   if(k==='del'){if(CHS.list.length<2)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}delete b.dataset.sure;b.textContent='Delete';CHS.list=CHS.list.filter(c=>c.id!==EDIT);if(!CHS.list.some(c=>c.id===CHS.active)){CHS.active=CHS.list[0].id;lessonChar()}EDIT=CHS.active;saveC();cmList();cmCtl();cmPv();return}
-  if(k==='talk'){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.resume()}catch(e){}const w='hello there, let us make some music';let i=0;const tk=setInterval(()=>{const ch=w[i++];if(ch==null){clearInterval(tk);return}if(/[a-z]/.test(ch)&&i%2){blip(ch);PE=Math.min(1.1,PE+.45)}},40);return}
+  if(k==='talk'){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.resume()}catch(e){}const w='hello there, let us make some music';let i=0;const tk=setInterval(()=>{const ch=w[i++];if(ch==null){clearInterval(tk);return}if(/[a-z]/.test(ch)&&i%2)blip(ch)},40);return}
   const p=b.dataset.p;if(!p)return;
   if(b.hasAttribute('data-tog')){const v=!(gp(ed(),p)!==false&&!!gp(ed(),p));cmSet(p,v);if(p==='legs'){cmCtl();return}b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off';return}
   const v=JSON.parse(b.dataset.v);cmSet(p,v);if(p==='bodySame'||p==='eyes.style'){cmCtl();cmPv();return}if(p==='wave.type')drawWed();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.closest('.lsw')){const ci=b.parentElement.querySelector('input[type=color]');if(ci)ci.value=v}});

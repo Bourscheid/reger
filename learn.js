@@ -391,12 +391,13 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   sv.firstChild.setAttribute('d',d+'Z')}
 /* ---------- characters: one shared body, a head drawn from a wave around a circle ---------- */
 const CPRE=[
+  {id:'cloud',n:'Cloud sprite',wave:{type:'bumps',lobes:5,amp:.14,rot:0,irr:0,speed:1.85},head:'#a8d84a',body:'#3aa860',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:true,legs:true,
+    parts:{shape:{x:.17,y:10},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.73,y:1.51,s:1.31,r:-1}}},
   {id:'fuzz',n:'Fuzzball',wave:{type:'spikes',lobes:56,amp:.2,rot:0,irr:.8,speed:1},head:'#0d0b0f',body:'#0d0b0f',bodySame:true,outline:false,eyes:{style:'round',size:1,gap:1,y:0,pupil:.52},blush:false,legs:false},
-  {id:'cloud',n:'Cloud sprite',wave:{type:'bumps',lobes:5,amp:.16,rot:.1,irr:.25,speed:.6},head:'#a8d84a',body:'#3aa860',bodySame:false,outline:true,eyes:{style:'tall',size:1,gap:1,y:-.1,pupil:.6},blush:true,legs:true},
   {id:'blob',n:'Blob',wave:{type:'sine',lobes:3,amp:.08,rot:0,irr:0,speed:1.2},head:'#ff6a3d',body:'#ff6a3d',bodySame:true,outline:false,eyes:{style:'dot',size:1.1,gap:1,y:0,pupil:.5},blush:false,legs:true},
   {id:'star',n:'Star',wave:{type:'spikes',lobes:5,amp:.3,rot:.75,irr:0,speed:.5},head:'#ffc23d',body:'#e59a1e',bodySame:false,outline:true,eyes:{style:'happy',size:1,gap:.9,y:.1,pupil:.5},blush:true,legs:true},
   {id:'gear',n:'Gear',wave:{type:'square',lobes:9,amp:.12,rot:0,irr:0,speed:.3},head:'#8fa3b8',body:'#5e6f80',bodySame:false,outline:true,eyes:{style:'sleepy',size:1.1,gap:1.1,y:0,pupil:.55},blush:false,legs:true}];
-const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'fuzz'};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
+const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'cloud'};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
 const curChar=()=>CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
@@ -404,15 +405,17 @@ const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255]
 const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 /* wave value in -1..1 for phase x (one lobe per 2π) */
 const WAVE={sine:x=>Math.sin(x),bumps:x=>2*Math.abs(Math.sin(x/2))-1,spikes:x=>1-2*Math.abs(Math.sin(x/2)),saw:x=>{const f=((x/(2*Math.PI))%1+1)%1;return f<.85?f/.85*2-1:1-(f-.85)/.15*2},square:x=>Math.tanh(4*Math.sin(x))};
-const wcr=(P,x)=>{const n=P.length,u=((x/(2*Math.PI))%1+1)%1*n,i=Math.floor(u),t=u-i,p0=P[(i-1+n)%n],p1=P[i%n],p2=P[(i+1)%n],p3=P[(i+2)%n];return .5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t)};
-const waveFn=W=>W.type==='custom'&&W.pts?x=>Math.max(-1.4,Math.min(1.4,wcr(W.pts,x))):(WAVE[W.type]||WAVE.sine);
-const WPN=12,samplePts=W=>{const f=WAVE[W.type]||WAVE.sine;return Array.from({length:WPN},(_,i)=>+f(i/WPN*Math.PI*2).toFixed(3))};
+const waveFn=W=>WAVE[W.type]||WAVE.sine;
+/* older saves: a drawn wave becomes the closest built-in wave; legs get their own part */
+CHS.list.forEach(c=>{const W=c.wave;if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
+  if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body)});
 const CX=24,CY=22,HR=16.5;
-function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.amp:0,f=waveFn(W),HRs=HR*(W.size||1),k=t/1000*(W.speed??1),M=Math.max(120,n*8),pts=[];
-  for(let i=0;i<M;i++){const th=i/M*Math.PI*2,x=n*th+W.rot*Math.PI*2;
+function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.amp:0,f=waveFn(W),HRs=HR*(W.size||1),k=t/1000,ph=k*(W.speed??1)*2,M=Math.max(120,n*8),pts=[];
+  /* the wave travels around the circle: its phase moves with time */
+  for(let i=0;i<M;i++){const th=i/M*Math.PI*2,x=n*th+W.rot*Math.PI*2-ph;
     let a=A;if(W.irr&&n){const L=x/(2*Math.PI)+.5,i0=Math.floor(L),fr=L-i0,s=(1-Math.cos(fr*Math.PI))/2,r0=hash(((i0%n)+n)%n),r1=hash((((i0+1)%n)+n)%n);a=A*(1+W.irr*((r0+(r1-r0)*s)-.5)*1.6)}
-    let w=f(x)+.12*Math.sin(x*.5+k*1.7)*(n?1:0);if(E)w+=E*.35*Math.sin(x*3+k*40);
-    const r=HRs*(1+a*w)/(1+A*.35)+.6*Math.sin(th*2+k*1.3)+.4*Math.sin(th*3-k*1.1);pts.push([CX+Math.cos(th)*r,CY+Math.sin(th)*r])}
+    let w=f(x);if(E)w+=E*.35*Math.sin(x*3+k*40);
+    const r=HRs*(1+a*w)/(1+A*.35);pts.push([CX+Math.cos(th)*r,CY+Math.sin(th)*r])}
   return'M'+pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join('L')+'Z'}
 const EYX=5.4;
 function eyesSVG(C){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c1418',L=[CX-g,CX+g];
@@ -423,14 +426,14 @@ function eyesSVG(C){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c141
     case'sleepy':return L.map(x=>`<circle cx="${x}" cy="${y}" r="${5.4*s}" fill="#fffdf2"/><circle class="lpup" data-x="${x}" data-y="${y+1}" data-m="${2*s}" cx="${x}" cy="${y+1}" r="${5.4*s*e.pupil}" fill="${ink}"/><path d="M${x-5.6*s},${y}A${5.6*s},${5.6*s} 0 0 1 ${x+5.6*s},${y}Z" fill="${C.head}"/><path d="M${x-5.4*s},${y}H${x+5.4*s}" stroke="${ink}" stroke-width=".9"/>`).join('');
     default:return L.map(x=>`<circle cx="${x}" cy="${y}" r="${5.8*s}" fill="#fffdf7"/>`).join('')+L.map(x=>`<circle class="lpup" data-x="${x}" data-y="${y}" data-m="${2.7*s}" cx="${x}" cy="${y}" r="${5.8*s*e.pupil}" fill="${ink}"/>`).join('')}}
 /* builds the character's SVG content; legs and torso are the shared body */
-const PC=C=>{const y=CY-1+C.eyes.y*5;return{body:[24,47],shape:[CX,CY],eyes:[CX,y],blush:[CX,y+6.5]}};
+const PC=C=>{const y=CY-1+C.eyes.y*5;return{legs:[24,51],body:[24,41],shape:[CX,CY],eyes:[CX,y],blush:[CX,y+6.5]}};
 const PART=(C,k)=>(C.parts||{})[k]||{};
 const ptf=(C,k)=>{const p=PART(C,k),[cx,cy]=PC(C)[k];return`translate(${((p.x||0)+cx).toFixed(2)} ${((p.y||0)+cy).toFixed(2)}) rotate(${(p.r||0).toFixed(1)}) scale(${p.s||1}) translate(${-cx} ${-cy})`};
 /* local point of part k -> character coordinates */
 const tpt=(C,k,x,y)=>{const p=PART(C,k),[cx,cy]=PC(C)[k],s=p.s||1,a=(p.r||0)*Math.PI/180,u=(x-cx)*s,v=(y-cy)*s;return[cx+(p.x||0)+u*Math.cos(a)-v*Math.sin(a),cy+(p.y||0)+u*Math.sin(a)+v*Math.cos(a)]};
 function charSVG(C){const body=C.bodySame?C.head:C.body,st=C.outline?` stroke="#2a1d17" stroke-width="1.3" stroke-linejoin="round"`:'',e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5;
-  const legs=C.legs===false?'':`<g class="llegs"><path class="lleg" d="M19,44 Q18,52 15.5,55.5 Q15,58 18.5,58 L22.5,58 Q24,57 23,54 Q22.6,50 23,44Z" fill="${shade(body,.92)}"${st}/><path class="lleg r" d="M29,44 Q30,52 32.5,55.5 Q33,58 29.5,58 L25.5,58 Q24,57 25,54 Q25.4,50 25,44Z" fill="${shade(body,.92)}"${st}/><ellipse cx="24" cy="41" rx="9" ry="7.5" fill="${body}"${st}/></g>`;
-  return`${legs?`<g data-part="body" transform="${ptf(C,'body')}">${legs}</g>`:''}<g data-part="shape" transform="${ptf(C,'shape')}"><path class="lhead" fill="${C.head}"${st}/></g><g data-part="eyes" transform="${ptf(C,'eyes')}"><g class="leyes">${eyesSVG(C)}</g></g>${C.blush?`<g data-part="blush" transform="${ptf(C,'blush')}"><ellipse cx="${CX-g-5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/><ellipse cx="${CX+g+5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/></g>`:''}`}
+  const legs=C.legs===false?'':`<g data-part="legs" transform="${ptf(C,'legs')}"><g class="llegs"><path class="lleg" d="M19,44 Q18,52 15.5,55.5 Q15,58 18.5,58 L22.5,58 Q24,57 23,54 Q22.6,50 23,44Z" fill="${shade(body,.92)}"${st}/><path class="lleg r" d="M29,44 Q30,52 32.5,55.5 Q33,58 29.5,58 L25.5,58 Q24,57 25,54 Q25.4,50 25,44Z" fill="${shade(body,.92)}"${st}/></g></g><g data-part="body" transform="${ptf(C,'body')}"><ellipse cx="24" cy="41" rx="9" ry="7.5" fill="${body}"${st}/></g>`;
+  return`${legs}<g data-part="shape" transform="${ptf(C,'shape')}"><path class="lhead" fill="${C.head}"${st}/></g><g data-part="eyes" transform="${ptf(C,'eyes')}"><g class="leyes">${eyesSVG(C)}</g></g>${C.blush?`<g data-part="blush" transform="${ptf(C,'blush')}"><ellipse cx="${CX-g-5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/><ellipse cx="${CX+g+5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/></g>`:''}`}
 function mountChar(svg,C){svg.setAttribute('viewBox','-6 -8 60 72');svg.innerHTML=charSVG(C);svg._c=C;svg.classList.toggle('dark',lum(C.head)<.25)}
 function animChar(svg,t,E,lx,ly){const C=svg._c;if(!C)return;svg.querySelector('.lhead').setAttribute('d',headPath(C,t,E));
   const ml=Math.hypot(lx,ly),sc=ml>1?1/ml:1;svg.querySelectorAll('.lpup').forEach(p=>{const m=+p.dataset.m;p.setAttribute('cx',(+p.dataset.x+lx*sc*m).toFixed(2));p.setAttribute('cy',(+p.dataset.y+ly*sc*m).toFixed(2))});
@@ -601,8 +604,8 @@ $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');
 
 /* ---------- character maker (teaching tool) ---------- */
 const CS=[['Name','text','n'],
-  ['Wave','wave','wave.type',[['sine','Smooth'],['bumps','Cloud'],['spikes','Spiky'],['saw','Saw'],['square','Square'],['custom','Drawn']]],
-  ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Turn wave','range','wave.rot',0,1,.01],['Irregular','range','wave.irr',0,1,.01],['Wobble','range','wave.speed',0,3,.05],
+  ['Wave','wave','wave.type',[['sine','Smooth'],['bumps','Cloud'],['spikes','Spiky'],['saw','Saw'],['square','Square']]],
+  ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Turn wave','range','wave.rot',0,1,.01],['Irregular','range','wave.irr',0,1,.01],['Travel','range','wave.speed',-3,3,.05],
   ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Body','toggle','legs'],['Outline','toggle','outline'],
   ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],
   ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush']];
@@ -624,13 +627,13 @@ const CDEF={'wave.size':1,'wave.irr':0,'wave.speed':1,'wave.rot':0};
 function cmCtl(){const c=ed();cm.querySelector('.lcmc').innerHTML=CS.map(([lab,t,p,a,b,s])=>{if(typeof a==='function'&&!a(c))return'';const v=gp(c,p)??CDEF[p];
   const row=h=>`<div class="lcr${lab?'':' lcrs'}"><label>${lab}</label>${h}</div>`;
   if(t==='text')return row(`<input type="text" data-p="${p}" value="${esc(v)}" maxlength="24">`);
-  if(t==='wave')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div><div class="lwed"><svg viewBox="0 0 240 96" aria-label="Wave editor: drag the points"></svg><p class="note">One wave, drawn around the circle ${Math.round(c.wave.lobes)} times. Drag the points to reshape it.</p></div>`);
+  if(t==='wave')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div><div class="lwed"><svg viewBox="0 0 240 96" aria-label="Wave preview"></svg><p class="note">The wave, wrapped around the circle ${Math.round(c.wave.lobes)} times. Travel moves it around the circle; below zero it goes the other way.</p></div>`);
   if(t==='seg')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div>`);
   if(t==='range')return row(`<input type="range" data-p="${p}" min="${a}" max="${b}" step="${s}" value="${v}"><output>${+(+v).toFixed(2)}</output>`);
   if(t==='toggle')return row(`<button class="ld" data-p="${p}" data-tog aria-pressed="${v!==false&&!!v}">${v!==false&&v?'On':'Off'}</button>`);
   if(t==='color')return row(`<div class="lsw">${SW.map(h=>`<button data-p="${p}" data-v='"${h}"' style="background:${h}" aria-label="${h}" aria-pressed="${v===h}"></button>`).join('')}<input type="color" data-p="${p}" value="${v}"></div>`)}).join('')}
 let ZM=1,PX=0,PY=0,SEL='shape';
-const PN={shape:'Shape',body:'Body',eyes:'Eyes',blush:'Blush'};
+const PN={shape:'Shape',body:'Body',legs:'Legs',eyes:'Eyes',blush:'Blush'};
 function setVB(){const w=60/ZM,h=72/ZM,vb=`${(24-w/2+PX).toFixed(2)} ${(28-h/2+PY).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;cm.querySelectorAll('.lcmpv,.lcmov').forEach(v=>v.setAttribute('viewBox',vb));const z=cm.querySelector('.lzv');if(z)z.textContent=Math.round(ZM*100)+'%'}
 function cmParts(){const c=ed(),ks=Object.keys(PN).filter(k=>cm.querySelector(`.lcmpv [data-part="${k}"]`));if(!ks.includes(SEL))SEL='shape';
   cm.querySelector('.lpsel').innerHTML=ks.map(k=>`<button data-sel="${k}" aria-pressed="${k===SEL}">${PN[k]}</button>`).join('');const p=PART(c,SEL);cm.querySelector('[data-pt=s]').value=p.s||1;cm.querySelector('[data-pt=r]').value=p.r||0}
@@ -642,13 +645,9 @@ function drawOv(){const o=cm.querySelector('.lcmov'),pv=cm.querySelector('.lcmpv
   let b;try{b=g.getBBox()}catch(e){return}const P=[[b.x,b.y],[b.x+b.width,b.y],[b.x+b.width,b.y+b.height],[b.x,b.y+b.height]].map(q=>tpt(c,SEL,q[0],q[1])),top=tpt(c,SEL,b.x+b.width/2,b.y),hd=tpt(c,SEL,b.x+b.width/2,b.y-7/ZM*1.4),sw=.35/ZM;
   let circ='';if(SEL==='shape'){const ctr=tpt(c,'shape',CX,CY),rr=HR*(c.wave.size||1)*(PART(c,'shape').s||1)/(1+(c.wave.lobes?c.wave.amp:0)*.35);circ=`<circle cx="${ctr[0]}" cy="${ctr[1]}" r="${rr}" fill="none" stroke="#7fd1ff" stroke-width="${sw}" stroke-dasharray="${1.2/ZM} ${1/ZM}"/>`}
   o.innerHTML=`${circ}<polygon points="${P.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#ffb02e" stroke-width="${sw}" stroke-dasharray="${1.5/ZM} ${1/ZM}"/><line x1="${top[0]}" y1="${top[1]}" x2="${hd[0]}" y2="${hd[1]}" stroke="#ffb02e" stroke-width="${sw}"/><circle class="lhandle" cx="${hd[0]}" cy="${hd[1]}" r="${2.6/ZM}" fill="#ffb02e" stroke="#160904" stroke-width="${sw}"/>`}
-/* wave editor: one period, its points drag up and down */
+/* wave preview: two periods */
 function drawWed(){const v=cm.querySelector('.lwed svg');if(!v)return;const W=ed().wave,f=waveFn(W),y=w=>48-w*30;let d='';for(let i=0;i<=240;i+=2){d+=(i?'L':'M')+i+','+y(f(i/120*Math.PI*2)).toFixed(1)}
-  const P=W.type==='custom'&&W.pts?W.pts:samplePts(W);v.innerHTML=`<rect x="0" y="0" width="120" height="96" fill="rgba(255,176,46,.06)"/><line x1="0" x2="240" y1="48" y2="48" stroke="#2a2f36" stroke-dasharray="3 3"/><text x="4" y="92" fill="#6b7280" font-size="9" font-family="monospace">circle</text><path d="${d}" fill="none" stroke="#ffb02e" stroke-width="2"/>`+P.map((w,i)=>`<circle data-wi="${i}" cx="${i/WPN*120}" cy="${y(w)}" r="5" fill="${W.type==='custom'?'#ffb02e':'#1a1d22'}" stroke="#ffb02e" stroke-width="1.5"/>`).join('')}
-cm.addEventListener('pointerdown',e=>{const v=e.target.closest('.lwed svg');if(!v)return;e.preventDefault();const c=ed(),W=c.wave;if(W.type!=='custom'||!W.pts){W.pts=samplePts(W);W.type='custom';cm.querySelectorAll('.lwed').forEach(x=>x.previousElementSibling.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',JSON.parse(b.dataset.v)==='custom')))}
-  const r=v.getBoundingClientRect(),toU=ev=>[(ev.clientX-r.left)/r.width*240,(ev.clientY-r.top)/r.height*96];let [ux]=toU(e);const i=Math.round(((ux%120)/120)*WPN)%WPN;
-  const mv=ev=>{const[,uy]=toU(ev);W.pts[i]=+Math.max(-1.4,Math.min(1.4,(48-uy)/30)).toFixed(3);drawWed();const pv=cm.querySelector('.lcmpv');mountChar(pv,c);setVB()};mv(e);
-  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);saveC();if(c.id===CHS.active)lessonChar();cmList()};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  v.innerHTML=`<rect x="0" y="0" width="120" height="96" fill="rgba(255,176,46,.06)"/><line x1="0" x2="240" y1="48" y2="48" stroke="#2a2f36" stroke-dasharray="3 3"/><text x="4" y="92" fill="#6b7280" font-size="9" font-family="monospace">circle</text><path d="${d}" fill="none" stroke="#ffb02e" stroke-width="2"/>`}
 /* canvas gestures: drag parts, turn with the handle, pan, pinch and wheel zoom */
 {const cv=()=>cm.querySelector('.lcmcv'),pts=new Map();let G=null;
   const upp=()=>(60/ZM)/cm.querySelector('.lcmpv').getBoundingClientRect().width;
@@ -667,7 +666,7 @@ cm.addEventListener('pointerdown',e=>{const v=e.target.closest('.lwed svg');if(!
   const end=e=>{pts.delete(e.pointerId);if(G&&(G.drag||G.rot)&&G.moved)commitPart();if(pts.size<2&&G&&G.pinch)G=null;if(!pts.size)G=null};
   cm.addEventListener('pointerup',end);cm.addEventListener('pointercancel',end);
   cm.addEventListener('wheel',e=>{if(!e.target.closest('.lcmcv'))return;e.preventDefault();ZM=Math.max(.5,Math.min(5,ZM*Math.exp(-e.deltaY*.0015)));setVB()},{passive:false})}
-function cmSet(p,v){const c=ed();if(p==='wave.type'){if(v==='custom'){if(!c.wave.pts)c.wave.pts=samplePts(c.wave)}else delete c.wave.pts}spth(c,p,v);if(p==='head'&&c.bodySame)c.body=v;saveC();cmPv();if(c.id===CHS.active)lessonChar();clearTimeout(cmSet.t);cmSet.t=setTimeout(cmList,150)}
+function cmSet(p,v){const c=ed();spth(c,p,v);if(p==='head'&&c.bodySame)c.body=v;saveC();cmPv();if(c.id===CHS.active)lessonChar();clearTimeout(cmSet.t);cmSet.t=setTimeout(cmList,150)}
 function openCM(){EDIT=CHS.active;ZM=1;PX=PY=0;SEL='shape';cm.hidden=false;cmList();cmCtl();cmPv();cancelAnimationFrame(CMraf);const s=cm.querySelector('.lcmpv');
   const f=now=>{if(cm.hidden)return;PE*=.9;const r=s.getBoundingClientRect(),dx=ptr.x-(r.left+r.width/2),dy=ptr.y-(r.top+r.height*.35),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/120);animChar(s,now,PE,dx/d*k,dy/d*k);drawOv();CMraf=requestAnimationFrame(f)};CMraf=requestAnimationFrame(f)}
 addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});

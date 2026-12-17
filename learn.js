@@ -613,7 +613,7 @@ const cm=document.createElement('section');cm.id='lcm';cm.hidden=true;cm.setAttr
 cm.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Characters<small>Maker</small></h2><span style="width:44px"></span></div>
 <div class="lcmtop"><div class="lcmcv"><svg class="lcmpv" aria-label="Character canvas"></svg><svg class="lcmov" aria-hidden="true"></svg><div class="lzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" class="lzv">100%</button><button data-z="1" aria-label="Zoom in">+</button></div></div><p class="lhint2">Drag a part to move it, turn it with the handle. Pinch or scroll to zoom, drag the background to pan.</p>
 <div class="lparts"><div class="lseg lpsel"></div><div class="lpt"><label>Size<input type="range" data-pt="s" min=".4" max="2" step=".01"></label><label>Turn<input type="range" data-pt="r" min="-180" max="180" step="1"></label><button class="ld" data-cm="preset">Reset part</button></div></div><div class="lcmb"><button class="ld" data-cm="talk">Talk</button><button class="ld" data-cm="use">Use in lessons</button></div></div>
-<h4>Your characters</h4><div class="lcml"></div><div class="row ltr"><button class="ld" data-cm="dup">Duplicate</button><button class="ld" data-cm="del">Delete</button></div>
+<h4>Your characters</h4><div class="lcml"></div><div class="row ltr"><button class="ld" data-cm="dup">Duplicate</button><button class="ld" data-cm="del">Delete</button><button class="ld" data-cm="json">Copy JSON</button><button class="ld" data-cm="jsonall">Copy all as JSON</button></div><div class="ljson" hidden><textarea readonly rows="8" aria-label="Character JSON"></textarea><p class="note"></p></div>
 <h4>Start from</h4><div class="lcmp">${CPRE.map(p=>`<button class="ld" data-pre="${p.id}">${esc(p.n)}</button>`).join('')}</div>
 <div class="lcmc"></div></div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lcmClose" aria-label="Close">${I.x}</button></div>`;document.body.append(cm);
 const ed=()=>CHS.list.find(c=>c.id===EDIT)||curChar();
@@ -681,6 +681,10 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ch){EDIT=b.dataset.ch;cmList();cmCtl();cmPv();return}
   if(b.dataset.pre){const p=clone(CPRE.find(x=>x.id===b.dataset.pre));p.id='c'+Date.now().toString(36);p.n=p.n+(CHS.list.some(c=>c.n===p.n)?' '+(CHS.list.length+1):'');CHS.list.push(p);EDIT=p.id;saveC();cmList();cmCtl();cmPv();return}
   const k=b.dataset.cm;
+  if(k==='json'||k==='jsonall'){const data=k==='json'?ed():CHS,txt=JSON.stringify(data,null,2),box=cm.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.textContent;
+    ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make it a default.';b.textContent='Copied';setTimeout(()=>{b.textContent=lab},1400)},
+    fail=()=>{note.textContent='Copying is blocked here: select the text above and copy it.';ta.focus();ta.select()};
+    try{navigator.clipboard.writeText(txt).then(ok,()=>{ta.focus();ta.select();try{document.execCommand('copy')?ok():fail()}catch(_){fail()}})}catch(_){fail()}return}
   if(k==='use'){CHS.active=EDIT;saveC();lessonChar();cmList();return}
   if(k==='dup'){const c=clone(ed());c.id='c'+Date.now().toString(36);c.n+=' copy';CHS.list.push(c);EDIT=c.id;saveC();cmList();cmCtl();cmPv();return}
   if(k==='del'){if(CHS.list.length<2)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}delete b.dataset.sure;b.textContent='Delete';CHS.list=CHS.list.filter(c=>c.id!==EDIT);if(!CHS.list.some(c=>c.id===CHS.active)){CHS.active=CHS.list[0].id;lessonChar()}EDIT=CHS.active;saveC();cmList();cmCtl();cmPv();return}

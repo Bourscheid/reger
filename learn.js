@@ -380,11 +380,12 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
     [ex,(u)=>[w-r-u,h,0,1]],[arc,(u)=>{const a=Math.PI/2+u/r;return[r+Math.cos(a)*r,h-r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],[ey,(u)=>[0,h-r-u,-1,0]],[arc,(u)=>{const a=Math.PI+u/r;return[r+Math.cos(a)*r,r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}]];
     for(const[l,f]of seg){if(s<=l)return f(s);s-=l}return seg[0][1](0)};
   ENERGY*=.9;const E=ENERGY,k=t/1000;b._ph=(b._ph||0)+E*.35;const mix=Math.min(1,E*.9);const ph=b._ph;b.querySelector('.lav').style.setProperty('--lsq',(E*.07).toFixed(3));/* the tail is part of the outline: one vertex on the edge facing the character is pulled out toward it */
-  const up=b.classList.contains('avup'),tx=Math.max(r+12,Math.min(w-r-12,40))+Math.sin(k*1.3)*1.5,SS=[],TW=11;
-  const tsN=((up?tx-r:ex+arc+ey+arc+(w-r-tx))%L+L)%L;
-  for(let i=0;i<N;i++){const s=i/N*L;if(Math.abs(s-tsN)>TW+4)SS.push([s,0])}SS.push([tsN-TW,2],[tsN-4,3],[tsN,1],[tsN+4,3],[tsN+TW,2]);SS.sort((a,c)=>a[0]-c[0]);
-  for(const[s,tip]of SS){const[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=(2.4*Math.sin(q*3+k*1.7+ph)+1.6*Math.sin(q*5-k*1.1-ph*1.3)+.8*Math.sin(q*8+k*2.3))*(1-mix)+(2*Math.sin(q*11+k*9+ph*3)+1.4*Math.sin(q*15-k*12-ph*2.5)+.9*Math.sin(q*19+k*14))*mix*.9;
-    const sw=Math.sin(k*1.9)*2,len=20,dir=up?-1:1,base=up?0:h,dd=dir*d;if(tip===1)pts.push([x+sw,base+dir*len+dd*.6]);else if(tip===3)pts.push([x+sw*.5,base+dir*len*.45+dd]);else if(tip===2)pts.push([x+nx*(d-1.5),y+ny*(d-1.5)]);else pts.push([x+nx*d,y+ny*d])}
+  const up=b.classList.contains('avup'),tx=Math.max(r+12,Math.min(w-r-12,40)),SS=[],TW=26,len=20,dir=up?-1:1;
+  const tsN=((up?tx-r:ex+arc+ey+arc+(w-r-tx))%L+L)%L,md=v=>(v%L+L)%L;
+  /* the tail flares smoothly out of the edge: height follows (1-|u|)^2, flat where it meets the edge, pointed at the fixed tip */
+  for(let i=0;i<N;i++){const s=i/N*L,ds=Math.min(Math.abs(s-tsN),L-Math.abs(s-tsN));if(ds>TW)SS.push([s,null])}[-1,-.78,-.58,-.4,-.25,-.12,0,.12,.25,.4,.58,.78,1].forEach(u=>SS.push([md(tsN+u*TW),u]));SS.sort((a,c)=>a[0]-c[0]);
+  for(const[s,u]of SS){const[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=(2.4*Math.sin(q*3+k*1.7+ph)+1.6*Math.sin(q*5-k*1.1-ph*1.3)+.8*Math.sin(q*8+k*2.3))*(1-mix)+(2*Math.sin(q*11+k*9+ph*3)+1.4*Math.sin(q*15-k*12-ph*2.5)+.9*Math.sin(q*19+k*14))*mix*.9;
+    if(u===null){pts.push([x+nx*d,y+ny*d]);continue}if(u===0){pts.push([tx,(up?0:h)+dir*len]);continue}const f=(1-Math.abs(u))**2;pts.push([x+nx*d*(1-f),y+ny*d*(1-f)+dir*len*f])}
   const M=pts.length;let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<M;i++){const p0=pts[(i-1+M)%M],p1=pts[i],p2=pts[(i+1)%M],p3=pts[(i+2)%M];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
   sv.firstChild.setAttribute('d',d+'Z')}

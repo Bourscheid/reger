@@ -316,7 +316,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/><path class="ltail"/></svg><button class="larr lprev" aria-label="Previous step" hidden>${I.back}</button><button class="larr lfwd" aria-label="Next step" hidden>${I.fwd}</button><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/><path class="ltail"/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
@@ -329,16 +329,19 @@ function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;co
   const vow='aeiou'.includes(ch.toLowerCase());o.type='square';o.frequency.setValueAtTime(330+(c*37%9)*22+(vow?40:0),t);o.frequency.exponentialRampToValueAtTime(260+(c*13%7)*18,t+.06);
   f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.075);
   o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);ENERGY=Math.min(1.1,ENERGY+.45)}
+/* emphasized words wave letter by letter */
+function wavy(root){root.querySelectorAll('b').forEach(e=>{if(e.dataset.wv||e.closest('button'))return;e.dataset.wv=1;let k=0;
+  const go=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.nodeValue){if(ch===' '){f.append(' ');continue}const sp=document.createElement('span');sp.className='lwv';sp.style.animationDelay=(-k++*.09)+'s';sp.textContent=ch;f.append(sp)}c.replaceWith(f)}else go(c)}};go(e)})}
 function typeOut(root,old){if(TY){clearTimeout(TY.t);TY=null}const b=ov.querySelector('.lbub');
   const nodes=[];const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){if(c.nodeValue)nodes.push(c)}else if(c.nodeType===1&&c.tagName!=='BUTTON')walk(c)}};walk(root);
-  const plain=nodes.map(n=>n.nodeValue).join('');let skip=old&&plain.startsWith(old)?old.length:0;if(skip>=plain.length){b.classList.remove('typing');return}
+  const plain=nodes.map(n=>n.nodeValue).join('');let skip=old&&plain.startsWith(old)?old.length:0;if(skip>=plain.length){b.classList.remove('typing');wavy(root);return}
   /* each text node becomes shown text + a transparent span holding the rest, so the bubble keeps its final size */
   const parts=nodes.map(n=>{const full=n.nodeValue,sh=document.createTextNode(''),hid=document.createElement('span');hid.className='lhid';n.replaceWith(sh,hid);hid.textContent=full;return{full,sh,hid,i:0}});
   parts.forEach(p=>{const k=Math.min(skip,p.full.length);p.i=k;p.sh.nodeValue=p.full.slice(0,k);p.hid.textContent=p.full.slice(k);skip-=k});
   b.classList.add('typing');let n=0;
   const step=()=>{const p=parts.find(p=>p.i<p.full.length);if(!p){finish();return}const ch=p.full[p.i++];p.sh.nodeValue=p.full.slice(0,p.i);p.hid.textContent=p.full.slice(p.i);
     if(/[a-z0-9]/i.test(ch)&&n++%2===0)blip(ch);TY.t=setTimeout(step,/[.!?]/.test(ch)?220:/[,:;–]/.test(ch)?120:ch===' '?18:26)};
-  const finish=()=>{if(TY)clearTimeout(TY.t);parts.forEach(p=>{p.i=p.full.length;p.sh.nodeValue=p.full;p.hid.remove()});TY=null;b.classList.remove('typing')};
+  const finish=()=>{if(TY)clearTimeout(TY.t);parts.forEach(p=>{p.i=p.full.length;p.sh.nodeValue=p.full;p.hid.remove()});TY=null;b.classList.remove('typing');wavy(root)};
   TY={t:setTimeout(step,120),finish}}
 function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');

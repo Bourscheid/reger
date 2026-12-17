@@ -156,3 +156,31 @@ body.learning #hint{visibility:hidden}
 #lrn .lfwd.skip{background:#e2ddd3;color:#111;border-color:#f3f0ea}
 @keyframes lnudge{50%{transform:translateX(3px)}}
 #lrn .lbub.typing .larr{opacity:1;pointer-events:auto}
+/* ---------- speech bubble look: paper white, rounded friendly type, coloured wavy emphasis, bobbing triangles ---------- */
+#lrn .lbub{--lfont:ui-rounded,"SF Pro Rounded","Nunito","Varela Round","Quicksand","Arial Rounded MT Bold",system-ui,sans-serif;font:500 16px/1.4 var(--lfont);color:#2b2433;letter-spacing:.005em}
+#lrn .lbg path{fill:#fffdf7}
+#lrn .lbg{filter:drop-shadow(0 3px 0 rgba(43,36,51,.18)) drop-shadow(0 16px 26px rgba(0,0,0,.45))}
+#lrn .lbt{padding:14px 30px 15px;max-width:min(330px,calc(100vw - 24px))}
+#lrn .ltx b{font-weight:800;color:#e0483e}
+#lrn .ltx b:nth-of-type(3n+2){color:#2c8f8a}#lrn .ltx b:nth-of-type(3n){color:#8a4fc7}
+#lrn .lwv{display:inline-block;animation:lwv 1.1s ease-in-out infinite}
+@keyframes lwv{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+#lrn .lhint{color:#7c6f86;font-size:14px;font-style:italic}
+#lrn .lq{font-weight:800;font-size:17px}
+#lrn .lbb button,#lrn .lplayq,#lrn .lopts button{font:700 14px var(--lfont);border-radius:999px}
+#lrn .lbb button{background:#efe9de;color:#2b2433}
+#lrn .lplayq{background:#2b2433;color:#fffdf7}
+#lrn .lopts button{background:#fffdf7;color:#2b2433;box-shadow:inset 0 0 0 2px #2b2433;padding:8px 16px;transition:transform .1s}
+#lrn .lopts button:active{transform:scale(.97)}
+#lrn .lopts button.ok{background:#2c8f8a;color:#fffdf7;box-shadow:none}
+#lrn .lopts button.no{background:#f4e9e4;color:#b9a9a2;box-shadow:inset 0 0 0 2px #e5d6cf}
+#lrn .ldots i{background:#e6dfd2}#lrn .ldots i.on{background:#e0483e}
+/* arrows: small solid triangles tucked into the bubble's sides, bobbing like a 'more' marker */
+#lrn .larr{top:auto;bottom:10px;margin:0;width:30px;height:34px;border:0;border-radius:0;background:none;box-shadow:none;color:#2b2433}
+#lrn .larr svg{width:15px;height:15px;fill:currentColor;filter:drop-shadow(0 1.5px 0 rgba(43,36,51,.25))}
+#lrn .lprev{left:2px}#lrn .lfwd{right:2px}
+#lrn .lprev{color:#b3a9bb}
+#lrn .lfwd:not(.skip){animation:none}#lrn .lfwd:not(.skip) svg{animation:lbobr .8s ease-in-out infinite}
+#lrn .lfwd.skip{background:none;color:#b3a9bb}
+@keyframes lbobr{50%{transform:translateX(3px)}}
+#lrn .lbub.typing .lfwd svg{animation:none;opacity:.35}

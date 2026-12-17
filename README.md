@@ -76,6 +76,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Lessons** point at buttons, show the gesture to make, talk in speech bubbles and wait for you to do it: tap a button, set the steps of a beat, change the tempo, drag an effect onto a wire or turn a knob. Taps outside the target are blocked while a lesson waits for one.
   - **Listening**: some lessons check what you play on the controller: keys or pads in order or in any order, copying a phrase the lesson plays first (Hear again replays it), or hitting a pad in time on a given step of the beat.
   - **Quizzes**: questions with answer buttons, and ear training that plays a sound and asks what you heard. A wrong answer counts as a mistake.
+  - **Character**: a little guide talks in a wobbly speech bubble. Its text types out letter by letter with a blippy voice (tap the bubble to show it all, or mute the voice from the lesson bar), and its eyes blink and follow what's highlighted.
   - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture, then Skip. Mistakes and skips lower the stars.
   - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
   - **Reger tutorial**: one path of 19 lessons, with a topic card at the start of each part showing its progress and stars:

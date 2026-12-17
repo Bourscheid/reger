@@ -9,7 +9,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 {const l=document.createElement('link');l.rel='stylesheet';l.href='learn.css';document.head.append(l)}
 const SV=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
+const I={vol:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),mute:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>'),book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
   play:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
   lock:SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',18),
   x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),back:SV('<path d="M15 5l-7 7 7 7"/>'),
@@ -315,13 +315,32 @@ const list=x=>x==null?[]:Array.isArray(x)?x:[x];
 const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
-<div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span></div>
+<div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
 <div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/><path class="ltail"/></svg><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button><button class="lskip" hidden>Skip</button><button class="lnext" hidden>Next</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
 function clearL(what='all'){if(what==='all'||what==='highlight'){LY.hl=[];LY.keys=[]}if(what==='all'||what==='gesture')LY.ges=[];if(what==='all'||what==='talk')LY.bub=null;drawL()}
-function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){tx.innerHTML=B.text;const t=b.querySelector('.lbt');t.classList.remove('lfade');void t.offsetWidth;t.classList.add('lfade')}b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
+/* ---------- old-game text reveal, with a blippy synthesized voice ---------- */
+let VAC=null,TY=null,ENERGY=0;const VOICE={get on(){return P.voice!==false}};
+const voiceBtn=()=>{const v=ov.querySelector('.lvo');if(v){v.innerHTML=VOICE.on?I.vol:I.mute;v.setAttribute('aria-pressed',VOICE.on)}};
+const actx=()=>R.ac||VAC;
+function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),c=ch.toLowerCase().charCodeAt(0);
+  const vow='aeiou'.includes(ch.toLowerCase());o.type='square';o.frequency.setValueAtTime(330+(c*37%9)*22+(vow?40:0),t);o.frequency.exponentialRampToValueAtTime(260+(c*13%7)*18,t+.06);
+  f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.075);
+  o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);ENERGY=Math.min(1.1,ENERGY+.45)}
+function typeOut(root,old){if(TY){clearTimeout(TY.t);TY=null}const b=ov.querySelector('.lbub');
+  const nodes=[];const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){if(c.nodeValue)nodes.push(c)}else if(c.nodeType===1&&c.tagName!=='BUTTON')walk(c)}};walk(root);
+  const plain=nodes.map(n=>n.nodeValue).join('');let skip=old&&plain.startsWith(old)?old.length:0;if(skip>=plain.length){b.classList.remove('typing');return}
+  /* each text node becomes shown text + a transparent span holding the rest, so the bubble keeps its final size */
+  const parts=nodes.map(n=>{const full=n.nodeValue,sh=document.createTextNode(''),hid=document.createElement('span');hid.className='lhid';n.replaceWith(sh,hid);hid.textContent=full;return{full,sh,hid,i:0}});
+  parts.forEach(p=>{const k=Math.min(skip,p.full.length);p.i=k;p.sh.nodeValue=p.full.slice(0,k);p.hid.textContent=p.full.slice(k);skip-=k});
+  b.classList.add('typing');let n=0;
+  const step=()=>{const p=parts.find(p=>p.i<p.full.length);if(!p){finish();return}const ch=p.full[p.i++];p.sh.nodeValue=p.full.slice(0,p.i);p.hid.textContent=p.full.slice(p.i);
+    if(/[a-z0-9]/i.test(ch)&&n++%2===0)blip(ch);TY.t=setTimeout(step,/[.!?]/.test(ch)?220:/[,:;–]/.test(ch)?120:ch===' '?18:26)};
+  const finish=()=>{if(TY)clearTimeout(TY.t);parts.forEach(p=>{p.i=p.full.length;p.sh.nodeValue=p.full;p.hid.remove()});TY=null;b.classList.remove('typing')};
+  TY={t:setTimeout(step,120),finish}}
+function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');
   const all=[...LY.hl.flatMap(h=>list(h.el).map(e=>({e,dim:h.dim!==false}))),...LY.keys.map(e=>({e,dim:false}))];
   ov.querySelector('.lrings').innerHTML=all.map((x,i)=>`<i class="lring" data-i="${i}"></i>`).join('');LY.all=all;place()}
@@ -357,7 +376,7 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   const at=s=>{const seg=[[ex,(u)=>[r+u,0,0,-1]],[arc,(u)=>{const a=-Math.PI/2+u/r;return[w-r+Math.cos(a)*r,r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],[ey,(u)=>[w,r+u,1,0]],[arc,(u)=>{const a=u/r;return[w-r+Math.cos(a)*r,h-r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],
     [ex,(u)=>[w-r-u,h,0,1]],[arc,(u)=>{const a=Math.PI/2+u/r;return[r+Math.cos(a)*r,h-r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],[ey,(u)=>[0,h-r-u,-1,0]],[arc,(u)=>{const a=Math.PI+u/r;return[r+Math.cos(a)*r,r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}]];
     for(const[l,f]of seg){if(s<=l)return f(s);s-=l}return seg[0][1](0)};
-  const k=t/1000;for(let i=0;i<N;i++){const s=i/N*L,[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=2.4*Math.sin(q*3+k*1.7)+1.6*Math.sin(q*5-k*1.1)+.8*Math.sin(q*8+k*2.3);pts.push([x+nx*d,y+ny*d])}
+  ENERGY*=.9;const E=ENERGY,k=t/1000;b._ph=(b._ph||0)+E*.12;const ph=b._ph;b.querySelector('.lav').style.setProperty('--lsq',(E*.07).toFixed(3));for(let i=0;i<N;i++){const s=i/N*L,[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=(2.4*Math.sin(q*3+k*1.7+ph)+1.6*Math.sin(q*5-k*1.1-ph*1.3)+.8*Math.sin(q*8+k*2.3))*(1+E*1.1)+E*1.2;pts.push([x+nx*d,y+ny*d])}
   let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<N;i++){const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
   sv.firstChild.setAttribute('d',d+'Z');const up=b.classList.contains('avup'),tx=40+Math.sin(k*1.3)*1.5,ty=up?2:h-2,tip=up?-11:h+11;
@@ -439,7 +458,7 @@ async function step(me,st,fast){live(me);
 const toast=t=>R.toast&&R.toast(t);
 async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d]);R.earPlay(seq);await sleep(seq.length*d*1000+250)}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);await sleep(200)}
-function enter(){if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
+function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
 async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
 async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();$('#lrs').hidden=true;const me={ci,ni,miss:0,skips:0,fast:!!opt.fast};RUN=me;SANDBOX=null;
@@ -452,7 +471,7 @@ function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').styl
 function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
-ov.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')){TY.finish();return}const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
   if(b.classList.contains('lnext')){const me=RUN;if(me&&me.next){const f=me.next;me.next=null;f()}}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}

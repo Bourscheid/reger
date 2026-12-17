@@ -132,8 +132,6 @@ body.learning #hint{visibility:hidden}
 #ltool .ltt{margin:12px 0 4px;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 /* speech bubble: wobbling shape, a tail and the character outside it */
 @keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes lfadein{from{opacity:0;transform:translateY(3px)}}
-#lrn .lbt.lfade{animation:lfadein .3s .08s both}
 #lrn .lbub.avup .lav{top:-54px}#lrn .lbub.avdn .lav{bottom:-54px}
 /* the character's eyes: they blink and look at what's highlighted */
 #lrn .leyes{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;gap:6px}
@@ -144,3 +142,10 @@ body.learning #hint{visibility:hidden}
 #lrn .lbg{position:absolute;left:-6px;top:-6px;width:calc(100% + 12px);height:calc(100% + 12px);overflow:visible;pointer-events:none;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
 #lrn .lbg path{fill:#f3f0ea}
 #lrn .lbt{z-index:1}
+/* typewriter text: the rest of the text is laid out but invisible, so the bubble keeps its size */
+#lrn .lhid{color:transparent}
+#lrn .lbub .lbb,#lrn .lbub .ltx button,#lrn .lbub .lopts{transition:opacity .2s}
+#lrn .lbub.typing .lbb,#lrn .lbub.typing .ltx button,#lrn .lbub.typing .lopts{opacity:0;pointer-events:none}
+#lrn .lbub.typing{cursor:pointer}
+#lrn .lav{scale:calc(1 + var(--lsq,0)) calc(1 - var(--lsq,0))}
+#lrn .lvo{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:#1e242b;flex:none}#lrn .lvo[aria-pressed=false]{color:var(--mute)}#lrn .lvo svg{width:20px;height:20px}

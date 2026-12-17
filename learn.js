@@ -316,7 +316,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><span class="lface"><span class="leyes"><i class="leye">●</i><i class="leye">●</i></span><i class="lmouth">•</i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot" viewBox="-8 -8 60 60"><path class="lfur"/><g class="leyes"><ellipse class="leye" cx="16.6" cy="21" rx="5.8" ry="6.8"/><ellipse class="leye" cx="27.4" cy="21" rx="5.8" ry="6.8"/><circle class="lpup" cx="16.6" cy="21" r="3.1"/><circle class="lpup" cx="27.4" cy="21" r="3.1"/></g></svg></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
@@ -328,7 +328,7 @@ const actx=()=>R.ac||VAC;
 function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),c=ch.toLowerCase().charCodeAt(0);
   const vow='aeiou'.includes(ch.toLowerCase());o.type='square';o.frequency.setValueAtTime(330+(c*37%9)*22+(vow?40:0),t);o.frequency.exponentialRampToValueAtTime(260+(c*13%7)*18,t+.06);
   f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.075);
-  o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);const mo=ov.querySelector('.lmouth');if(mo){mo.textContent='○';clearTimeout(mo._t);mo._t=setTimeout(()=>{mo.textContent='•'},70)}ENERGY=Math.min(1.1,ENERGY+.45)}
+  o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);ENERGY=Math.min(1.1,ENERGY+.45)}
 /* emphasized words wave letter by letter */
 function wavy(root){root.querySelectorAll('b').forEach(e=>{if(e.dataset.wv||e.closest('button'))return;e.dataset.wv=1;let k=0;
   const go=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.nodeValue){if(ch===' '){f.append(' ');continue}const sp=document.createElement('span');sp.className='lwv';sp.style.animationDelay=(-k++*.09)+'s';sp.textContent=ch;f.append(sp)}c.replaceWith(f)}else go(c)}};go(e)})}
@@ -371,7 +371,7 @@ function look(now){const b=ov.querySelector('.lbub');if(b.hidden)return;const av
   const r=[...ov.querySelectorAll('.lring')].find(r=>r.style.display!=='none'&&r.offsetWidth);let tx,ty;
   if(r){const q=r.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/60);tx=dx/d*k;ty=dy/d*k}
   else{if(now>eyes.t){eyes.t=now+1200+Math.random()*2200;const a=Math.random()*Math.PI*2,m=Math.random()<.4?0:.7;eyes.gx=Math.cos(a)*m;eyes.gy=Math.sin(a)*m*.6}tx=eyes.gx;ty=eyes.gy}
-  eyes.x+=(tx-eyes.x)*.18;eyes.y+=(ty-eyes.y)*.18;av.style.setProperty('--lx',(eyes.x*4.5).toFixed(2)+'px');av.style.setProperty('--ly',(eyes.y*4.5).toFixed(2)+'px');
+  eyes.x+=(tx-eyes.x)*.18;eyes.y+=(ty-eyes.y)*.18;const P2=av.querySelectorAll('.lpup');if(P2.length){P2[0].setAttribute('cx',(16.6+eyes.x*2.4).toFixed(2));P2[1].setAttribute('cx',(27.4+eyes.x*2.4).toFixed(2));P2.forEach(c=>c.setAttribute('cy',(21+eyes.y*3.2).toFixed(2)))}
   if(now>eyes.blink){av.classList.remove('blink');void av.offsetWidth;av.classList.add('blink');eyes.blink=now+(Math.random()<.2?260:2200+Math.random()*3800)}}
 /* wobbly outline: a rounded rectangle whose edge ripples in slow waves */
 function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=b.offsetWidth,h=b.offsetHeight;if(!w||!h)return;const P=6,r=Math.min(20,w/2,h/2),sv=b.querySelector('.lbg');
@@ -389,7 +389,11 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   const M=pts.length;let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<M;i++){const p0=pts[(i-1+M)%M],p1=pts[i],p2=pts[(i+1)%M],p3=pts[(i+2)%M];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
   sv.firstChild.setAttribute('d',d+'Z')}
-(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0)}requestAnimationFrame(loop)})();
+const FUR=Array.from({length:72},(_,i)=>({l:2.6+((i*7919)%13)/13*4.2,p:(i*2.39)%6.28,a:i/72*Math.PI*2+(((i*104729)%7)/7-.5)*.04}));
+function fur(t){const f=ov.querySelector('.lfur');if(!f||ov.querySelector('.lbub').hidden)return;const k=t/1000,E=ENERGY,c=22,R0=16.2;let d='';
+  FUR.forEach((s,i)=>{const a0=s.a-.044,a1=s.a+.044,len=s.l*(1+.12*Math.sin(k*3+s.p)+E*.55*Math.sin(k*38+s.p*3)),ta=s.a+(Math.sin(k*1.6+s.p)*.05)+E*.1*Math.sin(k*31+s.p);
+    const P=(r,a)=>`${(c+Math.cos(a)*r).toFixed(2)},${(c+Math.sin(a)*r).toFixed(2)}`;d+=(i?'L':'M')+P(R0,a0)+'L'+P(R0+len,ta)+'L'+P(R0,a1)});f.setAttribute('d',d+'Z')}
+(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);fur(now||0)}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */

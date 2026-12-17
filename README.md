@@ -72,6 +72,12 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Record**: starts playback if it's stopped, and writes what you play into the clips while the loop runs. Drum hits land on the nearest step. Instrument notes keep their length and snap to the nearest note in the scale, replacing any note at the same step and pitch.
 
   The controller is touch only: it doesn't take input from a hardware MIDI keyboard.
+- **Learn**: guided lessons, opened from the book button in the top bar. Each chapter card shows its progress and stars, and its play button resumes at your next lesson. Tap a card to see its map: a path of lessons that unlock one after another, each with up to 3 stars.
+  - **Lessons** point at buttons, show the gesture to make, talk in speech bubbles and wait for you to do it: tap a button, set the steps of a beat, change the tempo or play pads in the right order. Taps outside the target are blocked while a lesson waits for one.
+  - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture, then Skip. Mistakes and skips lower the stars.
+  - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
+  - **Chapter 1, First beat**: Press play, Inside a group, Four on the floor, Backbeat, Tempo and Play the pads.
+- **Teaching tool**: at the bottom of Settings, for testing lessons. It can unlock every lesson, show step info during a lesson, reset progress, open any lesson project, list every chapter, lesson and step, start a lesson at any step, and run every lesson automatically to check it still works.
 - **Phones and tablets**: the layout works in portrait and landscape, with touch gestures.
 
 ## Running it
@@ -95,12 +101,13 @@ Opening `index.html` straight from disk (`file://`) won't fully work, because th
 | `alstpl.b64` | Gzipped Ableton Live Set template used by the `.als` export |
 | `controller.js`, `controller.css` | The on-screen controller: pads, keys, knobs, channels and recording |
 | `knobs.js`, `knobs.css` | Turns device sliders into knobs, matching the controls that are knobs in Live |
+| `learn.js`, `learn.css` | Learn: chapters, lesson maps, the lesson engine and its lesson projects, and the teaching tool |
 
 ## Saved data
 
 Reger saves in the browser, on your device only:
 
-- **localStorage** keys `reger.v5`, `reger.presets`, `reger.projects` and `reger.curProject` hold the current state, presets and projects.
+- **localStorage** keys `reger.v5`, `reger.presets`, `reger.projects` and `reger.curProject` hold the current state, presets and projects. `reger.learn` holds lesson progress and stars.
 - **IndexedDB** database `reger` holds the samples you've loaded.
 
 Earlier versions used the name "nodecanvas" for these. On first run, Reger copies any data saved under the old names into the new ones and leaves the old copies in place.

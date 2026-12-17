@@ -910,7 +910,9 @@ if(S.quant==null)S.quant=32;
 S.nodes.forEach(n=>{if(!n.bars)n.bars=4;if(!n.hw)n.hw=n.bars;if(n.kit)Object.values(n.kit).forEach(k=>{if(k.steps&&k.steps.length<k.res*MAXB){k.steps=[...k.steps,...Array(k.res*MAXB-k.steps.length).fill(0)];k.chance=[...(k.chance||[]),...Array(k.res*MAXB-(k.chance||[]).length).fill(1)]}})});
 {const ug=L=>{if(!L)return;for(let i=L.length-1;i>=0;i--){const f=L[i];if(f.t!=='grp')continue;L.splice(i,1,...f.items.map((it,j)=>{const o={...it,id:uid(),x:f.x+(j-(f.items.length-1)/2)*72,y:f.y};delete o.gx;delete o.gy;return o}))}};ug(S.fx);S.nodes.forEach(n=>ug(n.fx))}
 S.nodes.forEach(n=>{delete n.pend;if(n.kit)Object.values(n.kit).forEach(k=>delete k.pend)});
-let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof pjAutosave==='function')pjAutosave()},200)};
+let saveT;/* lessons (learn.js) run on a built-in project: while one runs nothing is saved, and the app reports what happens */
+let LEARN=false;const emit=(t,d)=>dispatchEvent(new CustomEvent('reger',{detail:{t,...(d||{})}}));
+const save=()=>{if(LEARN)return;clearTimeout(saveT);saveT=setTimeout(()=>{if(LEARN)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof pjAutosave==='function')pjAutosave()},200)};
 
 /* ---------- audio ---------- */
 let ac,out,an,nb,abuf,mpan;const choke={};
@@ -1106,8 +1108,8 @@ function sched(){while(nt<ac.currentTime+.12){if(typeof sceneTick==='function')s
   for(const n of S.nodes){if(n.paused||!n.kit)continue;schedMel(n);
     for(const key in n.kit){if(kindOf(key)!=='drums')continue;const d={id:key},k=n.kit[key];if(k.mute||!n.placed[key])continue;const div=32/k.res,pt=tk%((n.bars||4)*32);if(pt%div)continue;const i=pt/div,v=k.steps[i];if(v&&Math.random()<(k.chance[i]??1)){const gs=gShift(k,tk),t=Math.max(ac.currentTime+.002,nt+gs.dt);{let vv=Math.max(1,Math.round(v*gs.vm));const mv=midiChain(n,key).filter(f=>f.t==='vel');if(mv.length)vv=applyM(mv,[{m:60,v:vv,d:0}])[0].v;hit(n,d.id,t,vv);hq.push({t,n:n.id,d:d.id,a:k.vol*vv/127})}}}}
   vq.push({t:nt,k:tk});nt+=td();tk++}}
-function start(){audio();if(playing)return;playing=true;tk=0;nt=ac.currentTime+.06;songT0=nt;vq=[];hq=[];cur=-1;if(typeof sceneTk!=='undefined'){sceneTk=0;sceneT0=nt}tm=setInterval(sched,25);sched();uiPlay();setTimeout(()=>typeof renderScenes==='function'&&renderScenes())}
-function stop(){playing=false;sceneQ=null;setTimeout(()=>typeof renderScenes==='function'&&renderScenes());clearInterval(tm);cur=-1;vq=[];hq=[];uq=[];if(applyPend())refreshUI();uiPlay()}
+function start(){audio();if(playing)return;playing=true;emit('play');tk=0;nt=ac.currentTime+.06;songT0=nt;vq=[];hq=[];cur=-1;if(typeof sceneTk!=='undefined'){sceneTk=0;sceneT0=nt}tm=setInterval(sched,25);sched();uiPlay();setTimeout(()=>typeof renderScenes==='function'&&renderScenes())}
+function stop(){if(playing)emit('stop');playing=false;sceneQ=null;setTimeout(()=>typeof renderScenes==='function'&&renderScenes());clearInterval(tm);cur=-1;vq=[];hq=[];uq=[];if(applyPend())refreshUI();uiPlay()}
 const toggle=()=>playing?stop():start();
 const IC={play:'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>'};
 function uiPlay(){$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
@@ -1282,7 +1284,7 @@ $('#masClose').onclick=()=>sheetOut(mas);$('#play').addEventListener('click',tog
 
 /* ---------- bpm ---------- */
 const bpmIn=$('#bpm');bpmIn.value=S.bpm;
-const setBpm=v=>{S.bpm=Math.max(20,Math.min(300,Math.round(+v||S.bpm)));bpmIn.value=S.bpm;retUpd();schedSpatial();save()};
+const setBpm=v=>{S.bpm=Math.max(20,Math.min(300,Math.round(+v||S.bpm)));emit('bpm',{v:S.bpm});bpmIn.value=S.bpm;retUpd();schedSpatial();save()};
 $('#bpmDown').onclick=()=>setBpm(S.bpm-1);$('#bpmUp').onclick=()=>setBpm(S.bpm+1);bpmIn.onchange=()=>setBpm(bpmIn.value);
 
 /* ---------- editors: shared ---------- */
@@ -1394,7 +1396,7 @@ const step=dir=>{const L=placedList(curNode).filter(d=>kindOf(d.id)==='drums'),i
 $('#edPrev').onclick=()=>step(-1);$('#edNext').onclick=()=>step(1);
 function idxAt(e){const r=dial.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*400-200,y=(e.clientY-r.top)/r.height*400-200,d=Math.hypot(x,y);
   if(d<R0-6||d>R1+14)return -1;let a=Math.atan2(x,-y);if(a<0)a+=Math.PI*2;return Math.min(tiles.length-1,Math.floor(a/(Math.PI*2)*tiles.length))}
-function setStep(i,on){const k=trk();if(!!k.steps[i]===!!on)return;k.steps[i]=on?100:0;k.chance[i]=1;updD();if(on)preview()}
+function setStep(i,on){const k=trk();if(!!k.steps[i]===!!on)return;k.steps[i]=on?100:0;k.chance[i]=1;updD();if(on)preview();emit('step',{node:curNode&&curNode.id,key:edId,i,on:!!on})}
 dial.addEventListener('pointerdown',e=>{const i=idxAt(e);if(i<0)return;e.preventDefault();dial.setPointerCapture(e.pointerId);paint={v:trk().steps[i]?0:1,last:i};setStep(i,paint.v)});
 dial.addEventListener('pointermove',e=>{if(!paint)return;const i=idxAt(e);if(i>=0&&i!==paint.last){paint.last=i;setStep(i,paint.v)}});
 const endPaint=()=>{if(paint){paint=null;save()}};dial.addEventListener('pointerup',endPaint);dial.addEventListener('pointercancel',endPaint);
@@ -2288,7 +2290,7 @@ const savePJ=()=>{try{localStorage.setItem(PJKEY,JSON.stringify(PJ));if(PJCURID)
 const pjEsc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const pjNextName=(base='Project')=>{if(base!=='Project'&&!PJ.some(p=>p.n===base))return base;let i=base==='Project'?1:2;while(PJ.some(p=>p.n===`${base} ${i}`))i++;return`${base} ${i}`};
 const pjCur=()=>PJ.find(p=>p.id===PJCURID);
-const pjFlush=()=>{const p=pjCur();if(p){p.data=capturePreset();p.t=Date.now();savePJ()}};
+const pjFlush=()=>{if(LEARN)return;const p=pjCur();if(p){p.data=capturePreset();p.t=Date.now();savePJ()}};
 let pjT=0;const pjAutosave=()=>{clearTimeout(pjT);pjT=setTimeout(pjFlush,600)};
 /* first run: old saved presets become projects; the canvas on screen becomes the open project */
 if(!PJ.length){PJ=UP.map(p=>({id:uid(),n:p.n,t:p.t||Date.now(),data:p.data}));const c={id:uid(),n:pjNextName(),t:Date.now(),data:capturePreset()};PJ.unshift(c);PJCURID=c.id;savePJ()}
@@ -2641,7 +2643,9 @@ setTimeout(()=>{let ch=0;if(view==='main')S.nodes.forEach(n=>chainOf(S.fx,n.id,n
   const tb=sec.querySelector('.tabs.top');if(tb)bar.append(tb);sec.append(bar)});
 {const bar=$('#pres .bbar');if(bar){const nb=document.createElement('button');nb.className='ld pjnewb';nb.dataset.pn='1';nb.textContent='＋ New project';bar.append(nb);nb.onclick=()=>{if(pjTwoStep(nb,'pn'))newProject(PJBLANK,pjNextName())}}}
 window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
-Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
+Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});
+Object.defineProperties(window.__REGER,{view:{get(){return view}},curNode:{get(){return curNode}},edId:{get(){return edId}},bId:{get(){return bId}},learning:{get(){return LEARN}}});
+Object.assign(window.__REGER,{emit,start,stop,back,openKit0,openEd,openBass,openMst,setBpm,setStep,toggleNode,loadPreset,capturePreset,renderNodes,uid,emptyKit,INSTS,PJBLANK,setLearn:on=>{LEARN=!!on;document.body.classList.toggle('learning',LEARN)}});{const sc=document.createElement('script');sc.src='learn.js';document.body.append(sc)}{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
 /* clip settings sheet: everything except the grid moves here; the top bar shows the name and a settings button */
 [['ed','#edName'],['bed','#bName']].forEach(([sid,hn])=>{const sec=$('#'+sid),edh=sec.querySelector('.edh'),sh=document.createElement('div');sh.className='csx';sh.hidden=true;
   sh.innerHTML='<div class="csp" role="dialog" aria-label="Clip settings"><div class="csh"><h3>Clip settings</h3><button class="bcl csxX" aria-label="Close settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';

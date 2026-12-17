@@ -23,7 +23,7 @@ const secCh=k=>{const c=C();if(!c[k+'Ch']||!onCh(c[k+'Ch']).length)c[k+'Ch']=def
 const now=()=>audio().currentTime+.005;
 const tickNow=()=>N.tk-(N.nt-N.ac.currentTime)/td();
 function drumFor(src,m){const k=Object.keys(GMN).find(x=>GMN[x]===m);if(!k)return null;const keys=Object.keys(src.nd.kit).filter(x=>baseOf(x)===k);return keys.find(x=>src.nd.placed&&src.nd.placed[x])||keys[0]||null}
-function trigDrum(src,key,vel){if(!key||!src.nd.kit[key])return;hit(src.nd,key,now(),vel);rec({src,key,vel})}
+function trigDrum(src,key,vel){if(!key||!src.nd.kit[key])return;hit(src.nd,key,now(),vel);N.emit&&N.emit('drum',{node:src.nd.id,key,vel});rec({src,key,vel})}
 function startNote(src,m,vel){const n0=src.nd.kit[src.key],t=now(),n=eff(n0,src.nd.id+'|'+src.key,t);const vh=voice(n,t,8,hz(m),vel,bus(src.nd.id,src.key,n));return{vh,src,m,vel,t0:N.playing?tickNow():null}}
 function endNote(h){if(!h)return;const ac=N.ac;if(h.vh&&h.vh.p){try{const t=ac.currentTime,r=Math.max(.04,Math.min(1.5,(h.src.nd.kit[h.src.key].r)||.15));h.vh.p.cancelScheduledValues(t);h.vh.p.setValueAtTime(h.vh.p.value,t);h.vh.p.setTargetAtTime(0,t,r/4)}catch(e){}}
   if(h.t0!=null)rec({src:h.src,m:h.m,vel:h.vel,t0:h.t0,t1:tickNow()})}
@@ -91,7 +91,7 @@ function keyList(up){const base=12*(C().oct+1)+(up?12*Math.round((nKeys()-1)/12)
   return Array.from({length:nKeys()},(_,i)=>{const m=base+i,bl=[1,3,6,8,10].includes(m%12);return{m,bl,out:!!(C().lock&&sca&&!sca.includes(m%12))}})}
 const held=new Map();
 const LS=matchMedia('(orientation:landscape)'),nKeys=()=>LS.matches?25:13;LS.addEventListener('change',()=>{if(!el.hidden)render()});
-function noteDown(ch,m,pid){const L=onCh(ch),hs=[];L.forEach(s=>{if(s.drum){trigDrum(s,drumFor(s,m),vel())}else hs.push(startNote(s,m,vel()))});held.set(pid,hs)}
+function noteDown(ch,m,pid){N.emit&&N.emit('note',{ch,m});const L=onCh(ch),hs=[];L.forEach(s=>{if(s.drum){trigDrum(s,drumFor(s,m),vel())}else hs.push(startNote(s,m,vel()))});held.set(pid,hs)}
 function noteUp(pid){const hs=held.get(pid);if(hs)hs.forEach(endNote);held.delete(pid)}
 window.addEventListener('pointerup',e=>noteUp(e.pointerId));window.addEventListener('pointercancel',e=>noteUp(e.pointerId));
 /* knobs */
@@ -118,7 +118,7 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
     b.onpointerup=()=>{if(st&&!st.moved)mapSheet(i);st=null}});
   /* pads */
   const P=padList(),pe=el.querySelector('.pads');pe.innerHTML=P.map((p,i)=>`<button class="pad${p.off?' off':''}${p.dim?' dim':''}" data-i="${i}" ${p.off?'disabled':''}><em>${full('pads')?(i<8?'A':'B')+(i%8+1):(c.bank?'B':'A')+(i+1)}</em><b>${p.lab}</b>${p.ic&&N.ic?`<span class="pic" title="${subDef(p.ic).n}">${N.ic(p.ic)}</span>`:''}</button>`).join('');
-  pe.querySelectorAll('.pad').forEach(b=>{const p=P[+b.dataset.i];b.onpointerdown=e=>{e.preventDefault();b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);if(p.go)p.go();else if(p.m!=null){held.set(e.pointerId,[startNote(p.src,p.m,vel())])}}});
+  pe.querySelectorAll('.pad').forEach(b=>{const p=P[+b.dataset.i];b.onpointerdown=e=>{e.preventDefault();N.emit&&N.emit('pad',{i:+b.dataset.i});b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);if(p.go)p.go();else if(p.m!=null){held.set(e.pointerId,[startNote(p.src,p.m,vel())])}}});
   /* keys */
   const lane=(ke,KL)=>{const wh=KL.filter(k=>!k.bl).length;let wi=0;
   ke.innerHTML=KL.map(k=>{const L=k.m%12===0?nn(k.m):NOTE[k.m%12];if(!k.bl){const h=`<button class="wk${k.out?' out':''}" data-m="${k.m}" style="left:${wi/wh*100}%;width:${100/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`;wi++;return h}return`<button class="bk${k.out?' out':''}" data-m="${k.m}" style="left:${(wi-.32)/wh*100}%;width:${64/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`}).join('');
@@ -140,5 +140,5 @@ window.__chItems=(nid,key,anchor)=>{const L=chans().filter(s=>s.nd.id===nid&&(!k
   return L.map(s=>({l:(L.length>1||key?s.name+' · ':'')+'Channel '+s.ch+' ▾',f:()=>setTimeout(()=>{const r=anchor.getBoundingClientRect();
     const used=new Set(chans().filter(x=>x.id!==s.id).map(x=>x.ch));const items=Array.from({length:16},(_,i)=>({l:`<span class="${i+1===s.ch?'on':''}${used.has(i+1)?' u':''}">${i+1}</span>`,f:()=>{C().ch[s.id]=i+1;later();badges();toast(`${s.name} → channel ${i+1}`)}}));
     ctx.classList.add('chg');N.menu(r.left+r.width/2,r.top,items);ctx.querySelectorAll('button>span').forEach(sp=>{sp.className.split(' ').filter(Boolean).forEach(c=>sp.parentNode.classList.add('c'+c))})},0)}))};
-window.__ctl={openCtl,closeCtl,chans,render,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
+window.__ctl={openCtl,closeCtl,chans,render,setTab:t=>{C().tab=t;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
 })();

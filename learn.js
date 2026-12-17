@@ -185,14 +185,14 @@ CH.push(
     {do:'highlight',el:'bed.close'},{do:'talk',text:'Tap <b>Close</b> for now.',at:{el:'bed.close'}},
     {do:'demand',el:'bed.close',until:()=>$('#bed').hidden,solve:R=>R.back()}]},
   {id:'c3.2',n:'Draw notes',proj:'melody',steps:[
-    {do:'navigate',to:'clip:electric'},{do:'set',fn:R=>{R.S.pen=false;document.body.classList.remove('penon');$$('#bed .pen').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})}},
-    ...tap('bed.pen','Turn on the <b>pencil</b>.',R=>!!R.S.pen,()=>clk('#bed .bbar .pen')),
+    {do:'navigate',to:'clip:electric'},{do:'set',fn:()=>penOn()},
+    {do:'highlight',el:'bed.pen'},{do:'talk',text:'The <b>pencil</b> is on, so taps on the grid add notes. Turn it off to drag the clip around instead.',at:{el:'bed.pen'},next:true},{do:'clear',what:'highlight'},
     {do:'highlight',el:'roll'},{do:'gesture',g:'tap',el:'roll',dx:-60,dy:30},
     {do:'talk',text:'Tap the grid to add <b>4 notes</b>, anywhere you like.',at:{y:20}},
     {do:'check',test:R=>R.bN&&R.bN.notes.length>=4,solve:R=>{[0,4,8,12].forEach((s,i)=>R.bN.notes.push(N_(s,2,[0,2,4,2][i])))},hint:'With the pencil on, each tap on an empty spot adds a note. Tap a note again to remove it.'},
     {do:'transport',play:true},{do:'talk',text:'Your first melody! Drag a note’s end to make it longer.',at:{y:20},next:true},{do:'transport',play:false}]},
   {id:'c3.3',n:'Build a chord',proj:'melody',steps:[
-    {do:'navigate',to:'clip:electric'},{do:'set',fn:R=>{if(!R.S.pen)clk('#bed .bbar .pen')}},
+    {do:'navigate',to:'clip:electric'},
     {do:'highlight',el:'roll'},
     {do:'talk',text:'Stack notes on one step to play a chord. On the <b>first step</b>, add <b>C, E and G</b>: the 1st, 3rd and 5th rows from the bottom C.',at:{y:20}},
     {do:'check',test:R=>R.bN&&[0,4,7].every(p=>pcs(R.bN,0).includes(p))&&pcs(R.bN,0).length===3,solve:R=>{[0,2,4].forEach(d=>R.bN.notes.push(N_(0,4,d)))},hint:'Rows are named on the left. Skip one row between each note: C, (D), E, (F), G.'},
@@ -260,7 +260,7 @@ CH.push(
   {id:'c7.3',n:'Scales',proj:'empty',steps:[
     {do:'talk',text:'A <b>scale</b> is the set of notes that sound good together. Major goes whole, whole, half, whole, whole, whole, half.',next:true},...ear('scale',3)]},
   {id:'c7.4',n:'Build a chord',proj:'melody',steps:[
-    {do:'navigate',to:'clip:electric'},{do:'set',fn:R=>{if(!R.S.pen)clk('#bed .bbar .pen')}},
+    {do:'navigate',to:'clip:electric'},
     {do:'quiz',q:'Which notes make a <b>C major</b> chord?',o:['C, D, E','C, E, G','C, F, A'],a:1},
     {do:'highlight',el:'roll'},
     {do:'talk',text:'Now build it on the <b>first step</b>: C, E and G.',at:{y:20}},
@@ -359,7 +359,10 @@ function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(
   LY.self.forEach(e=>e.classList.remove('lself'));LY.self.clear();
   ov.querySelector('.lrings').innerHTML=all.map((x,i)=>`<i class="lring" data-i="${i}"></i>`).join('');LY.all=all;place()}
 /* piano keys and the piano roll light up themselves instead of getting a ring */
-const SELF=/^(ctl\.key:|roll$)/;
+const SELF=/^(ctl\.key:|roll$|step:)/;
+/* clip highlights (drum steps, piano roll) ask for notes, so the pencil goes on first: without it a tap scrolls the clip */
+const CLIP=/^(step:|roll$)/;
+function penOn(){if(R.S.pen)return;R.S.pen=true;document.body.classList.add('penon');$$('.bbar .pen').forEach(b=>{b.classList.add('on');b.setAttribute('aria-pressed','true')});R.save()}
 function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
   (LY.all||[]).forEach((x,i)=>{const e=tEl(x.e),r=ov.querySelector(`.lring[data-i="${i}"]`);if(!r)return;if(!shown(e)){r.style.display='none';return}const q=e.getBoundingClientRect(),rad=e.virtual||(Math.min(q.width,q.height)>=q.width*.8&&getComputedStyle(e).borderRadius.includes('50%'))?'50%':'12px';
     if(SELF.test(x.e)){r.style.display='none';if(!e.classList.contains('lself')){e.classList.add('lself');LY.self.add(e)}if(x.dim)holes.push([q,rad]);return}
@@ -545,7 +548,7 @@ async function step(me,st,fast){live(me);
   switch(st.do){
     case'navigate':await nav(st.to);break;
     case'talk':if(fast)break;FACE.base=st.face||autoFace(st.text);bub({text:st.text,at:st.at,next:!!st.next});if(st.next)await new Promise((res,rej)=>{me.next=v=>{me.wait=null;res(v)};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});break;
-    case'highlight':if(!fast){list(st.el).forEach(n=>{const e=tEl(n);if(e&&!e.virtual&&e.scrollIntoView){const r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0||r.right>innerWidth||r.left<0)e.scrollIntoView({block:'nearest',inline:'nearest'})}});LY.hl.push(st);drawL()}break;
+    case'highlight':if(list(st.el).some(n=>CLIP.test(n)))penOn();if(!fast){list(st.el).forEach(n=>{const e=tEl(n);if(e&&!e.virtual&&e.scrollIntoView){const r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0||r.right>innerWidth||r.left<0)e.scrollIntoView({block:'nearest',inline:'nearest'})}});LY.hl.push(st);drawL()}break;
     case'keys':if(!fast){LY.keys.push(...list(st.ms).map(m=>'ctl.key:'+m));drawL()}break;
     case'pads':if(!fast){LY.keys=list(st.is).map(i=>'ctl.pad:'+i);drawL()}break;
     case'gesture':if(!fast&&!/^d?tap$/.test(st.g)){LY.ges.push(st);drawL()}break;

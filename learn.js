@@ -354,7 +354,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
   LY.ges.forEach((g,i)=>{const h=ov.querySelector(`.lhand[data-i="${i}"]`);if(!h)return;let x=vw/2,y=vh/2;const e=tEl(g.el);if(e){if(!shown(e)){h.style.display='none';return}const q=e.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}else if(g.x!=null){x=vw*g.x/100;y=vh*g.y/100}
     x+=g.dx||0;y+=g.dy||0;h.style.display='';h.style.left=x+'px';h.style.top=y+'px';const t=tEl(g.to);if(t&&shown(t)){const q=t.getBoundingClientRect();h.style.setProperty('--tx',q.left+q.width/2-x+'px');h.style.setProperty('--ty',q.top+q.height/2-y+'px')}else{h.style.setProperty('--tx',(g.tx||0)+'px');h.style.setProperty('--ty',(g.ty||-90)+'px')}});
-  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=88;let x,y,anc=null;const e=tEl(A.el);
+  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=148;let x,y,anc=null;const e=tEl(A.el);
     if(b._w!==bw||b._h!==bh){b._w=bw;b._h=bh;b.style.width=bw+'px';b.style.height=bh+'px'}
     if(e&&shown(e)){const q=e.getBoundingClientRect(),below=q.bottom+14,above=q.top-14-bh,side=A.side||(vh-q.bottom>bh+40?'bottom':'top');
       if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above;anc=side}}
@@ -380,7 +380,7 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
     [ex,(u)=>[w-r-u,h,0,1]],[arc,(u)=>{const a=Math.PI/2+u/r;return[r+Math.cos(a)*r,h-r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],[ey,(u)=>[0,h-r-u,-1,0]],[arc,(u)=>{const a=Math.PI+u/r;return[r+Math.cos(a)*r,r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}]];
     for(const[l,f]of seg){if(s<=l)return f(s);s-=l}return seg[0][1](0)};
   ENERGY*=.9;const E=ENERGY,k=t/1000;b._ph=(b._ph||0)+E*.35;const mix=Math.min(1,E*.9);const ph=b._ph;b.querySelector('.lav').style.setProperty('--lsq',(E*.07).toFixed(3));/* the tail is part of the outline: one vertex on the edge facing the character is pulled out toward it */
-  const up=b.classList.contains('avup'),tx=Math.max(r+12,Math.min(w-r-12,40)),SS=[],TW=26,len=20,dir=up?-1:1;
+  const up=b.classList.contains('avup'),tx=Math.max(r+12,Math.min(w-r-12,64)),SS=[],TW=26,len=20,dir=up?-1:1;
   const tsN=((up?tx-r:ex+arc+ey+arc+(w-r-tx))%L+L)%L,md=v=>(v%L+L)%L;
   /* the tail flares smoothly out of the edge: height follows (1-|u|)^2, flat where it meets the edge, pointed at the fixed tip */
   for(let i=0;i<N;i++){const s=i/N*L,ds=Math.min(Math.abs(s-tsN),L-Math.abs(s-tsN));if(ds>TW)SS.push([s,null])}[-1,-.78,-.58,-.4,-.25,-.12,0,.12,.25,.4,.58,.78,1].forEach(u=>SS.push([md(tsN+u*TW),u]));SS.sort((a,c)=>a[0]-c[0]);

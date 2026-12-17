@@ -34,7 +34,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrn .lbub.shake{animation:lshake .35s}
 @keyframes lpop{from{transform:scale(.85);opacity:0}}
 @keyframes lshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-#lrn .lav{position:absolute;left:16px;width:48px;height:60px;z-index:1;animation:lbob 2.4s ease-in-out infinite}
+#lrn .lav{position:absolute;left:16px;width:96px;height:120px;z-index:1;animation:lbob 2.4s ease-in-out infinite}
 #lrn .lbt{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;max-width:min(340px,calc(100vw - 24px));min-width:120px;padding:13px 22px;display:grid;gap:8px}
 #lrn .ltx p{margin:6px 0 0}#lrn .ltx b{font-weight:600}
 #lrn .lhint{color:#7a4b00}
@@ -131,10 +131,10 @@ body.learning #hint{visibility:hidden}
 #ltool .ltt{margin:12px 0 4px;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 /* speech bubble: wobbling shape, a tail and the character outside it */
 @keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#lrn .lbub.avup .lav{top:-84px}#lrn .lbub.avdn .lav{bottom:-82px}
+#lrn .lbub.avup .lav{top:-144px}#lrn .lbub.avdn .lav{bottom:-142px}
 /* the character's eyes: they blink and look at what's highlighted */
 /* the character: a black fuzzball with big white eyes; a warm halo keeps it readable on the dark table */
-#lrn .lsoot{position:absolute;left:-6px;top:-8px;width:60px;height:72px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#lrn .lsoot{position:absolute;left:-12px;top:-16px;width:120px;height:144px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
 .lsoot.dark,.lcmpv.dark,.lchip svg.dark{filter:drop-shadow(0 0 6px rgba(255,214,170,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.5))}
 #lrn .lfur{fill:#0d0b0f;stroke:#0d0b0f;stroke-width:1.2;stroke-linejoin:round}
 #lrn .leye{fill:#fffdf7}#lrn .lpup{fill:#0d0b0f}

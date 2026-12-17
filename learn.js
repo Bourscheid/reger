@@ -270,6 +270,9 @@ CH.push(
     {do:'talk',text:'Chords move in <b>progressions</b>. Numbers name them by scale note: 1–5–6–4 in C is C, G, Am, F.',next:true},...ear('prog',3)]},
   {id:'c7.6',n:'Chord colors',proj:'empty',steps:[
     {do:'talk',text:'Add a note on top of a triad to <b>color</b> it: a major 7 sounds dreamy, a dominant 7 wants to move, an add 2 sounds open.',next:true},...ear('color',3)]}]});
+{const T=CH.splice(0,6);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step: beats, keys, the piano roll, effects, modulators and scenes.',ic:'book',
+  topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
+const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
 const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
 const BLOCK=st=>['demand','listen','check','quiz','sound'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
 
@@ -421,9 +424,9 @@ async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];ente
   RUN=null;clearL();const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
 function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').style.width=Math.round((me.i)/n*100)+'%';const st=node.steps[me.i];
   ov.querySelector('.linfo').textContent=P.info?`${node.id} · step ${me.i+1}/${n} · ${st.do}`:'';ov.querySelector('.linfo').hidden=!P.info}
-function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend');ov.querySelector('.lbar i').style.width='100%';
-  e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':'Lesson complete!'}</h3><p>${esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
-  <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?'<button class="lgo">Next lesson</button>':ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
+function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';
+  e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
+  <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
 ov.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('lnext')){const me=RUN;if(me&&me.next){const f=me.next;me.next=null;f()}}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
@@ -441,11 +444,15 @@ let mapCi=null;
 function cardsHTML(){return CH.map((c,ci)=>{const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
   return`<div class="lcard${open?'':' locked'}" data-ci="${ci}" role="button" tabindex="0" aria-label="${esc(c.n)}${open?'':', locked'}"><span class="lci">${I[c.ic]||I.book}</span><div class="lcb"><b>${esc(c.n)}</b><p>${esc(c.d)}</p>
   <div class="lprog"><i class="lbar"><i style="width:${d/n*100}%"></i></i><span>${d}/${n}</span><span class="lsc">${I.star}${st}/${n*3}</span></div></div>
-  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')+`<p class="note lsoon">More chapters are on the way: playing in time, melodies, effects, modulators and song form.</p>`}
-function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150;
-  const pts=c.nodes.map((n,i)=>({x:50+Math.sin(i*1.15)*26,y:70+i*H}));const d=pts.map((p,i)=>i?`C ${pts[i-1].x} ${pts[i-1].y+H/2} ${p.x} ${p.y-H/2} ${p.x} ${p.y}`:`M ${p.x} ${p.y}`).join(' ');
-  return`<button class="lback ld">${I.back} All chapters</button><h3 class="lmt">${esc(c.n)}</h3><div class="lmap" style="height:${70+c.nodes.length*H}px">
-  <svg viewBox="0 0 100 ${70+c.nodes.length*H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>
+  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')}
+function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=150;let y=70;const pts=[],tps=[];
+  c.nodes.forEach((n,i)=>{const tp=topicOf(c,i);if(tp&&(i===0||topicOf(c,i-1)!==tp)){tps.push({tp,i,y:y-40});y+=TH}pts.push({x:50+Math.sin(i*1.15)*26,y});y+=H});const h=y-H+90;
+  const d=pts.map((p,i)=>i?`C ${pts[i-1].x} ${pts[i-1].y+(p.y-pts[i-1].y)/2} ${p.x} ${p.y-(p.y-pts[i-1].y)/2} ${p.x} ${p.y}`:`M ${p.x} ${p.y}`).join(' ');
+  const tcard=({tp,i,y})=>{const L=c.nodes.filter(n=>n.tp===c.nodes[i].tp),dn=L.filter(n=>P.done[n.id]).length,st=L.reduce((a,n)=>a+(P.done[n.id]||0),0),open=nOpen(ci,i);
+    return`<div class="ltop${open?'':' locked'}${dn===L.length?' done':''}" style="top:${y}px"><span class="lci">${I[tp.ic]||I.book}</span><div class="lcb"><b>${esc(tp.n)}</b><p>${esc(tp.d)}</p>
+    <div class="lprog"><i class="lbar"><i style="width:${dn/L.length*100}%"></i></i><span>${dn}/${L.length}</span><span class="lsc">${I.star}${st}/${L.length*3}</span></div></div>${open?'':`<span class="llk">${I.lock}</span>`}</div>`};
+  return`<button class="lback ld">${I.back} All chapters</button><h3 class="lmt">${esc(c.n)}</h3><div class="lmap" style="height:${h}px">
+  <svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${tps.map(tcard).join('')}
   ${c.nodes.map((n,i)=>{const s=P.done[n.id]||0,open=nOpen(ci,i);return`<div class="lnode${s?' done':''}${open?'':' locked'}${i===cur&&open?' cur':''}" style="left:${pts[i].x}%;top:${pts[i].y}px"><button data-ni="${i}" aria-label="Lesson ${i+1}: ${esc(n.n)}${s?`, ${s} stars`:''}${open?'':', locked'}">${open?i+1:I.lock}</button>
   <div class="lns">${[0,1,2].map(k=>`<i class="${k<s?'on':''}">${I.star}</i>`).join('')}</div><span>${esc(n.n)}</span></div>`}).join('')}</div>`}
 function renderL(){const b=$('#lrbody');b.innerHTML=mapCi==null?cardsHTML():mapHTML(mapCi);if(mapCi!=null){const c=b.querySelector('.lnode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
@@ -472,7 +479,7 @@ function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects. Opening one keeps your canvas safe: it comes back when you leave.</p>
   ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div><button class="ld" data-lp="${k}">Open</button></div>`).join('')}
   <h4>Chapters</h4><button class="ld" data-lt="test">Run every lesson automatically</button><div id="ltres"></div>
-  ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
+  ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
   <button class="ld" data-run="${ci}.${ni}.0">${I.play} Play lesson</button><ol>${n.steps.map((st,i)=>`<li><code>${st.do}</code><span>${stepTxt(st)}</span><button class="ld" data-run="${ci}.${ni}.${i}" aria-label="Start at step ${i+1}">From here</button></li>`).join('')}</ol></details>`).join('')}</details>`).join('')}</div>`}
 function mountTool(){const mb=$('#mbody');if(!mb||$('#ltool'))return;mb.insertAdjacentHTML('beforeend',toolHTML())}
 new MutationObserver(()=>{if(!$('#mst').hidden)setTimeout(mountTool,0)}).observe($('#mst'),{attributes:true,attributeFilter:['hidden']});

@@ -78,15 +78,15 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Quizzes**: questions with answer buttons, and ear training that plays a sound and asks what you heard. A wrong answer counts as a mistake.
   - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture, then Skip. Mistakes and skips lower the stars.
   - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
-  - **Chapters**:
+  - **Reger tutorial**: one path of 19 lessons, with a topic card at the start of each part showing its progress and stars:
     1. **First beat**: Press play, Inside a group, Four on the floor, Backbeat, Tempo, Play the pads.
     2. **Play it**: Meet the keys, Copy me, On the beat, Eighth notes.
     3. **Write a melody**: The piano roll, Draw notes, Build a chord.
     4. **Make it sound big**: Add an effect, Send to the reverb, Solo.
     5. **Bring it alive**: An LFO, Macros.
     6. **Song form**: Scenes.
-    7. **Music theory**: Half and whole steps, Major and minor chords, Scales, Build a chord, Progressions, Chord colors.
-  - Chapters unlock in order. Add `?learn=dev` to the address to unlock everything and show step info.
+  - **Music theory**: Half and whole steps, Major and minor chords, Scales, Build a chord, Progressions, Chord colors.
+  - Music theory unlocks after the tutorial. Add `?learn=dev` to the address to unlock everything and show step info.
 - **Teaching tool**: at the bottom of Settings, for testing lessons. It can unlock every lesson, show step info during a lesson, reset progress, open any lesson project, list every chapter, lesson and step, start a lesson at any step, and run every lesson automatically to check it still works.
 - **Phones and tablets**: the layout works in portrait and landscape, with touch gestures.
 

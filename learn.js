@@ -411,8 +411,8 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   sv.firstChild.setAttribute('d',d+'Z')}
 /* ---------- characters: one shared body, a head drawn from a wave around a circle ---------- */
 const CPRE=[
-  {"id":"sine","n":"Sine","wave":{"type":"bumps","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#f07aa8","body":"#3aa860","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.73,"vlfo":{"shape":"Sine","rate":13.1,"depth":3}},
-  {"id":"saw","n":"Saw","wave":{"type":"saw","lobes":6,"amp":0.21,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#ffc23d","body":"#5b7cfa","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"legGap":1.65,"parts":{"shape":{"x":0.48,"y":13.42,"s":1.08},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"pitch":1.12,"vlfo":{"shape":"Saw Up","rate":13.9,"depth":7.7}},
+  {"id":"sine","n":"Sine","wave":{"type":"sine","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#f07aa8","body":"#3aa860","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.73,"vlfo":{"shape":"Sine","rate":13.1,"depth":3}},
+  {"id":"saw","n":"Saw","wave":{"type":"sawup","lobes":6,"amp":0.21,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#ffc23d","body":"#5b7cfa","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"legGap":1.65,"parts":{"shape":{"x":0.48,"y":13.42,"s":1.08},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"pitch":1.12,"vlfo":{"shape":"Saw Up","rate":13.9,"depth":7.7}},
   {"id":"square","n":"Square","wave":{"type":"square","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#4fb3c9","body":"#ff6a3d","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"legGap":1.7,"parts":{"shape":{"x":0.48,"y":13.42},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"pitch":0.72,"vlfo":{"shape":"Square","rate":14.2,"depth":8.8}}];
 const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'sine',v:2};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
@@ -421,10 +421,12 @@ const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(Math.max(0,Math.min(255,v*f))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 /* wave value in -1..1 for phase x (one lobe per 2π) */
-const WAVE={sine:x=>Math.sin(x),bumps:x=>2*Math.abs(Math.sin(x/2))-1,spikes:x=>1-2*Math.abs(Math.sin(x/2)),saw:x=>{const f=((x/(2*Math.PI))%1+1)%1;return f<.85?f/.85*2-1:1-(f-.85)/.15*2},square:x=>Math.tanh(4*Math.sin(x))};
-const waveFn=W=>WAVE[W.type]||WAVE.sine;
+/* the outline waves are the app's LFO shapes; x is the phase in radians, n the repeats (random and wander repeat every n lobes so the outline closes) */
+const WN={sine:'Sine',triangle:'Triangle',sawup:'Saw Up',sawdown:'Saw Down',square:'Square',random:'Random',wander:'Wander'};
+const WAVE=Object.fromEntries(Object.entries(WN).map(([k,n])=>[k,(x,m)=>{const u=x/(2*Math.PI);if(m&&(n==='Random'||n==='Wander')){const c=Math.floor(u),f=u-c,i0=((c%m)+m)%m,i1=(i0+1)%m,a=lfoV('Random',i0),b=lfoV('Random',i1);return n==='Random'?a:a+(b-a)*(1-Math.cos(f*Math.PI))/2}return lfoV(n,u)}]));
+const waveFn=W=>{const f=WAVE[W.type]||WAVE.sine,m=Math.max(1,Math.round(W.lobes||1));return x=>f(x,m)};
 /* older saves: a drawn wave becomes the closest built-in wave; legs get their own part */
-CHS.list.forEach(c=>{const W=c.wave;if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
+CHS.list.forEach(c=>{const W=c.wave;const OLD={bumps:'sine',spikes:'triangle',saw:'sawup'};if(OLD[W.type])W.type=OLD[W.type];if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
   if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body);if(c.id==='cloud'){c.id='sine';if(c.n==='Cloud sprite'||c.n==='Senoid')c.n='Sine'}});if(CHS.active==='cloud')CHS.active='sine';
 /* the maker offers the built-in characters only; edits to one are kept under its id */
 {const by=Object.fromEntries(CHS.list.map(c=>[c.id,c]));CHS.list=CPRE.map(p=>by[p.id]||clone(p));CHS.list.forEach(c=>{if(c.pitch==null)c.pitch=1;if(!c.vlfo)c.vlfo={shape:'Off',rate:6,depth:3}});if(!CHS.list.some(c=>c.id===CHS.active))CHS.active=CPRE[0].id}
@@ -630,7 +632,7 @@ $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');
 
 /* ---------- character maker (teaching tool) ---------- */
 const CS=[['Name','text','n'],
-  ['Wave','wave','wave.type',[['sine','Smooth'],['bumps','Cloud'],['spikes','Spiky'],['saw','Saw'],['square','Square']]],
+  ['Wave','wave','wave.type',Object.entries(WN).map(([k,n])=>[k,n.replace(' U',' u').replace(' D',' d')])],
   ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Travel','range','wave.speed',-3,3,.05],
   ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
   ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],

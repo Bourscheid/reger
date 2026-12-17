@@ -188,7 +188,7 @@ body.learning #hint{visibility:hidden}
 @keyframes lbobr{50%{transform:translateX(3px)}}
 #lrn .lbub.typing .lfwd svg{animation:none;opacity:.35}
 /* character maker */
-#lcm{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}#lcm[hidden]{display:none}
+#lcm{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}#lcm[hidden]{display:none}
 #lcm .sheet{max-width:560px;margin:0 auto}#lcm h4{margin:18px 0 8px;font:600 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 #lcm .lcmtop{display:grid;justify-items:center;gap:10px;padding:18px 0 6px;border-radius:22px;background:radial-gradient(circle at 50% 40%,#1d2026,#0e0f12 70%)}
 #lcm .lcmpv{width:100%;height:100%;overflow:hidden;display:block}#lcm .lcmpv .leyes{transform-box:fill-box;transform-origin:center}
@@ -219,3 +219,5 @@ body.learning #hint{visibility:hidden}
 #lcm .lwed .note{margin:0;font:11px var(--mono);color:var(--mute)}
 #lcm .lparts .lseg{grid-column:auto}
 #lcm .ljson{margin-top:10px}#lcm .ljson textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #2a2f36;background:#0e0f12;color:var(--ink);font:11px/1.4 var(--mono);padding:10px;resize:vertical}#lcm .ljson .note{margin:4px 0 0;font:11px var(--mono);color:var(--mute)}
+
+#lcm .ltr{display:flex;flex-wrap:wrap;gap:8px}#lcm .sheet{max-width:100%;min-width:0}

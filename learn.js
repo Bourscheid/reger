@@ -325,8 +325,15 @@ function clearL(what='all'){if(what==='all'||what==='highlight'){LY.hl=[];LY.key
 let VAC=null,TY=null,ENERGY=0;const VOICE={get on(){return P.voice!==false}};
 const voiceBtn=()=>{const v=ov.querySelector('.lvo');if(v){v.innerHTML=VOICE.on?I.vol:I.mute;v.setAttribute('aria-pressed',VOICE.on)}};
 const actx=()=>R.ac||VAC;
+/* LFO shapes, as in the app's LFO modulator; x counts cycles */
+const lfoV=(sh,x)=>{const c=Math.floor(x),p=x-c,hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+  switch(sh){case'Triangle':return 1-4*Math.abs(p-.5);case'Saw Up':return 2*p-1;case'Saw Down':return 1-2*p;case'Square':return p<.5?1:-1;case'Random':return hs(c)*2-1;
+    case'Wander':{const a=hs(c)*2-1,b=hs(c+1)*2-1,s=(1-Math.cos(p*Math.PI))/2;return a+(b-a)*s}default:return Math.sin(p*Math.PI*2)}};
 function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),c=ch.toLowerCase().charCodeAt(0);
-  const vow='aeiou'.includes(ch.toLowerCase()),pk=(curChar().pitch??1);o.type='square';o.frequency.setValueAtTime((330+(c*37%9)*22+(vow?40:0))*pk,t);o.frequency.exponentialRampToValueAtTime((260+(c*13%7)*18)*pk,t+.06);
+  const vow='aeiou'.includes(ch.toLowerCase()),C=curChar(),pk=(C.pitch??1),f0=(330+(c*37%9)*22+(vow?40:0))*pk,f1=(260+(c*13%7)*18)*pk;o.type='square';
+  /* the voice LFO bends each blip's pitch; its phase follows the clock, so it carries on from blip to blip */
+  const L=C.vlfo;if(L&&L.shape&&L.shape!=='Off'&&L.depth){const N=24,cv=new Float32Array(N);for(let i=0;i<N;i++){const u=i/(N-1),tt=t+u*.08,b=u<.75?f0*Math.pow(f1/f0,u/.75):f1;cv[i]=b*Math.pow(2,L.depth*lfoV(L.shape,tt*L.rate)/12)}o.frequency.setValueCurveAtTime(cv,t,.08)}
+  else{o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06)}
   f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.075);
   o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);ENERGY=Math.min(1.1,ENERGY+.45)}
 /* emphasized words wave letter by letter */
@@ -427,7 +434,7 @@ const waveFn=W=>WAVE[W.type]||WAVE.sine;
 CHS.list.forEach(c=>{const W=c.wave;if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
   if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body);if(c.id==='cloud'&&c.n==='Cloud sprite')c.n='Senoid'});
 /* the maker offers the built-in characters only; edits to one are kept under its id */
-{const by=Object.fromEntries(CHS.list.map(c=>[c.id,c]));CHS.list=CPRE.map(p=>by[p.id]||clone(p));CHS.list.forEach(c=>{if(c.pitch==null)c.pitch=1});if(!CHS.list.some(c=>c.id===CHS.active))CHS.active=CPRE[0].id}
+{const by=Object.fromEntries(CHS.list.map(c=>[c.id,c]));CHS.list=CPRE.map(p=>by[p.id]||clone(p));CHS.list.forEach(c=>{if(c.pitch==null)c.pitch=1;if(!c.vlfo)c.vlfo={shape:'Off',rate:6,depth:3}});if(!CHS.list.some(c=>c.id===CHS.active))CHS.active=CPRE[0].id}
 /* one-time: Senoid becomes the lessons character for older saves too */
 if(!CHS.v){if(!CHS.list.some(c=>c.id==='cloud'))CHS.list.unshift(clone(CPRE[0]));CHS.active='cloud';CHS.v=2;try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}}
 const CX=24,CY=22,HR=16.5;
@@ -634,7 +641,9 @@ const CS=[['Name','text','n'],
   ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Travel','range','wave.speed',-3,3,.05],
   ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
   ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],
-  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush'],['Talk pitch','range','pitch',.5,2,.01]];
+  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush'],['Talk pitch','range','pitch',.5,2,.01],
+  ['Voice LFO','seg','vlfo.shape',[['Off','Off'],['Sine','Sine'],['Triangle','Triangle'],['Saw Up','Saw up'],['Saw Down','Saw down'],['Square','Square'],['Random','Random'],['Wander','Wander']]],
+  ['LFO rate','range','vlfo.rate',.1,20,.1,c=>c.vlfo.shape!=='Off'],['LFO depth','range','vlfo.depth',0,12,.1,c=>c.vlfo.shape!=='Off']];
 const SW=['#0d0b0f','#ff6a3d','#ffc23d','#a8d84a','#3aa860','#4fb3c9','#5b7cfa','#a46be8','#f07aa8','#e9e4da','#8fa3b8','#7a4b2a'];
 const gp=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),spth=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 let EDIT=null,CMraf=0,ptr={x:0,y:0};
@@ -709,7 +718,7 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(k==='talk'){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.resume()}catch(e){}const w='hello there, let us make some music';let i=0;const tk=setInterval(()=>{const ch=w[i++];if(ch==null){clearInterval(tk);return}if(/[a-z]/.test(ch)&&i%2)blip(ch)},40);return}
   const p=b.dataset.p;if(!p)return;
   if(b.hasAttribute('data-tog')){const v=!(gp(ed(),p)!==false&&!!gp(ed(),p));cmSet(p,v);if(p==='legs'){cmCtl();return}b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off';return}
-  const v=JSON.parse(b.dataset.v);cmSet(p,v);if(p==='bodySame'||p==='eyes.style'){cmCtl();cmPv();return}if(p==='wave.type')drawWed();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.closest('.lsw')){const ci=b.parentElement.querySelector('input[type=color]');if(ci)ci.value=v}});
+  const v=JSON.parse(b.dataset.v);cmSet(p,v);if(p==='bodySame'||p==='eyes.style'||p==='vlfo.shape'){cmCtl();cmPv();return}if(p==='wave.type')drawWed();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.closest('.lsw')){const ci=b.parentElement.querySelector('input[type=color]');if(ci)ci.value=v}});
 
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
 window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};

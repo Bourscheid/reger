@@ -12,7 +12,7 @@ const SV=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="no
 const I={vol:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),mute:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>'),book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
   play:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
   lock:SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',18),
-  x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),back:SV('<path d="M15 5l-7 7 7 7"/>'),
+  x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),back:SV('<path d="M15 5l-7 7 7 7"/>'),fwd:SV('<path d="M9 5l7 7-7 7"/>'),
   star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>',
   drums:SV('<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M7 3l3 4M17 3l-3 4"/>',26),
   keys:SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M13 5v14M18 5v14"/><path d="M6.5 5v7h3V5M11.5 5v7h3V5" fill="currentColor"/>',26),
@@ -316,7 +316,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/><path class="ltail"/></svg><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button><button class="lskip" hidden>Skip</button><button class="lnext" hidden>Next</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/><path class="ltail"/></svg><button class="larr lprev" aria-label="Previous step" hidden>${I.back}</button><button class="larr lfwd" aria-label="Next step" hidden>${I.fwd}</button><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
@@ -340,7 +340,7 @@ function typeOut(root,old){if(TY){clearTimeout(TY.t);TY=null}const b=ov.querySel
     if(/[a-z0-9]/i.test(ch)&&n++%2===0)blip(ch);TY.t=setTimeout(step,/[.!?]/.test(ch)?220:/[,:;–]/.test(ch)?120:ch===' '?18:26)};
   const finish=()=>{if(TY)clearTimeout(TY.t);parts.forEach(p=>{p.i=p.full.length;p.sh.nodeValue=p.full;p.hid.remove()});TY=null;b.classList.remove('typing')};
   TY={t:setTimeout(step,120),finish}}
-function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
+function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');
   const all=[...LY.hl.flatMap(h=>list(h.el).map(e=>({e,dim:h.dim!==false}))),...LY.keys.map(e=>({e,dim:false}))];
   ov.querySelector('.lrings').innerHTML=all.map((x,i)=>`<i class="lring" data-i="${i}"></i>`).join('');LY.all=all;place()}
@@ -381,7 +381,7 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
   sv.firstChild.setAttribute('d',d+'Z');const up=b.classList.contains('avup'),tx=40+Math.sin(k*1.3)*1.5,ty=up?2:h-2,tip=up?-11:h+11;
   sv.lastChild.setAttribute('d',`M${tx-11},${ty}Q${tx-2},${ty} ${tx+Math.sin(k*1.9)*1.5},${tip}Q${tx+3},${ty} ${tx+11},${ty}Z`)}
-(function loop(now){if(!ov.hidden){place();look(now||0);wobble(now||0)}requestAnimationFrame(loop)})();
+(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0)}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */
@@ -408,11 +408,11 @@ const pos16=()=>{const ac=R.ac;if(!R.playing||!ac||R.songT0==null)return null;co
 function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]===v))return false;if(m.at==null)return true;const p=pos16();if(p==null)return false;const x=Math.abs(p-m.at);return Math.min(x,16-x)<=tol}
 /* wait for a blocking step: resolves {skip} on success or skip; shows hints over time and after mistakes */
 function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0,idle=0,t0=Date.now();const cleanup=[],G={};
-  const end=()=>{done=true;cleanup.forEach(f=>f());if(GATE&&GATE.own===G)GATE=null};
+  me.wait='task';const end=()=>{done=true;me.wait=null;cleanup.forEach(f=>f());if(GATE&&GATE.own===G)GATE=null};
   const fin=skip=>{if(done)return;end();res({skip})};
   const mistake=()=>{miss++;me.miss++;const b=ov.querySelector('.lbub');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');levels()};
   const levels=()=>{if(!LY.bub)bub({text:''});if(st.hint&&(miss>=1||idle>=1)&&!LY.bub.hinted){LY.bub.hinted=1;LY.bub.text+=`<p class="lhint">${st.hint}</p>`}
-    if((miss>=2||idle>=2)&&(st.el||st.show))upd({show:true});if(miss>=3||idle>=3)upd({skip:true});drawL()};
+    if((miss>=2||idle>=2)&&(st.el||st.show))upd({show:true});drawL()};
   const tick=setInterval(()=>{if(done)return;if(RUN!==me){end();rej(ABORT);return}const k=Math.floor((Date.now()-t0)/12000);if(k>idle&&k<=3){idle=k;levels()}},200);cleanup.push(()=>clearInterval(tick));
   me.skipNow=()=>{me.skips++;try{st.solve&&st.solve(R)}catch(e){}fin(true)};
   me.showMe=()=>{const g=st.show||{g:st.do==='demand'?'tap':'tap',el:list(st.el)[0]};LY.ges.push(g);drawL();setTimeout(()=>{LY.ges=LY.ges.filter(x=>x!==g);drawL()},3200)};
@@ -420,7 +420,7 @@ function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0
 async function step(me,st,fast){live(me);
   switch(st.do){
     case'navigate':await nav(st.to);break;
-    case'talk':if(fast)break;bub({text:st.text,at:st.at,next:!!st.next});if(st.next)await new Promise((res,rej)=>{me.next=res;const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});break;
+    case'talk':if(fast)break;bub({text:st.text,at:st.at,next:!!st.next});if(st.next)await new Promise((res,rej)=>{me.next=v=>{me.wait=null;res(v)};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});break;
     case'highlight':if(!fast){list(st.el).forEach(n=>{const e=tEl(n);if(e&&!e.virtual&&e.scrollIntoView){const r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0||r.right>innerWidth||r.left<0)e.scrollIntoView({block:'nearest',inline:'nearest'})}});LY.hl.push(st);drawL()}break;
     case'keys':if(!fast){LY.keys.push(...list(st.ms).map(m=>'ctl.key:'+m));drawL()}break;
     case'pads':if(!fast){LY.keys=list(st.is).map(i=>'ctl.pad:'+i);drawL()}break;
@@ -461,22 +461,29 @@ async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPr
 function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
 async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();$('#lrs').hidden=true;const me={ci,ni,miss:0,skips:0,fast:!!opt.fast};RUN=me;SANDBOX=null;
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;SANDBOX=null;
   ov.querySelector('.lend').hidden=true;ov.classList.remove('sandbox');clearL();ov.querySelector('.lht b').textContent=`${ni+1} · ${node.n}`;P.last=node.id;saveP();
   try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;hud(me,node);await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;throw e}
   RUN=null;clearL();const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
+/* lesson pages: each ends at a step that waits for the user */
+const pageStarts=node=>{const S=[0];node.steps.forEach((st,i)=>{if(BLOCK(st)&&i<node.steps.length-1)S.push(i+1)});return S};
+function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni],S=pageStarts(node);let k=S.filter(x=>x<=me.i).length-1;if(k<=0)return;
+  runNode(me.ci,me.ni,S[k-1],{miss:me.miss,skips:me.skips}).catch(()=>{})}
+function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}else if(me.wait==='task'&&me.skipNow)me.skipNow()}
+function arrows(){const b=ov.querySelector('.lbub'),me=RUN,pv=b.querySelector('.lprev'),fw=b.querySelector('.lfwd');
+  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;fw.hidden=!me||!me.wait;fw.classList.toggle('skip',!!me&&me.wait==='task')}
 function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').style.width=Math.round((me.i)/n*100)+'%';const st=node.steps[me.i];
   ov.querySelector('.linfo').textContent=P.info?`${node.id} · step ${me.i+1}/${n} · ${st.do}`:'';ov.querySelector('.linfo').hidden=!P.info}
 function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
-ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')){TY.finish();return}const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
-  if(b.classList.contains('lnext')){const me=RUN;if(me&&me.next){const f=me.next;me.next=null;f()}}
+ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr')){TY.finish();return}const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
+  if(b.classList.contains('lfwd')){stepFwd()}
+  else if(b.classList.contains('lprev')){stepBack()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
-  else if(b.classList.contains('lskip')){RUN&&RUN.skipNow&&RUN.skipNow()}
-  else if(b.classList.contains('lxb')){const c=RUN||SANDBOX;await leave();if(c&&c.ci!=null)openLearn(c.ci);else if(c&&c.tool)R.openMst()}
+    else if(b.classList.contains('lxb')){const c=RUN||SANDBOX;await leave();if(c&&c.ci!=null)openLearn(c.ci);else if(c&&c.tool)R.openMst()}
   else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
   else if(b.classList.contains('lgo')){const x=ALLN.find(x=>x.n.id===P.last),y=ALLN[ALLN.indexOf(x)+1];if(y)runNode(y.ci,y.ni)}});
 

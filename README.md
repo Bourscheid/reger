@@ -77,7 +77,8 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Listening**: some lessons check what you play on the controller: keys or pads in order or in any order, copying a phrase the lesson plays first (Hear again replays it), or hitting a pad in time on a given step of the beat.
   - **Quizzes**: questions with answer buttons, and ear training that plays a sound and asks what you heard. A wrong answer counts as a mistake.
   - **Character**: a little guide talks in a wobbly speech bubble. Its text types out letter by letter with a blippy voice (tap the bubble to show it all, or mute the voice from the lesson bar), and its eyes blink and follow what's highlighted.
-  - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture, then Skip. Mistakes and skips lower the stars.
+  - **Moving between steps**: arrows on the sides of the speech bubble. The right arrow continues, or skips a task you haven't done yet. The left arrow goes back to the previous step: the lesson quickly replays up to there so the app is in the right state.
+  - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture. Mistakes and skips lower the stars.
   - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
   - **Reger tutorial**: one path of 19 lessons, with a topic card at the start of each part showing its progress and stars:
     1. **First beat**: Press play, Inside a group, Four on the floor, Backbeat, Tempo, Play the pads.

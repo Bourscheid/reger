@@ -404,9 +404,11 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   sv.firstChild.setAttribute('d',d+'Z')}
 /* ---------- characters: one shared body, a head drawn from a wave around a circle ---------- */
 const CPRE=[
-  {id:'cloud',n:'Cloud sprite',wave:{type:'bumps',lobes:5,amp:.14,rot:0,irr:0,speed:1.85},head:'#f07aa8',body:'#ff6a3d',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.65,
+  {id:'cloud',n:'Senoid',wave:{type:'bumps',lobes:5,amp:.14,rot:0,irr:0,speed:1.85},head:'#f07aa8',body:'#ff6a3d',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.65,
     parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},
   {id:'saw',n:'Saw',wave:{type:'saw',lobes:6,amp:.21,rot:0,irr:0,speed:-1.4,size:.97},head:'#ffc23d',body:'#5b7cfa',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.65,
+    parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},
+  {id:'square',n:'Square',wave:{type:'square',lobes:6,amp:.11,rot:0,irr:0,speed:-1.4,size:.97},head:'#3aa860',body:'#ff6a3d',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.7,
     parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},
   {id:'fuzz',n:'Fuzzball',wave:{type:'spikes',lobes:56,amp:.2,rot:0,irr:.8,speed:1},head:'#0d0b0f',body:'#0d0b0f',bodySame:true,outline:false,eyes:{style:'round',size:1,gap:1,y:0,pupil:.52},blush:false,legs:false},
   {id:'blob',n:'Blob',wave:{type:'sine',lobes:3,amp:.08,rot:0,irr:0,speed:1.2},head:'#ff6a3d',body:'#ff6a3d',bodySame:true,outline:false,eyes:{style:'dot',size:1.1,gap:1,y:0,pupil:.5},blush:false,legs:true},
@@ -423,8 +425,8 @@ const WAVE={sine:x=>Math.sin(x),bumps:x=>2*Math.abs(Math.sin(x/2))-1,spikes:x=>1
 const waveFn=W=>WAVE[W.type]||WAVE.sine;
 /* older saves: a drawn wave becomes the closest built-in wave; legs get their own part */
 CHS.list.forEach(c=>{const W=c.wave;if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
-  if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body)});
-/* one-time: Cloud sprite becomes the lessons character for older saves too */
+  if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body);if(c.id==='cloud'&&c.n==='Cloud sprite')c.n='Senoid'});
+/* one-time: Senoid becomes the lessons character for older saves too */
 if(!CHS.v){if(!CHS.list.some(c=>c.id==='cloud'))CHS.list.unshift(clone(CPRE[0]));CHS.active='cloud';CHS.v=2;try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}}
 const CX=24,CY=22,HR=16.5;
 function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.amp:0,f=waveFn(W),HRs=HR*(W.size||1),k=t/1000,ph=k*(W.speed??1)*2,M=Math.max(120,n*8),pts=[];

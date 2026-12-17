@@ -140,5 +140,5 @@ window.__chItems=(nid,key,anchor)=>{const L=chans().filter(s=>s.nd.id===nid&&(!k
   return L.map(s=>({l:(L.length>1||key?s.name+' · ':'')+'Channel '+s.ch+' ▾',f:()=>setTimeout(()=>{const r=anchor.getBoundingClientRect();
     const used=new Set(chans().filter(x=>x.id!==s.id).map(x=>x.ch));const items=Array.from({length:16},(_,i)=>({l:`<span class="${i+1===s.ch?'on':''}${used.has(i+1)?' u':''}">${i+1}</span>`,f:()=>{C().ch[s.id]=i+1;later();badges();toast(`${s.name} → channel ${i+1}`)}}));
     ctx.classList.add('chg');N.menu(r.left+r.width/2,r.top,items);ctx.querySelectorAll('button>span').forEach(sp=>{sp.className.split(' ').filter(Boolean).forEach(c=>sp.parentNode.classList.add('c'+c))})},0)}))};
-window.__ctl={openCtl,closeCtl,chans,render,setTab:t=>{C().tab=t;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
+window.__ctl={openCtl,closeCtl,chans,render,setTab:t=>{C().tab=t;later();render()},setOct:o=>{C().oct=o;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
 })();

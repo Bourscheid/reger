@@ -14,20 +14,32 @@ const I={book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 
   lock:SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',18),
   x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),back:SV('<path d="M15 5l-7 7 7 7"/>'),
   star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>',
-  drums:SV('<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M7 3l3 4M17 3l-3 4"/>',26)};
+  drums:SV('<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8"/><path d="M7 3l3 4M17 3l-3 4"/>',26),
+  keys:SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M13 5v14M18 5v14"/><path d="M6.5 5v7h3V5M11.5 5v7h3V5" fill="currentColor"/>',26),
+  roll:SV('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M10 13h5M14 17h4M3 9h1M3 13h1M3 17h1"/>',26),
+  fx:SV('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>',26),
+  mod:SV('<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3-4 5-2"/>',26),
+  scenes:SV('<rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="11" width="18" height="5" rx="1.5"/><path d="M6 19.5h12"/>',26),
+  theory:SV('<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',26)};
 
 /* ---------- built-in lesson projects: never listed with the user's projects ---------- */
 function drums(sounds,pat,o={}){const n={id:R.uid(),type:'drums',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('drums'),placed:{}};
   Object.values(n.kit).forEach(t=>{t.steps.fill(0);t.chance.fill(1);t.groove=''});sounds.forEach(k=>n.placed[k]={auto:1});
   Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>t.steps[b*res+i]=100)});return n}
 const proj=(bpm,nodes)=>({...clone(R.PJBLANK),bpm,nodes});
+function inst(snd,notes,o={}){const n={id:R.uid(),type:'inst',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('inst'),placed:{}};n.placed[snd]={auto:1};const t=n.kit[snd];Object.assign(t,{key:0,scale:'Major',oct:3,mode:'poly'});
+  t.notes=(notes||[]).map(([s,len,deg])=>({id:R.uid(),s,len,deg,vel:100,chance:1}));return n}
+const MEL=[[0,2,7],[2,2,4],[4,2,2],[6,2,4],[8,4,0],[12,2,2],[14,2,4]];
 const KIT=['kick','snare','ch'],BACK={kick:[0,4,8,12],snare:[4,12]};
 const PROJ={
   empty:{n:'Empty canvas',d:'Nothing on the table. 120 BPM.',make:()=>proj(120,[])},
   groove:{n:'First groove',d:'A Drums group playing a simple beat on Kick, Snare and Closed hi-hat. 100 BPM.',make:()=>proj(100,[drums(KIT,{kick:[0,8],snare:[4,12],ch:[0,2,4,6,8,10,12,14]},{y:-110})])},
   beat:{n:'Empty drum group',d:'A Drums group with Kick, Snare and Closed hi-hat placed and every step off. 100 BPM.',make:()=>proj(100,[drums(KIT,{},{y:-110})])},
   kick4:{n:'Kick on every beat',d:'The Drums group with Kick on all four beats. Snare and Closed hi-hat are off. 100 BPM.',make:()=>proj(100,[drums(KIT,{kick:[0,4,8,12]},{y:-110})])},
-  backbeat:{n:'Backbeat',d:'The Drums group with Kick on every beat and Snare on 2 and 4. 100 BPM.',make:()=>proj(100,[drums(KIT,BACK,{y:-110})])}};
+  backbeat:{n:'Backbeat',d:'The Drums group with Kick on every beat and Snare on 2 and 4. 100 BPM.',make:()=>proj(100,[drums(KIT,BACK,{y:-110})])},
+  keys:{n:'Electric piano',d:'An Instruments group with Electric, in C major, ready for the controller\u2019s keys. 100 BPM.',make:()=>proj(100,[inst('electric',[],{y:-110})])},
+  melody:{n:'Empty piano roll',d:'An Instruments group with Electric in C major and an empty 1-bar clip. 100 BPM.',make:()=>proj(100,[inst('electric',[],{y:-110})])},
+  band:{n:'Little band',d:'Drums (kick, backbeat snare, eighth-note hi-hats) and Electric playing a short C major melody. 100 BPM.',make:()=>proj(100,[drums(KIT,{...BACK,ch:[0,2,4,6,8,10,12,14]},{x:-90,y:-100}),inst('electric',MEL,{x:90,y:100})])}};
 
 /* ---------- chapters ---------- */
 const drumsN=()=>R.S.nodes.find(n=>n.type==='drums');
@@ -117,12 +129,154 @@ const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat
     {do:'highlight',el:'ctl.close'},
     {do:'talk',text:'You played your first beat by hand! Close the controller.',at:{el:'ctl.close'}},
     {do:'demand',el:'ctl.close',until:()=>!ctl().isOpen(),solve:()=>ctl().closeCtl()}]}]}];
+/* chapters 2 to 7 */
+const N_=(s,len,deg)=>({id:R.uid(),s,len,deg,vel:100,chance:1});
+const instTr=t=>R.S.nodes.find(n=>n.type==='inst')?.kit[t];
+const pcs=(tr,st)=>[...new Set(tr.notes.filter(o=>o.s===st).map(o=>((R.midiOf(tr,o.deg)%12)+12)%12))].sort((a,b)=>a-b);
+const inp=(sel,v)=>{const i=$(sel);if(!i)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
+const clk=sel=>{const b=$(sel);if(b)b.click()};
+const grp=()=>(drumsN()||{}).grp||{};
+const ear=(k,n)=>Array.from({length:n},()=>({do:'quiz',ear:k}));
+const tap=(el,text,until,solve,o={})=>[{do:'highlight',el},{do:'gesture',g:o.g||'tap',el},{do:'talk',text,at:o.at||{el}},{do:'demand',el,until,solve,hint:o.hint}];
+CH.push(
+{id:'c2',n:'Play it',d:'Play the keys, copy a melody by ear and tap pads in time with the beat.',ic:'keys',nodes:[
+  {id:'c2.1',n:'Meet the keys',proj:'keys',steps:[
+    ...tap('tbar.ctl','Open the <b>controller</b>.',()=>ctl().isOpen(),()=>ctl().openCtl()),
+    {do:'set',fn:()=>{ctl().setTab('keys');ctl().setOct(4)}},{do:'wait',ms:300},
+    {do:'keys',ms:[60]},{do:'talk',text:'This white key is <b>C</b>, the home of the C major scale. Play it.',at:{y:22}},
+    {do:'listen',seq:[{t:'note',m:60}],hint:'C is the highlighted key, just left of the two black keys.'},
+    {do:'clear',what:'highlight'},{do:'keys',ms:[64]},{do:'talk',text:'Now <b>E</b>, two white keys up.',at:{y:22}},{do:'listen',seq:[{t:'note',m:64}]},
+    {do:'clear',what:'highlight'},{do:'keys',ms:[67]},{do:'talk',text:'And <b>G</b>.',at:{y:22}},{do:'listen',seq:[{t:'note',m:67}]},
+    {do:'clear',what:'highlight'},{do:'keys',ms:[60,64,67]},
+    {do:'talk',text:'C, E and G are the notes of a <b>C major chord</b>. Play all three, in any order.',at:{y:22}},
+    {do:'listen',seq:[{t:'note',m:60},{t:'note',m:64},{t:'note',m:67}],order:'any'},
+    {do:'talk',text:'Press them together and you hear the chord. Bright and happy: that’s major.',at:{y:22},next:true}]},
+  {id:'c2.2',n:'Copy me',proj:'keys',steps:[
+    {do:'navigate',to:'controller:keys'},{do:'set',fn:()=>ctl().setOct(4)},{do:'wait',ms:300},
+    {do:'talk',text:'Listen to three notes, then play them back. Tap <b>Next</b> to hear them.',at:{y:22},next:true},
+    {do:'sound',notes:[60,62,64],dur:.45},{do:'keys',ms:[60,62,64]},
+    {do:'talk',text:'Your turn: play them <b>in the same order</b>.',at:{y:22}},
+    {do:'listen',seq:[{t:'note',m:60},{t:'note',m:62},{t:'note',m:64}],strict:true,replay:{notes:[60,62,64],dur:.45},hint:'Up three white keys from C: C, D, E.'},
+    {do:'clear'},{do:'talk',text:'Nice ear! A longer one now.',at:{y:22},next:true},
+    {do:'sound',notes:[60,64,67,72],dur:.4},{do:'keys',ms:[60,64,67,72]},
+    {do:'talk',text:'Play it back: it climbs through the chord to the next C.',at:{y:22}},
+    {do:'listen',seq:[{t:'note',m:60},{t:'note',m:64},{t:'note',m:67},{t:'note',m:72}],strict:true,replay:{notes:[60,64,67,72],dur:.4},hint:'C, E, G, then the high C on the right.'},
+    {do:'talk',text:'That was an <b>arpeggio</b>: a chord played one note at a time.',at:{y:22},next:true}]},
+  {id:'c2.3',n:'On the beat',proj:'kick4',steps:[
+    {do:'navigate',to:'controller:pads'},{do:'transport',play:true},{do:'wait',ms:300},
+    {do:'pads',is:[1]},
+    {do:'talk',text:'The kick plays on every beat. Tap <b>Snare</b> on beats <b>2 and 4</b>, between the kicks: boom, <b>clap</b>, boom, <b>clap</b>.',at:{y:84}},
+    {do:'listen',seq:[{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12},{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12}],tol:1.6,hint:'Count along: 1, <b>2</b>, 3, <b>4</b>. Tap on 2 and 4.'},
+    {do:'transport',play:false},{do:'talk',text:'Right in the pocket.',at:{y:84},next:true}]},
+  {id:'c2.4',n:'Eighth notes',proj:'kick4',steps:[
+    {do:'navigate',to:'controller:pads'},{do:'transport',play:true},{do:'wait',ms:300},
+    {do:'pads',is:[4]},
+    {do:'talk',text:'Hi-hats often play twice per beat: <b>eighth notes</b>. Tap <b>CH</b> on every beat and halfway between: 8 taps in a bar.',at:{y:84}},
+    {do:'listen',seq:[0,2,4,6,8,10,12,14].map(a=>({t:'drum',key:'ch',at:a})),tol:.9,hint:'Say “1 and 2 and 3 and 4 and”, tapping on every word.'},
+    {do:'transport',play:false},{do:'talk',text:'That steady 1-and-2-and is what drives most beats.',at:{y:84},next:true}]}]},
+{id:'c3',n:'Write a melody',d:'Open the piano roll, draw notes with the pencil and stack them into a chord.',ic:'roll',nodes:[
+  {id:'c3.1',n:'The piano roll',proj:'melody',steps:[
+    ...tap('node:inst','This is an <b>Instruments</b> group. Double-tap it to open it.',R=>R.view==='kit',R=>R.openKit0(R.S.nodes.find(n=>n.type==='inst')),{g:'dtap'}),
+    {do:'wait',ms:500},
+    ...tap('sub:electric','Tap <b>Electric</b>, an electric piano.',R=>!$('#bed').hidden,R=>R.openBass(R.S.nodes.find(n=>n.type==='inst'),'electric')),
+    {do:'wait',ms:500},
+    {do:'highlight',el:'roll'},
+    {do:'talk',text:'This is the <b>piano roll</b>. Time runs left to right; higher rows are higher notes. Only notes of the scale (C major) get a row, so every note fits.',at:{y:24},next:true},
+    {do:'highlight',el:'bed.close'},{do:'talk',text:'Tap <b>Close</b> for now.',at:{el:'bed.close'}},
+    {do:'demand',el:'bed.close',until:()=>$('#bed').hidden,solve:R=>R.back()}]},
+  {id:'c3.2',n:'Draw notes',proj:'melody',steps:[
+    {do:'navigate',to:'clip:electric'},{do:'set',fn:R=>{R.S.pen=false;document.body.classList.remove('penon');$$('#bed .pen').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')})}},
+    ...tap('bed.pen','Turn on the <b>pencil</b>.',R=>!!R.S.pen,()=>clk('#bed .bbar .pen')),
+    {do:'highlight',el:'roll'},{do:'gesture',g:'tap',el:'roll',dx:-60,dy:30},
+    {do:'talk',text:'Tap the grid to add <b>4 notes</b>, anywhere you like.',at:{y:20}},
+    {do:'check',test:R=>R.bN&&R.bN.notes.length>=4,solve:R=>{[0,4,8,12].forEach((s,i)=>R.bN.notes.push(N_(s,2,[0,2,4,2][i])))},hint:'With the pencil on, each tap on an empty spot adds a note. Tap a note again to remove it.'},
+    {do:'transport',play:true},{do:'talk',text:'Your first melody! Drag a note’s end to make it longer.',at:{y:20},next:true},{do:'transport',play:false}]},
+  {id:'c3.3',n:'Build a chord',proj:'melody',steps:[
+    {do:'navigate',to:'clip:electric'},{do:'set',fn:R=>{if(!R.S.pen)clk('#bed .bbar .pen')}},
+    {do:'highlight',el:'roll'},
+    {do:'talk',text:'Stack notes on one step to play a chord. On the <b>first step</b>, add <b>C, E and G</b>: the 1st, 3rd and 5th rows from the bottom C.',at:{y:20}},
+    {do:'check',test:R=>R.bN&&[0,4,7].every(p=>pcs(R.bN,0).includes(p))&&pcs(R.bN,0).length===3,solve:R=>{[0,2,4].forEach(d=>R.bN.notes.push(N_(0,4,d)))},hint:'Rows are named on the left. Skip one row between each note: C, (D), E, (F), G.'},
+    {do:'transport',play:true},{do:'talk',text:'That’s <b>C major</b>, built by stacking every other note of the scale.',at:{y:20},next:true},{do:'transport',play:false}]}]},
+{id:'c4',n:'Make it sound big',d:'Add an effect to a wire, send to the reverb return and solo a group.',ic:'fx',nodes:[
+  {id:'c4.1',n:'Add an effect',proj:'band',steps:[
+    {do:'transport',play:true},
+    ...tap('tbar.lib','Effects live in the <b>library</b>. Open it.',()=>document.body.classList.contains('libo'),()=>clk('#libb')),
+    ...tap('lib.tok:afx','Tap <b>Audio Effects</b>.',()=>document.body.classList.contains('pal'),R=>R.openPal('a')),
+    {do:'highlight',el:['lib.fx:rev','wire:drums']},{do:'gesture',g:'drag',el:'lib.fx:rev',to:'wire:drums'},
+    {do:'talk',text:'Drag <b>Reverb</b> onto the wire between Drums and the master.',at:{y:30}},
+    {do:'check',test:R=>R.S.fx.some(f=>f.cap===drumsN().id),solve:R=>{const n=drumsN();R.addFx('rev',n.x/2,n.y/2)},hint:'Hold Reverb, drag it up and let go right on the Drums wire.'},
+    {do:'talk',text:'Everything Drums plays now flows through the reverb. Double-tap an effect to change its settings.',at:{y:30},next:true},{do:'transport',play:false}]},
+  {id:'c4.2',n:'Send to the reverb',proj:'band',steps:[
+    {do:'transport',play:true},{do:'navigate',to:'group:drums'},
+    ...tap('gbb.mix','Open the group’s <b>mixer</b> with the knob button.',()=>!$('#gst').hidden&&$('#gMix').getAttribute('aria-pressed')==='true',()=>clk('#gMix')),
+    {do:'highlight',el:'gst.sa'},
+    {do:'talk',text:'<b>Send A</b> feeds the reverb return, shared by every sound. Turn it up past <b>30%</b>.',at:{y:20}},
+    {do:'check',test:()=>(grp().sa||0)>=.3,solve:()=>inp('#gst [data-g=sa]',.4)},
+    {do:'talk',text:'Hear the space around the drums? Sends add the same reverb to many sounds without copying the effect.',at:{y:20},next:true},{do:'transport',play:false}]},
+  {id:'c4.3',n:'Solo',proj:'band',steps:[
+    {do:'transport',play:true},{do:'navigate',to:'group:drums'},{do:'set',fn:()=>{if($('#gst').hidden)clk('#gMix')}},{do:'wait',ms:300},
+    ...tap('gst.solo','Tap <b>Solo</b> to hear only this group.',()=>!!grp().solo,()=>clk('#gst [data-tg=solo]'),{at:{y:20}}),
+    {do:'talk',text:'Only the drums now. Solo is great for fixing one part.',at:{y:20},next:true},
+    ...tap('gst.solo','Tap <b>Solo</b> again to bring everything back.',()=>!grp().solo,()=>clk('#gst [data-tg=solo]'),{at:{y:20}}),
+    {do:'transport',play:false}]}]},
+{id:'c5',n:'Bring it alive',d:'Make settings move on their own with an LFO, and turn many at once with a macro.',ic:'mod',nodes:[
+  {id:'c5.1',n:'An LFO',proj:'band',steps:[
+    {do:'transport',play:true},
+    ...tap('tbar.lib','Open the <b>library</b>.',()=>document.body.classList.contains('libo'),()=>clk('#libb')),
+    ...tap('lib.tok:mod','Tap <b>Modulators</b>.',()=>document.body.classList.contains('pal'),R=>R.openPal('d')),
+    ...tap('lib.fx:lfo','Tap <b>LFO</b> to add one.',R=>R.S.mods.length>0,R=>R.addMod('lfo')),
+    {do:'wait',ms:400},{do:'set',fn:()=>{if(document.body.classList.contains('libo'))clk('#libb')}},
+    ...tap('mod:0','An <b>LFO</b> moves a setting up and down by itself. Double-tap it.',()=>!$('#mded').hidden,R=>R.openMod(R.S.mods[0]),{g:'dtap'}),
+    ...tap('mded.map','Tap <b>Map</b> to choose what it moves.',()=>document.body.classList.contains('mapping'),R=>R.startMap(R.S.mods[0])),
+    ...tap('node:drums','Now tap the <b>Drums</b> node.',()=>!!$('#mdbody [data-pk]'),R=>R.openPick('n',drumsN())),
+    {do:'highlight',el:'#mdbody .pk'},
+    {do:'talk',text:'Pick any setting: try <b>Filter</b> or <b>Volume</b>.',at:{y:20}},
+    {do:'check',test:R=>R.S.mods[0]&&R.S.mods[0].maps.length>0,solve:()=>clk('#mdbody [data-pk]')},
+    {do:'talk',text:'Mapped! The LFO now sweeps that setting in a loop. Close the settings and listen.',at:{y:20},next:true},{do:'transport',play:false}]},
+  {id:'c5.2',n:'Macros',proj:'band',steps:[
+    {do:'transport',play:true},{do:'navigate',to:'group:drums'},
+    ...tap('gbb.mix','Open the <b>mixer</b>.',()=>!$('#gst').hidden&&$('#gMix').getAttribute('aria-pressed')==='true',()=>clk('#gMix')),
+    ...tap('gst.map:0','A <b>macro</b> turns many settings at once. Tap <b>Map a setting</b> under Macro 1.',()=>!$('#gpk').closest('.csx').hidden,()=>clk('#gst [data-map="0"]'),{at:{y:20}}),
+    {do:'talk',text:'Pick a setting, like <b>Kick · Mixer Volume</b>.',at:{y:12}},
+    {do:'check',test:()=>((grp().mac||[])[0]||{maps:[]}).maps.length>0,solve:()=>clk('#gpk [data-pi]')},
+    {do:'highlight',el:'gst.mac:0'},
+    {do:'talk',text:'Now slide <b>Macro 1</b> past halfway.',at:{y:20}},
+    {do:'check',test:()=>((grp().mac||[])[0]||{}).v>=.5,solve:()=>inp('#gst [data-mv="0"]',.7)},
+    {do:'talk',text:'Map more settings to the same macro and one slider shapes the whole group.',at:{y:20},next:true},{do:'transport',play:false}]}]},
+{id:'c6',n:'Song form',d:'Save scenes and switch between them to build a song.',ic:'scenes',nodes:[
+  {id:'c6.1',n:'Scenes',proj:'band',steps:[
+    {do:'transport',play:true},
+    ...tap('node:inst','Tap the <b>Instruments</b> node once to pause it: drums only.',()=>!!R.S.nodes.find(n=>n.type==='inst').paused,()=>R.toggleNode(R.S.nodes.find(n=>n.type==='inst')),{hint:'It pauses at the end of the bar.'}),
+    ...tap('scene.add','Tap <b>+</b> to save what’s playing as a <b>scene</b>.',R=>R.S.scenes.length>=1,R=>R.newScene()),
+    ...tap('node:inst','Tap Instruments again to bring it back.',()=>!R.S.nodes.find(n=>n.type==='inst').paused,()=>R.toggleNode(R.S.nodes.find(n=>n.type==='inst'))),
+    ...tap('scene.add','Save this as scene 2.',R=>R.S.scenes.length>=2,R=>R.newScene()),
+    ...tap('scene:0','Tap scene <b>1</b> to jump back to drums only.',R=>R.S.scenes[0]&&R.sceneOn===R.S.scenes[0].id,R=>R.launchScene(R.S.scenes[0]),{hint:'Scenes switch at the end of the bar.'}),
+    {do:'talk',text:'Switch scenes to move from verse to chorus. Long-press a scene for its options.',next:true},{do:'transport',play:false}]}]},
+{id:'c7',n:'Music theory',d:'Ear training and the basics: steps, scales, chords and progressions.',ic:'theory',nodes:[
+  {id:'c7.1',n:'Half and whole steps',proj:'empty',steps:[
+    {do:'talk',text:'Two neighbouring keys are a <b>half step</b> apart. Skip one and it’s a <b>whole step</b>. 12 half steps make an <b>octave</b>.',next:true},...ear('step',3)]},
+  {id:'c7.2',n:'Major and minor chords',proj:'empty',steps:[
+    {do:'talk',text:'A <b>major</b> chord sounds bright. Lower its middle note by a half step and it turns <b>minor</b>: darker, sadder.',next:true},...ear('chord',4)]},
+  {id:'c7.3',n:'Scales',proj:'empty',steps:[
+    {do:'talk',text:'A <b>scale</b> is the set of notes that sound good together. Major goes whole, whole, half, whole, whole, whole, half.',next:true},...ear('scale',3)]},
+  {id:'c7.4',n:'Build a chord',proj:'melody',steps:[
+    {do:'navigate',to:'clip:electric'},{do:'set',fn:R=>{if(!R.S.pen)clk('#bed .bbar .pen')}},
+    {do:'quiz',q:'Which notes make a <b>C major</b> chord?',o:['C, D, E','C, E, G','C, F, A'],a:1},
+    {do:'highlight',el:'roll'},
+    {do:'talk',text:'Now build it on the <b>first step</b>: C, E and G.',at:{y:20}},
+    {do:'check',test:R=>R.bN&&pcs(R.bN,0).join()==='0,4,7',solve:R=>{[0,2,4].forEach(d=>R.bN.notes.push(N_(0,4,d)))},hint:'Rows are named on the left. Skip one row between each note: C, (D), E, (F), G.'},
+    {do:'transport',play:true},{do:'talk',text:'Root, third and fifth: the recipe for every basic chord.',at:{y:20},next:true},{do:'transport',play:false}]},
+  {id:'c7.5',n:'Progressions',proj:'empty',steps:[
+    {do:'talk',text:'Chords move in <b>progressions</b>. Numbers name them by scale note: 1–5–6–4 in C is C, G, Am, F.',next:true},...ear('prog',3)]},
+  {id:'c7.6',n:'Chord colors',proj:'empty',steps:[
+    {do:'talk',text:'Add a note on top of a triad to <b>color</b> it: a major 7 sounds dreamy, a dominant 7 wants to move, an add 2 sounds open.',next:true},...ear('color',3)]}]});
 const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
-const BLOCK=st=>['demand','listen','check'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
+const BLOCK=st=>['demand','listen','check','quiz','sound'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
 
 /* ---------- progress ---------- */
 const PKEY='reger.learn';let P={done:{},last:null,all:false,info:false};try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+if(/[?&]learn=dev\b/.test(location.search)){P.all=true;P.info=true}
 const chDone=c=>c.nodes.every(n=>P.done[n.id]);
 const chOpen=ci=>P.all||ci===0||chDone(CH[ci-1]);
 const nOpen=(ci,ni)=>P.all||(chOpen(ci)&&(ni===0||!!P.done[CH[ci].nodes[ni-1].id]));
@@ -131,15 +285,27 @@ const resumeIdx=ci=>{const c=CH[ci],i=c.nodes.findIndex(n=>!P.done[n.id]);if(i>=
 /* ---------- targets: lessons name things, these find them on screen ---------- */
 const TG={'tbar.play':'#tbar #play','tbar.lib':'#libb','tbar.ctl':'#ctlb','main.settings':'#mix','main.projects':'#pre','main.learn':'#learnb',
   bpm:'#top .bpm','bpm.up':'#bpmUp','bpm.down':'#bpmDown',master:'#master','gbar.set':'#gSet','gbb.close':'#gClose','gbb.mix':'#gMix',
-  'ed.close':'#edClose','bed.close':'#bClose','ctl.close':'#ctl .cclose'};
-function tEl(name){if(!name)return null;if(/^[#.\[]/.test(name))return $(name);if(TG[name])return $(TG[name]);const i=name.indexOf(':'),k=name.slice(0,i),a=name.slice(i+1);
+  'ed.close':'#edClose','bed.close':'#bClose','ctl.close':'#ctl .cclose','bed.pen':'#bed .bbar .pen',roll:'#prD','scene.add':'#scn [data-add]',
+  'mded.map':'#mdbody [data-ma=map]','gst.sa':'#gst [data-g=sa]','gst.sb':'#gst [data-g=sb]','gst.vol':'#gst [data-g=vol]','gst.solo':'#gst [data-tg=solo]','gst.mute':'#gst [data-tg=mute]'};
+const virt=(l,t,w,h)=>({virtual:1,isConnected:true,contains:()=>false,getBoundingClientRect:()=>({left:l,top:t,width:w,height:h,right:l+w,bottom:t+h})});
+const one=sel=>{const L=$$(sel);return L.find(shown)||L[0]||null};
+function tEl(name){if(!name)return null;if(/^[#.\[]/.test(name))return one(name);if(TG[name])return one(TG[name]);const i=name.indexOf(':'),k=name.slice(0,i),a=name.slice(i+1);
+  if(k==='wire'){const n=R.S.nodes.find(n=>n.id===a)||R.S.nodes.find(n=>n.type===a),ne=n&&$(`#nodes .node[data-id="${n.id}"]`),m=$('#master');if(!ne||!m||!shown(ne))return null;const A=ne.getBoundingClientRect(),B=m.getBoundingClientRect(),x=(A.left+A.width/2+B.left+B.width/2)/2,y=(A.top+A.height/2+B.top+B.height/2)/2;return virt(x-24,y-24,48,48)}
+  if(k==='lib.tok')return $(`#tokens .tok[data-t="${a}"]`);
+  if(k==='lib.fx')return $(`#fxtok .ftok[data-f="${a}"]`);
+  if(k==='lib.snd')return $(`#ptok .stok[data-d="${a}"]`);
+  if(k==='scene')return $$('#scn .scp:not(.add)')[+a]||null;
+  if(k==='mod'){const m=R.S.mods[+a];return m&&$(`#mdl .fxn[data-id="${m.id}"]`)}
+  if(k==='fx'){const f=R.S.fx.find(f=>f.t===a||f.id===a);return f&&$(`#fxl .fxn[data-id="${f.id}"]`)}
+  if(k==='gst.map')return $(`#gst [data-map="${a}"]`);
+  if(k==='gst.mac')return $(`#gst [data-mv="${a}"]`);
   if(k==='node'){const n=R.S.nodes.find(n=>n.id===a)||R.S.nodes.find(n=>n.type===a);return n&&$(`#nodes .node[data-id="${n.id}"]`)}
   if(k==='sub')return $(`#subs .sub[data-d="${a}"]`);
   if(k==='step'){const c=$('#drow');return c&&c.children[+a]}
-  if(k==='ctl.key')return $(`#ctl [data-m="${a}"]`);
-  if(k==='ctl.pad')return $(`#ctl .pad[data-i="${a}"]`);
+  if(k==='ctl.key')return one(`#ctl [data-m="${a}"]`);
+  if(k==='ctl.pad')return one(`#ctl .pad[data-i="${a}"]`);
   if(k==='ctl.tab')return $(`#ctl [data-t="${a}"]`);return null}
-const shown=e=>{if(!e||!e.isConnected)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
+const shown=e=>{if(!e||!e.isConnected)return false;if(e.virtual)return true;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden'};
 const list=x=>x==null?[]:Array.isArray(x)?x:[x];
 
 /* ---------- overlay ---------- */
@@ -147,17 +313,17 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span></div>
-<div class="lbub" hidden role="status" aria-live="polite"><span class="lav" aria-hidden="true"></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lshow" hidden>Show me</button><button class="lskip" hidden>Skip</button><button class="lnext" hidden>Next</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><span class="lav" aria-hidden="true"></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button><button class="lskip" hidden>Skip</button><button class="lnext" hidden>Next</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
 function clearL(what='all'){if(what==='all'||what==='highlight'){LY.hl=[];LY.keys=[]}if(what==='all'||what==='gesture')LY.ges=[];if(what==='all'||what==='talk')LY.bub=null;drawL()}
-function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true}else{b.hidden=false;const B=LY.bub;b.querySelector('.ltx').innerHTML=B.text;b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
+function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true}else{b.hidden=false;const B=LY.bub;b.querySelector('.ltx').innerHTML=B.text;b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');
   const all=[...LY.hl.flatMap(h=>list(h.el).map(e=>({e,dim:h.dim!==false}))),...LY.keys.map(e=>({e,dim:false}))];
   ov.querySelector('.lrings').innerHTML=all.map((x,i)=>`<i class="lring" data-i="${i}"></i>`).join('');LY.all=all;place()}
 function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
-  (LY.all||[]).forEach((x,i)=>{const e=tEl(x.e),r=ov.querySelector(`.lring[data-i="${i}"]`);if(!r)return;if(!shown(e)){r.style.display='none';return}const q=e.getBoundingClientRect(),rad=Math.min(q.width,q.height)>=q.width*.8&&getComputedStyle(e).borderRadius.includes('50%')?'50%':'12px';
+  (LY.all||[]).forEach((x,i)=>{const e=tEl(x.e),r=ov.querySelector(`.lring[data-i="${i}"]`);if(!r)return;if(!shown(e)){r.style.display='none';return}const q=e.getBoundingClientRect(),rad=e.virtual||(Math.min(q.width,q.height)>=q.width*.8&&getComputedStyle(e).borderRadius.includes('50%'))?'50%':'12px';
     r.style.display='';Object.assign(r.style,{left:q.left-pad+'px',top:q.top-pad+'px',width:q.width+pad*2+'px',height:q.height+pad*2+'px',borderRadius:rad});if(x.dim)holes.push([q,rad])});
   ov.classList.toggle('dim',(LY.all||[]).some(x=>x.dim));
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
@@ -167,7 +333,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
     if(e&&shown(e)){const q=e.getBoundingClientRect(),below=q.bottom+14,above=q.top-14-bh,side=A.side||(vh-q.bottom>bh+40?'bottom':'top');
       if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above}}
     else{x=vw*(A.x??50)/100-bw/2;y=vh*(A.y??30)/100-bh/2}
-    x+=A.dx||0;y+=A.dy||0;b.style.left=Math.max(m,Math.min(vw-bw-m,x))+'px';b.style.top=Math.max(m,Math.min(vh-bh-m,y))+'px'}}
+    x+=A.dx||0;y+=A.dy||0;x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(m,Math.min(vh-bh-m,y));const H=ov.querySelector('.lhud').getBoundingClientRect();if(H.height&&x<H.right&&x+bw>H.left&&y<H.bottom+8&&y+bh>H.top)y=Math.min(vh-bh-m,H.bottom+8);b.style.left=x+'px';b.style.top=y+'px'}}
 (function loop(){if(!ov.hidden)place();requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
@@ -175,7 +341,8 @@ const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);dra
 let RUN=null,SNAP=null,SANDBOX=null;const ABORT={};
 const live=me=>{if(RUN!==me)throw ABORT};
 async function waitFor(f,ms=4000){const t=Date.now();while(Date.now()-t<ms){try{if(f())return true}catch(e){}await sleep(60)}return false}
-async function toMain(){for(let k=0;k<6;k++){if(ctl()&&ctl().isOpen())ctl().closeCtl();const ed=!$('#ed').hidden||!$('#bed').hidden||!$('#mst').hidden;
+const closeLib=async()=>{const x=$('#libp .libx');if(document.body.classList.contains('libo')&&x){x.click();await waitFor(()=>!document.body.classList.contains('libo'),800)}};
+async function toMain(){await closeLib();for(let k=0;k<6;k++){if(ctl()&&ctl().isOpen())ctl().closeCtl();const ed=!$('#ed').hidden||!$('#bed').hidden||!$('#mst').hidden;
   if(!$('#mst').hidden){$('#mst').hidden=true;continue}
   if(!ed&&R.view==='main')return;R.back();await waitFor(()=>$('#ed').hidden&&$('#bed').hidden&&(ed||R.view==='main'),1500);await sleep(120)}}
 async function nav(to){const i=to.indexOf(':'),k=i<0?to:to.slice(0,i),a=i<0?'':to.slice(i+1);
@@ -189,7 +356,9 @@ let GATE=null;
 function gate(e){if(!GATE)return;const t=e.target;if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend'))return;if(GATE.els().some(x=>x&&x.contains(t))){if(e.type==='pointerdown')GATE.hit=true;return}
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(e.type==='pointerdown')GATE.miss()}
 ['pointerdown','pointerup','click','dblclick','touchstart','touchend','mousedown','mouseup'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
-function evMatch(m,d){return Object.entries(m).every(([k,v])=>d[k]===v)}
+/* where the player is in the bar, in 16ths, as heard (output latency taken off) */
+const pos16=()=>{const ac=R.ac;if(!R.playing||!ac||R.songT0==null)return null;const t=ac.currentTime-(ac.outputLatency||0)-R.songT0;return((t*R.S.bpm/15)%16+16)%16};
+function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]===v))return false;if(m.at==null)return true;const p=pos16();if(p==null)return false;const x=Math.abs(p-m.at);return Math.min(x,16-x)<=tol}
 /* wait for a blocking step: resolves {skip} on success or skip; shows hints over time and after mistakes */
 function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0,idle=0,t0=Date.now();const cleanup=[],G={};
   const end=()=>{done=true;cleanup.forEach(f=>f());if(GATE&&GATE.own===G)GATE=null};
@@ -205,7 +374,7 @@ async function step(me,st,fast){live(me);
   switch(st.do){
     case'navigate':await nav(st.to);break;
     case'talk':if(fast)break;bub({text:st.text,at:st.at,next:!!st.next});if(st.next)await new Promise((res,rej)=>{me.next=res;const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});break;
-    case'highlight':if(!fast){LY.hl.push(st);drawL()}break;
+    case'highlight':if(!fast){list(st.el).forEach(n=>{const e=tEl(n);if(e&&!e.virtual&&e.scrollIntoView){const r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0||r.right>innerWidth||r.left<0)e.scrollIntoView({block:'nearest',inline:'nearest'})}});LY.hl.push(st);drawL()}break;
     case'keys':if(!fast){LY.keys.push(...list(st.ms).map(m=>'ctl.key:'+m));drawL()}break;
     case'pads':if(!fast){LY.keys=list(st.is).map(i=>'ctl.pad:'+i);drawL()}break;
     case'gesture':if(!fast){LY.ges.push(st);drawL()}break;
@@ -213,22 +382,38 @@ async function step(me,st,fast){live(me);
     case'set':st.fn(R);break;
     case'clear':clearL(st.what||'all');break;
     case'wait':if(!fast)await sleep(st.ms||(st.bars||1)*4*60000/R.S.bpm);break;
+    case'sound':if(!fast){await sleep(150);await playNotes(st)}break;
+    case'quiz':{if(fast)break;let Q=null,qs=st.q,opts=st.o,ans=st.a;if(st.ear){const E=R.EAR()[st.ear];Q=E.gen();qs=E.q;opts=E.o;ans=Q.a}
+      const play=Q?()=>R.earPlay(Q.seq):null;
+      bub({text:`<p class="lq">${qs}</p>`+(play?'<button class="lplayq">▶ Play</button>':'')+`<div class="lopts">${opts.map((o,j)=>`<button data-qo="${j}">${o}</button>`).join('')}</div>`,at:st.at});
+      if(play)setTimeout(play,350);
+      const r=await block(me,{...st,hint:st.hint||(play?'Tap Play to hear it again.':null)},({fin,mistake,cleanup})=>{
+        const h=e=>{const b=e.target.closest('.lbub button');if(!b)return;if(b.classList.contains('lplayq')){play&&play();return}if(b.dataset.qo==null||b.disabled)return;
+          const j=+b.dataset.qo;if(j===ans){b.classList.add('ok');ov.querySelectorAll('[data-qo]').forEach(x=>x.disabled=true);setTimeout(()=>fin(false),750)}
+          else{b.classList.add('no');b.disabled=true;LY.bub.text=LY.bub.text.replace(`data-qo="${j}"`,`data-qo="${j}" class="no" disabled`);mistake()}};
+        ov.addEventListener('click',h);cleanup.push(()=>ov.removeEventListener('click',h))});
+      if(r.skip)toast('Skipped');break}
     case'demand':case'check':case'listen':{
       if(fast){if(st.solve)st.solve(R);else if(st.do==='listen')st.seq.forEach(m=>R.emit(m.t,m));const cond=st.until||st.test;if(cond&&!(await waitFor(()=>cond(R),3000)))throw new Error(`step ${me.i+1} (${st.do}) did not pass after its solve`);await sleep(250);break}
       const r=await block(me,st,({fin,mistake,cleanup,G})=>{
         const cond=st.until||st.test;if(cond){const f=()=>{try{if(cond(R))fin(false)}catch(e){}};const t=setInterval(f,150);cleanup.push(()=>clearInterval(t));addEventListener('reger',f);cleanup.push(()=>removeEventListener('reger',f))}
         if(st.do==='demand'){GATE={own:G,els:()=>list(st.el).map(tEl).concat(list(st.allow).map(tEl)),miss:mistake,hit:false};
           if(!cond){const up=e=>{if(GATE&&GATE.els().some(x=>x&&x.contains(e.target)))setTimeout(()=>fin(false),0)};addEventListener('click',up,true);cleanup.push(()=>removeEventListener('click',up,true))}}
-        if(st.do==='listen'){let k=0;const n=st.seq.length,types=new Set(st.seq.map(m=>m.t));upd({cnt:`<span class="ldots">${st.seq.map(()=>'<i></i>').join('')}</span>`});
+        if(st.do==='listen'){let k=0;const n=st.seq.length,types=new Set(st.seq.map(m=>m.t)),got=new Set(),tol=st.tol??1;
+          upd({cnt:`<span class="ldots">${st.seq.map(()=>'<i></i>').join('')}</span>`,rep:st.replay?()=>playNotes(st.replay):null});
           const dots=()=>ov.querySelectorAll('.ldots i').forEach((d,j)=>d.classList.toggle('on',j<k));
-          const f=e=>{const d=e.detail;if(!types.has(d.t))return;if(evMatch(st.seq[k],d)){k++;dots();if(k>=n)setTimeout(()=>fin(false),250)}else{mistake();if(st.strict){k=0;dots()}}};
+          const f=e=>{const d=e.detail;if(!types.has(d.t))return;
+            if(st.order==='any'){const j=st.seq.findIndex((m,j)=>!got.has(j)&&evMatch(m,d,tol));if(j>=0){got.add(j);k=got.size;dots();if(k>=n)setTimeout(()=>fin(false),250)}else if(!st.seq.some(m=>evMatch(m,d,tol)))mistake();return}
+            if(evMatch(st.seq[k],d,tol)){k++;dots();if(k>=n)setTimeout(()=>fin(false),250)}else{mistake();if(st.strict){k=0;dots()}}};
           addEventListener('reger',f);cleanup.push(()=>removeEventListener('reger',f))}});
       if(r.skip)toast('Skipped');break}}
   live(me);if(BLOCK(st)&&!st.keep&&!fast)clearL()}
 const toast=t=>R.toast&&R.toast(t);
+async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d]);R.earPlay(seq);await sleep(seq.length*d*1000+250)}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);await sleep(200)}
-function enter(){if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),ctl:clone(R.S.ctl)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);if(s.ctl)R.S.ctl=s.ctl;else delete R.S.ctl;R.save()}
+function enter(){if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
+async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+  document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
 async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();$('#lrs').hidden=true;const me={ci,ni,miss:0,skips:0,fast:!!opt.fast};RUN=me;SANDBOX=null;
   ov.querySelector('.lend').hidden=true;ov.classList.remove('sandbox');clearL();ov.querySelector('.lht b').textContent=`${ni+1} · ${node.n}`;P.last=node.id;saveP();
   try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;hud(me,node);await step(me,node.steps[i],opt.fast||i<from)}}
@@ -238,10 +423,11 @@ function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').styl
   ov.querySelector('.linfo').textContent=P.info?`${node.id} · step ${me.i+1}/${n} · ${st.do}`:'';ov.querySelector('.linfo').hidden=!P.info}
 function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend');ov.querySelector('.lbar i').style.width='100%';
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':'Lesson complete!'}</h3><p>${esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
-  <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${last?'':'<button class="lgo">Next lesson</button>'}</div></div>`;e.hidden=false}
+  <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?'<button class="lgo">Next lesson</button>':ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
 ov.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('lnext')){const me=RUN;if(me&&me.next){const f=me.next;me.next=null;f()}}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
+  else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
   else if(b.classList.contains('lskip')){RUN&&RUN.skipNow&&RUN.skipNow()}
   else if(b.classList.contains('lxb')){const c=RUN||SANDBOX;await leave();if(c&&c.ci!=null)openLearn(c.ci);else if(c&&c.tool)R.openMst()}
   else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
@@ -280,7 +466,7 @@ const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do
   case'highlight':return list(st.el).map(s).join(', ');case'keys':return'keys '+list(st.ms).join(', ');case'pads':return'pads '+list(st.is).join(', ');
   case'gesture':return`${st.g} on ${s(st.el||`${st.x}%, ${st.y}%`)}${st.to?' → '+s(st.to):''}`;case'transport':return st.play?'play':'stop';
   case'demand':return`tap ${list(st.el).map(s).join(', ')}${st.until?' · until done':''}`;case'listen':return st.seq.map(m=>s(m.key||m.m||m.i||m.t)).join(' → ')+(st.strict?' · in order':'');
-  case'check':return'checks the result';case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
+  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
 function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
   <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="info" aria-pressed="${!!P.info}">Show step info</button><button class="ld" data-lt="reset">Reset progress</button></div>
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects. Opening one keeps your canvas safe: it comes back when you leave.</p>
@@ -298,5 +484,5 @@ $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');
   if(b.dataset.lt==='test'){$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
     await leave();R.openMst();await sleep(50);mountTool();$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
-window.__learn={CH,PROJ,runNode,leave,openLearn,get P(){return P},tEl};
+window.__learn={CH,PROJ,runNode,leave,openLearn,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
 })();

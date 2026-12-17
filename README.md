@@ -73,10 +73,20 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 
   The controller is touch only: it doesn't take input from a hardware MIDI keyboard.
 - **Learn**: guided lessons, opened from the book button in the top bar. Each chapter card shows its progress and stars, and its play button resumes at your next lesson. Tap a card to see its map: a path of lessons that unlock one after another, each with up to 3 stars.
-  - **Lessons** point at buttons, show the gesture to make, talk in speech bubbles and wait for you to do it: tap a button, set the steps of a beat, change the tempo or play pads in the right order. Taps outside the target are blocked while a lesson waits for one.
+  - **Lessons** point at buttons, show the gesture to make, talk in speech bubbles and wait for you to do it: tap a button, set the steps of a beat, change the tempo, drag an effect onto a wire or turn a knob. Taps outside the target are blocked while a lesson waits for one.
+  - **Listening**: some lessons check what you play on the controller: keys or pads in order or in any order, copying a phrase the lesson plays first (Hear again replays it), or hitting a pad in time on a given step of the beat.
+  - **Quizzes**: questions with answer buttons, and ear training that plays a sound and asks what you heard. A wrong answer counts as a mistake.
   - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture, then Skip. Mistakes and skips lower the stars.
   - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
-  - **Chapter 1, First beat**: Press play, Inside a group, Four on the floor, Backbeat, Tempo and Play the pads.
+  - **Chapters**:
+    1. **First beat**: Press play, Inside a group, Four on the floor, Backbeat, Tempo, Play the pads.
+    2. **Play it**: Meet the keys, Copy me, On the beat, Eighth notes.
+    3. **Write a melody**: The piano roll, Draw notes, Build a chord.
+    4. **Make it sound big**: Add an effect, Send to the reverb, Solo.
+    5. **Bring it alive**: An LFO, Macros.
+    6. **Song form**: Scenes.
+    7. **Music theory**: Half and whole steps, Major and minor chords, Scales, Build a chord, Progressions, Chord colors.
+  - Chapters unlock in order. Add `?learn=dev` to the address to unlock everything and show step info.
 - **Teaching tool**: at the bottom of Settings, for testing lessons. It can unlock every lesson, show step info during a lesson, reset progress, open any lesson project, list every chapter, lesson and step, start a lesson at any step, and run every lesson automatically to check it still works.
 - **Phones and tablets**: the layout works in portrait and landscape, with touch gestures.
 

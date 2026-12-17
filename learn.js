@@ -321,7 +321,7 @@ ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect 
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
 function clearL(what='all'){if(what==='all'||what==='highlight'){LY.hl=[];LY.keys=[]}if(what==='all'||what==='gesture')LY.ges=[];if(what==='all'||what==='talk')LY.bub=null;drawL()}
-function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true}else{b.hidden=false;const B=LY.bub;b.querySelector('.ltx').innerHTML=B.text;b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
+function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){tx.innerHTML=B.text;const t=b.querySelector('.lbt');t.classList.remove('lfade');void t.offsetWidth;t.classList.add('lfade')}b.querySelector('.lnext').hidden=!B.next;b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lskip').hidden=!B.skip;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');
   const all=[...LY.hl.flatMap(h=>list(h.el).map(e=>({e,dim:h.dim!==false}))),...LY.keys.map(e=>({e,dim:false}))];
   ov.querySelector('.lrings').innerHTML=all.map((x,i)=>`<i class="lring" data-i="${i}"></i>`).join('');LY.all=all;place()}
@@ -332,11 +332,18 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
   LY.ges.forEach((g,i)=>{const h=ov.querySelector(`.lhand[data-i="${i}"]`);if(!h)return;let x=vw/2,y=vh/2;const e=tEl(g.el);if(e){if(!shown(e)){h.style.display='none';return}const q=e.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}else if(g.x!=null){x=vw*g.x/100;y=vh*g.y/100}
     x+=g.dx||0;y+=g.dy||0;h.style.display='';h.style.left=x+'px';h.style.top=y+'px';const t=tEl(g.to);if(t&&shown(t)){const q=t.getBoundingClientRect();h.style.setProperty('--tx',q.left+q.width/2-x+'px');h.style.setProperty('--ty',q.top+q.height/2-y+'px')}else{h.style.setProperty('--tx',(g.tx||0)+'px');h.style.setProperty('--ty',(g.ty||-90)+'px')}});
-  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},bw=b.offsetWidth,bh=b.offsetHeight,m=12;let x,y;const e=tEl(A.el);
+  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=56;let x,y,anc=null;const e=tEl(A.el);
+    if(b._w!==bw||b._h!==bh){b._w=bw;b._h=bh;b.style.width=bw+'px';b.style.height=bh+'px'}
     if(e&&shown(e)){const q=e.getBoundingClientRect(),below=q.bottom+14,above=q.top-14-bh,side=A.side||(vh-q.bottom>bh+40?'bottom':'top');
-      if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above}}
+      if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above;anc=side}}
     else{x=vw*(A.x??50)/100-bw/2;y=vh*(A.y??30)/100-bh/2}
-    x+=A.dx||0;y+=A.dy||0;x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(m,Math.min(vh-bh-m,y));const H=ov.querySelector('.lhud').getBoundingClientRect();if(H.height&&x<H.right&&x+bw>H.left&&y<H.bottom+8&&y+bh>H.top)y=Math.min(vh-bh-m,H.bottom+8);b.style.left=x+'px';b.style.top=y+'px'}}
+    x+=A.dx||0;y+=A.dy||0;
+    /* the character sits outside the bubble: above it in the lower half of the screen, below it in the upper half */
+    let up=y+bh/2>vh/2;if(anc==='bottom'&&up){y+=AV}else if(anc==='top'&&!up){y-=AV}
+    const top0=up?m+AV:m,bot0=up?m:m+AV;x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
+    const H=ov.querySelector('.lhud').getBoundingClientRect();if(H.height&&x<H.right&&x+bw>H.left&&y-(up?AV:0)<H.bottom+8&&y+bh+(up?0:AV)>H.top)y=Math.min(vh-bh-bot0,H.bottom+8+(up?AV:0));
+    up=y+bh/2>vh/2;b.classList.toggle('avup',up);b.classList.toggle('avdn',!up);
+    if(b._x!==x||b._y!==y){b._x=x;b._y=y;b.style.left=x+'px';b.style.top=y+'px'}}}
 (function loop(){if(!ov.hidden)place();requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 

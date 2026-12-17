@@ -29,13 +29,13 @@ body.learning #learnb,body.learning #pre{display:none!important}
 @keyframes gdrag{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1;transform:translate(0,0) scale(.75)}70%{transform:translate(var(--tx),var(--ty)) scale(.75);opacity:1}85%,100%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:0}}
 #lrn .g-swipe>i{animation-duration:1.2s}
 /* speech bubble */
-#lrn .lbub{position:absolute;pointer-events:auto;display:flex;gap:10px;align-items:flex-start;width:min(340px,calc(100vw - 24px));padding:12px 14px;border-radius:18px;background:#f3f0ea;color:#111;box-shadow:0 14px 40px rgba(0,0,0,.55);font:13px/1.5 var(--mono);animation:lpop .25s cubic-bezier(.2,1.4,.4,1)}
+#lrn .lbub{position:absolute;pointer-events:auto;background:#f3f0ea;color:#111;box-shadow:0 14px 40px rgba(0,0,0,.55);font:13px/1.5 var(--mono);border-radius:22px 26px 20px 28px/26px 20px 28px 22px;transition:width .38s cubic-bezier(.3,1.35,.5,1),height .38s cubic-bezier(.3,1.35,.5,1),left .3s ease,top .3s ease;animation:lpop .3s cubic-bezier(.2,1.4,.4,1),lwave 6s ease-in-out infinite}
 #lrn .lbub[hidden]{display:none}
-#lrn .lbub.shake{animation:lshake .35s}
+#lrn .lbub.shake{animation:lshake .35s,lwave 6s ease-in-out infinite}
 @keyframes lpop{from{transform:scale(.85);opacity:0}}
 @keyframes lshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-#lrn .lav{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb08a 0,#ff6a3d 45%,#c2401a 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
-#lrn .lbt{flex:1;display:grid;gap:8px}
+#lrn .lav{position:absolute;left:18px;width:44px;height:44px;z-index:1;animation:lbob 2.4s ease-in-out infinite;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb08a 0,#ff6a3d 45%,#c2401a 100%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+#lrn .lbt{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;max-width:min(340px,calc(100vw - 24px));min-width:120px;padding:13px 16px;display:grid;gap:8px}
 #lrn .ltx p{margin:6px 0 0}#lrn .ltx b{font-weight:600}
 #lrn .lhint{color:#7a4b00}
 #lrn .lbb{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
@@ -130,3 +130,11 @@ body.learning #hint{visibility:hidden}
 #lrs .ltop .lcb{flex:1;min-width:0}#lrs .ltop p{margin:2px 0 6px;font:12px/1.35 var(--mono);color:var(--mute)}
 #lrs .ltop.done{border-color:#8a5a00}#lrs .ltop.locked{opacity:.55}
 #ltool .ltt{margin:12px 0 4px;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+/* speech bubble: wobbling shape, a tail and the character outside it */
+@keyframes lwave{0%,100%{border-radius:22px 26px 20px 28px/26px 20px 28px 22px}25%{border-radius:28px 20px 26px 22px/20px 28px 22px 26px}50%{border-radius:20px 28px 24px 20px/28px 24px 20px 28px}75%{border-radius:26px 22px 28px 24px/22px 26px 24px 20px}}
+@keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes lfadein{from{opacity:0;transform:translateY(3px)}}
+#lrn .lbt.lfade{animation:lfadein .3s .08s both}
+#lrn .lbub.avup .lav{top:-54px}#lrn .lbub.avdn .lav{bottom:-54px}
+#lrn .lbub::before{content:"";position:absolute;left:32px;width:16px;height:16px;background:#f3f0ea;transform:rotate(45deg);border-radius:3px}
+#lrn .lbub.avup::before{top:-6px}#lrn .lbub.avdn::before{bottom:-6px}

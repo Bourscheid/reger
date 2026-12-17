@@ -414,13 +414,13 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   sv.firstChild.setAttribute('d',d+'Z')}
 /* ---------- characters: one shared body, a head drawn from a wave around a circle ---------- */
 const CPRE=[
-  {"id":"sine","n":"Sine","wave":{"type":"sine","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#f07aa8","body":"#3aa860","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.47,"vlfo":{"shape":"Sine","rate":6,"depth":2.3}},
-  {"id":"triangle","n":"Triangle","wave":{"type":"triangle","lobes":8,"amp":0.16,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#ff6a3d","body":"#4fb3c9","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.3,"vlfo":{"shape":"Triangle","rate":5,"depth":1.1}},
-  {"id":"sawup","n":"Saw up","wave":{"type":"sawup","lobes":6,"amp":0.21,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#ffc23d","body":"#5b7cfa","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"parts":{"shape":{"x":0.48,"y":13.42,"s":1.08},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"legGap":1.65,"pitch":1.62,"vlfo":{"shape":"Saw Up","rate":5.7,"depth":1.3}},
-  {"id":"sawdown","n":"Saw down","wave":{"type":"sawdown","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#5b7cfa","body":"#ffc23d","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":0.62,"vlfo":{"shape":"Saw Down","rate":5,"depth":1.8}},
-  {"id":"square","n":"Square","wave":{"type":"square","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#4fb3c9","body":"#ff6a3d","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"parts":{"shape":{"x":0.48,"y":13.42},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"legGap":1.7,"pitch":0.64,"vlfo":{"shape":"Square","rate":5,"depth":8.8}},
-  {"id":"random","n":"Random","wave":{"type":"random","lobes":13,"amp":0.15,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#a46be8","body":"#ffc23d","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":0.75,"vlfo":{"shape":"Random","rate":5,"depth":3}},
-  {"id":"wander","n":"Wander","wave":{"type":"wander","lobes":15,"amp":0.2,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#a8d84a","body":"#f07aa8","bodySame":false,"outline":true,"eyes":{"style":"round","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.73,"vlfo":{"shape":"Wander","rate":5.4,"depth":3}}];
+  {"id":"sine","n":"Sine","wave":{"type":"sine","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#f07aa8","body":"#3aa860","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.47,"vlfo":{"shape":"Sine","rate":6,"depth":2.3}},
+  {"id":"triangle","n":"Triangle","wave":{"type":"triangle","lobes":8,"amp":0.16,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#ff6a3d","body":"#4fb3c9","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.3,"vlfo":{"shape":"Triangle","rate":5,"depth":1.1}},
+  {"id":"sawup","n":"Saw up","wave":{"type":"sawup","lobes":6,"amp":0.21,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#ffc23d","body":"#5b7cfa","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"parts":{"shape":{"x":0.48,"y":13.42,"s":1.08},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"legGap":1.65,"pitch":1.62,"vlfo":{"shape":"Saw Up","rate":5.7,"depth":1.3}},
+  {"id":"sawdown","n":"Saw down","wave":{"type":"sawdown","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#5b7cfa","body":"#ffc23d","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":0.62,"vlfo":{"shape":"Saw Down","rate":5,"depth":1.8}},
+  {"id":"square","n":"Square","wave":{"type":"square","lobes":6,"amp":0.11,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#4fb3c9","body":"#ff6a3d","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.6},"blush":false,"legs":true,"parts":{"shape":{"x":0.48,"y":13.42},"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1}},"legGap":1.7,"pitch":0.64,"vlfo":{"shape":"Square","rate":5,"depth":8.8}},
+  {"id":"random","n":"Random","wave":{"type":"random","lobes":13,"amp":0.15,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#a46be8","body":"#ffc23d","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":0.75,"vlfo":{"shape":"Random","rate":5,"depth":3}},
+  {"id":"wander","n":"Wander","wave":{"type":"wander","lobes":15,"amp":0.2,"rot":0,"irr":0,"speed":-1.4,"size":0.97},"head":"#a8d84a","body":"#f07aa8","bodySame":false,"outline":true,"eyes":{"style":"neutral","size":1,"gap":1,"y":-0.1,"pupil":0.57},"blush":false,"legs":true,"parts":{"eyes":{"x":0.56,"y":14.7},"blush":{"x":0.78,"y":15.08},"body":{"x":0.73,"y":1.51,"s":1.31,"r":-1},"legs":{"x":0.36,"y":-1.48,"s":1.1,"r":-1},"shape":{"x":0.31,"y":13.69}},"legGap":1.7,"pitch":1.73,"vlfo":{"shape":"Wander","rate":5.4,"depth":3}}];
 const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'sine',v:2};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
 const curChar=()=>CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
@@ -436,7 +436,7 @@ const waveFn=W=>{const f=WAVE[W.type]||WAVE.sine,m=Math.max(1,Math.round(W.lobes
 CHS.list.forEach(c=>{const W=c.wave;const OLD={bumps:'sine',spikes:'triangle',saw:'sawup'};if(OLD[W.type])W.type=OLD[W.type];if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
   if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body);if(c.id==='cloud'){c.id='sine';if(c.n==='Cloud sprite'||c.n==='Senoid')c.n='Sine'}if(c.id==='saw'){c.id='sawup';if(c.n==='Saw')c.n='Saw up'}});if(CHS.active==='cloud')CHS.active='sine';if(CHS.active==='saw')CHS.active='sawup';
 /* the maker offers the built-in characters only; edits to one are kept under its id */
-{const by=Object.fromEntries(CHS.list.map(c=>[c.id,c]));CHS.list=CPRE.map(p=>by[p.id]||clone(p));CHS.list.forEach(c=>{if(c.pitch==null)c.pitch=1;if(!c.vlfo)c.vlfo={shape:'Off',rate:6,depth:3}});if(!CHS.list.some(c=>c.id===CHS.active))CHS.active=CPRE[0].id}
+{const by=Object.fromEntries(CHS.list.map(c=>[c.id,c]));CHS.list=CPRE.map(p=>by[p.id]||clone(p));CHS.list.forEach(c=>{const eo={round:'neutral',dot:'neutral',tall:'neutral'}[c.eyes.style];if(eo)c.eyes.style=eo;if(c.pitch==null)c.pitch=1;if(!c.vlfo)c.vlfo={shape:'Off',rate:6,depth:3}});if(!CHS.list.some(c=>c.id===CHS.active))CHS.active=CPRE[0].id}
 /* one-time: Sine becomes the lessons character for older saves too */
 if(!CHS.v){CHS.active=CPRE[0].id;CHS.v=2;try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}}
 const CX=24,CY=22,HR=16.5;
@@ -453,13 +453,32 @@ function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.
 const EYX=5.4;
 /* pupils sit inside a clip of their eyeball, so they get cropped when they look far to a side */
 let EYID=0;const eclip=(shape,pup)=>{const id='lec'+(++EYID);return`<clipPath id="${id}">${shape}</clipPath><g clip-path="url(#${id})">${pup}</g>`};
-function eyesSVG(C){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c1418',L=[CX-g,CX+g];
-  switch(e.style){
-    case'dot':return L.map(x=>`<circle class="lpup" data-x="${x}" data-y="${y}" data-m="1.6" cx="${x}" cy="${y}" r="${2.6*s}" fill="${ink}"/>`).join('');
-    case'tall':return L.map(x=>`<ellipse cx="${x}" cy="${y}" rx="${3.6*s}" ry="${5.4*s}" fill="#fffdf2"/>`+eclip(`<ellipse cx="${x}" cy="${y}" rx="${3.6*s}" ry="${5.4*s}"/>`,`<ellipse class="lpup" data-x="${x}" data-y="${y-1.2*s}" data-m="${2.2*s}" cx="${x}" cy="${y-1.2*s}" rx="${3.6*s*e.pupil}" ry="${5.4*s*e.pupil}" fill="${ink}"/>`)+`<ellipse cx="${x}" cy="${y}" rx="${3.6*s}" ry="${5.4*s}" fill="none" stroke="${ink}" stroke-width=".9"/>`).join('');
-    case'happy':return L.map(x=>`<path d="M${x-3.4*s},${y+1.2*s}Q${x},${y-4*s} ${x+3.4*s},${y+1.2*s}" fill="none" stroke="${ink}" stroke-width="${1.6*s}" stroke-linecap="round"/>`).join('');
-    case'sleepy':return L.map(x=>`<circle cx="${x}" cy="${y}" r="${5.4*s}" fill="#fffdf2"/>`+eclip(`<circle cx="${x}" cy="${y}" r="${5.4*s}"/>`,`<circle class="lpup" data-x="${x}" data-y="${y+1}" data-m="${2.6*s}" cx="${x}" cy="${y+1}" r="${5.4*s*e.pupil}" fill="${ink}"/>`)+`<path d="M${x-5.6*s},${y}A${5.6*s},${5.6*s} 0 0 1 ${x+5.6*s},${y}Z" fill="${C.head}"/><path d="M${x-5.4*s},${y}H${x+5.4*s}" stroke="${ink}" stroke-width=".9"/>`).join('');
-    default:return L.map(x=>`<circle cx="${x}" cy="${y}" r="${5.8*s}" fill="#fffdf7"/>`).join('')+L.map(x=>eclip(`<circle cx="${x}" cy="${y}" r="${5.8*s}"/>`,`<circle class="lpup" data-x="${x}" data-y="${y}" data-m="${3.4*s}" cx="${x}" cy="${y}" r="${5.8*s*e.pupil}" fill="${ink}"/>`)).join('')}}
+/* eye expressions: the character's idle eyes, or what the tutorial script and the lesson engine ask for */
+const EXN=[['neutral','Neutral'],['content','Content'],['sleepy','Sleepy'],['angry','Angry'],['peek','Peek'],['skeptical','Skeptical'],['squint','Squint'],['happy','Happy'],['surprised','Surprised'],['blank','Blank'],['laugh','Laugh'],['cute','Cute'],['sad','Sad'],['dizzy','Dizzy'],['side','Side-eye']];
+const EXOLD={round:'neutral',dot:'neutral',tall:'neutral'};
+function eyesSVG(C,ex){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c1418',W='#fffdf7',R=5.8*s,pr=R*e.pupil,lid=C.head,sw=1.7*s,L=[[CX-g,-1],[CX+g,1]];
+  ex=ex||EXOLD[e.style]||e.style||'neutral';
+  const f=n=>n.toFixed(2),pup=(x,yy,r,m)=>`<circle class="lpup" data-x="${f(x)}" data-y="${f(yy)}" data-m="${f(m)}" cx="${f(x)}" cy="${f(yy)}" r="${f(r)}" fill="${ink}"/>`;
+  const st=d=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${f(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const circ=(x,r=R)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}"/>`,low=x=>`<path d="M${f(x-R)},${f(y)}A${f(R)},${f(R)} 0 0 0 ${f(x+R)},${f(y)}Z"/>`,up=x=>`<path d="M${f(x-R)},${f(y)}A${f(R)},${f(R)} 0 0 1 ${f(x+R)},${f(y)}Z"/>`;
+  const eye=(shape,pupil)=>shape.replace('/>',` fill="${W}"/>`)+eclip(shape,pupil);
+  const one=([x,d])=>{switch(ex){
+    case'content':return st(`M${f(x-R*.8)},${f(y-R*.15)}A${f(R*.8)},${f(R*.8)} 0 0 0 ${f(x+R*.8)},${f(y-R*.15)}`);
+    case'happy':return st(`M${f(x-R*.8)},${f(y+R*.35)}A${f(R*.8)},${f(R*.8)} 0 0 1 ${f(x+R*.8)},${f(y+R*.35)}`);
+    case'blank':return st(`M${f(x-R*.85)},${f(y)}H${f(x+R*.85)}`);
+    case'laugh':return st(`M${f(x+d*R*.7)},${f(y-R*.6)}L${f(x-d*R*.6)},${f(y)}L${f(x+d*R*.7)},${f(y+R*.6)}`);
+    case'dizzy':return st(`M${f(x-R*.6)},${f(y-R*.6)}L${f(x+R*.6)},${f(y+R*.6)}M${f(x+R*.6)},${f(y-R*.6)}L${f(x-R*.6)},${f(y+R*.6)}`);
+    case'sleepy':return eye(low(x),pup(x,y+pr*.45,pr*.85,R*.25));
+    case'peek':return eye(up(x),pup(x+R*.35,y-pr*.45,pr*.85,R*.25));
+    case'skeptical':return d<0?eye(low(x),pup(x-R*.2,y+pr*.45,pr*.85,R*.25)):eye(up(x),pup(x-R*.1,y-pr*.45,pr*.85,R*.25));
+    case'squint':{const h=R*.42,sh=`<rect x="${f(x-R)}" y="${f(y-h)}" width="${f(2*R)}" height="${f(2*h)}" rx="${f(h*.5)}"/>`;return eye(sh,pup(x,y,h*.85,R*.45))}
+    case'surprised':return eye(circ(x,R*1.08),pup(x,y,pr*.5,R*.35));
+    case'cute':return eye(circ(x),pup(x,y,R*.74,R*.2));
+    case'side':return eye(circ(x),pup(x-R*.42,y,pr,R*.2));
+    case'angry':case'sad':{const k=ex==='angry'?d:-d,keep=`<path d="M${f(x-R*1.3)},${f(y+R*1.4)}L${f(x+R*1.3)},${f(y+R*1.4)}L${f(x+R*1.3)},${f(y-R*(.45+.4*k))}L${f(x-R*1.3)},${f(y-R*(.45-.4*k))}Z"/>`;
+      return eclip(keep,eye(circ(x),pup(x+k*R*.15,y+R*.2,pr*.9,R*.25)))}
+    default:return eye(circ(x),pup(x,y,pr,R*.59))}};
+  return L.map(one).join('')}
 /* builds the character's SVG content; legs and torso are the shared body */
 const PC=C=>{const y=CY-1+C.eyes.y*5;return{legs:[24,51],body:[24,41],shape:[CX,CY],eyes:[CX,y],blush:[CX,y+6.5]}};
 const PART=(C,k)=>(C.parts||{})[k]||{};
@@ -478,8 +497,15 @@ function animChar(svg,t,E,lx,ly){const C=svg._c;if(!C)return;svg.querySelector('
     lg[0].setAttribute('transform',`rotate(${a0.toFixed(1)} 21 44)`);lg[1].setAttribute('transform',`rotate(${a1.toFixed(1)} 27 44)`)}}
 /* music level: the character's outline ripples and swells with what is playing */
 let MUSL=0;const musE=()=>{let l=0;try{if(R.playing&&R.ac&&R.nodeLevel)l=R.nodeLevel('master')}catch(e){}MUSL=l>MUSL?MUSL+(l-MUSL)*.5:MUSL*.92;return Math.min(1.1,MUSL*1.4)};
+/* the lesson character's face: a flash after something happens, sleepy when a task has waited long, else the script's face, else its idle eyes */
+const FACE={base:null,flash:null,until:0};let LASTACT=performance.now();
+addEventListener('pointerdown',()=>{LASTACT=performance.now()},{capture:true,passive:true});
+const flashFace=(ex,ms=1500)=>{FACE.flash=ex;FACE.until=performance.now()+ms};
+function autoFace(t){t=(t||'').replace(/<[^>]+>/g,'').trim();if(/^(Nice|Great|Perfect|Well done|Yes|Lovely|Brilliant|Excellent|That’s it|Done|Paused!)/.test(t))return'happy';if(/^Wow/.test(t))return'surprised';if(/\?$/.test(t))return'squint';if(/!/.test(t))return'cute';return null}
+function faceNow(now){if(FACE.flash&&now<FACE.until)return FACE.flash;if(RUN&&RUN.wait==='task'&&now-LASTACT>25000)return now-LASTACT>45000?'blank':'sleepy';return FACE.base}
+function faceTick(now){const v=ov.querySelector('.lsoot');if(!v||!v._c)return;const fx=faceNow(now)||null;if(v._fx===fx)return;v._fx=fx;const le=v.querySelector('.leyes');if(le)le.innerHTML=eyesSVG(v._c,fx)}
 function lessonChar(){const v=ov.querySelector('.lsoot');if(v)mountChar(v,curChar())}lessonChar();
-(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);if(!ov.querySelector('.lbub').hidden)animChar(ov.querySelector('.lsoot'),now||0,musE(),eyes.x,eyes.y)}requestAnimationFrame(loop)})();
+(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);if(!ov.querySelector('.lbub').hidden){faceTick(now||0);animChar(ov.querySelector('.lsoot'),now||0,musE(),eyes.x,eyes.y)}}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */
@@ -507,8 +533,8 @@ function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]=
 /* wait for a blocking step: resolves {skip} on success or skip; shows hints over time and after mistakes */
 function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0,idle=0,t0=Date.now();const cleanup=[],G={};
   me.wait='task';const end=()=>{done=true;me.wait=null;cleanup.forEach(f=>f());if(GATE&&GATE.own===G)GATE=null};
-  const fin=skip=>{if(done)return;end();res({skip})};
-  const mistake=()=>{miss++;me.miss++;const b=ov.querySelector('.lbub');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');levels()};
+  const fin=skip=>{if(done)return;end();flashFace(skip?'surprised':'happy',1300);res({skip})};
+  const mistake=()=>{flashFace('skeptical');miss++;me.miss++;const b=ov.querySelector('.lbub');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');levels()};
   const levels=()=>{if(!LY.bub)bub({text:''});if(st.hint&&(miss>=1||idle>=1)&&!LY.bub.hinted){LY.bub.hinted=1;LY.bub.text+=`<p class="lhint">${st.hint}</p>`}
     if((miss>=2||idle>=2)&&(st.el||st.show))upd({show:true});drawL()};
   const tick=setInterval(()=>{if(done)return;if(RUN!==me){end();rej(ABORT);return}const k=Math.floor((Date.now()-t0)/12000);if(k>idle&&k<=3){idle=k;levels()}},200);cleanup.push(()=>clearInterval(tick));
@@ -518,7 +544,7 @@ function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0
 async function step(me,st,fast){live(me);
   switch(st.do){
     case'navigate':await nav(st.to);break;
-    case'talk':if(fast)break;bub({text:st.text,at:st.at,next:!!st.next});if(st.next)await new Promise((res,rej)=>{me.next=v=>{me.wait=null;res(v)};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});break;
+    case'talk':if(fast)break;FACE.base=st.face||autoFace(st.text);bub({text:st.text,at:st.at,next:!!st.next});if(st.next)await new Promise((res,rej)=>{me.next=v=>{me.wait=null;res(v)};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});break;
     case'highlight':if(!fast){list(st.el).forEach(n=>{const e=tEl(n);if(e&&!e.virtual&&e.scrollIntoView){const r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0||r.right>innerWidth||r.left<0)e.scrollIntoView({block:'nearest',inline:'nearest'})}});LY.hl.push(st);drawL()}break;
     case'keys':if(!fast){LY.keys.push(...list(st.ms).map(m=>'ctl.key:'+m));drawL()}break;
     case'pads':if(!fast){LY.keys=list(st.is).map(i=>'ctl.pad:'+i);drawL()}break;
@@ -528,7 +554,7 @@ async function step(me,st,fast){live(me);
     case'clear':clearL(st.what||'all');break;
     case'wait':if(!fast)await sleep(st.ms||(st.bars||1)*4*60000/R.S.bpm);break;
     case'sound':if(!fast){await sleep(150);await playNotes(st)}break;
-    case'quiz':{if(fast)break;let Q=null,qs=st.q,opts=st.o,ans=st.a;if(st.ear){const E=R.EAR()[st.ear];Q=E.gen();qs=E.q;opts=E.o;ans=Q.a}
+    case'quiz':{if(fast)break;FACE.base=st.face||'squint';let Q=null,qs=st.q,opts=st.o,ans=st.a;if(st.ear){const E=R.EAR()[st.ear];Q=E.gen();qs=E.q;opts=E.o;ans=Q.a}
       const play=Q?()=>R.earPlay(Q.seq):null;
       bub({text:`<p class="lq">${qs}</p>`+(play?'<button class="lplayq">▶ Play</button>':'')+`<div class="lopts">${opts.map((o,j)=>`<button data-qo="${j}">${o}</button>`).join('')}</div>`,at:st.at});
       if(play)setTimeout(play,350);
@@ -559,7 +585,7 @@ async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPr
 function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
 async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;SANDBOX=null;
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;SANDBOX=null;
   ov.querySelector('.lend').hidden=true;ov.classList.remove('sandbox');clearL();ov.querySelector('.lht b').textContent=`${ni+1} · ${node.n}`;P.last=node.id;saveP();
   try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;hud(me,node);await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;throw e}
@@ -647,7 +673,7 @@ const CS=[['Name','text','n'],
   ['Wave','wave','wave.type',Object.entries(WN).map(([k,n])=>[k,n.replace(' U',' u').replace(' D',' d')])],
   ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Travel','range','wave.speed',-3,3,.05],
   ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
-  ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],
+  ['Idle eyes','seg','eyes.style',EXN],
   ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush']];
 const VS=[['Talk pitch','range','pitch',.5,2,.01],
   ['Voice LFO','seg','vlfo.shape',[['Off','Off'],['Sine','Sine'],['Triangle','Triangle'],['Saw Up','Saw up'],['Saw Down','Saw down'],['Square','Square'],['Random','Random'],['Wander','Wander']]],

@@ -316,7 +316,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span></div>
-<div class="lbub" hidden role="status" aria-live="polite"><span class="lav" aria-hidden="true"></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button><button class="lskip" hidden>Skip</button><button class="lnext" hidden>Next</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button><button class="lskip" hidden>Skip</button><button class="lnext" hidden>Next</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
@@ -344,7 +344,14 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
     const H=ov.querySelector('.lhud').getBoundingClientRect();if(H.height&&x<H.right&&x+bw>H.left&&y-(up?AV:0)<H.bottom+8&&y+bh+(up?0:AV)>H.top)y=Math.min(vh-bh-bot0,H.bottom+8+(up?AV:0));
     up=y+bh/2>vh/2;b.classList.toggle('avup',up);b.classList.toggle('avdn',!up);
     if(b._x!==x||b._y!==y){b._x=x;b._y=y;b.style.left=x+'px';b.style.top=y+'px'}}}
-(function loop(){if(!ov.hidden)place();requestAnimationFrame(loop)})();
+const eyes={t:0,gx:0,gy:0,x:0,y:0,blink:performance.now()+2500};
+function look(now){const b=ov.querySelector('.lbub');if(b.hidden)return;const av=b.querySelector('.lav'),A=av.getBoundingClientRect(),cx=A.left+A.width/2,cy=A.top+A.height/2;
+  const r=[...ov.querySelectorAll('.lring')].find(r=>r.style.display!=='none'&&r.offsetWidth);let tx,ty;
+  if(r){const q=r.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/60);tx=dx/d*k;ty=dy/d*k}
+  else{if(now>eyes.t){eyes.t=now+1200+Math.random()*2200;const a=Math.random()*Math.PI*2,m=Math.random()<.4?0:.7;eyes.gx=Math.cos(a)*m;eyes.gy=Math.sin(a)*m*.6}tx=eyes.gx;ty=eyes.gy}
+  eyes.x+=(tx-eyes.x)*.18;eyes.y+=(ty-eyes.y)*.18;av.style.setProperty('--lx',(eyes.x*4.5).toFixed(2)+'px');av.style.setProperty('--ly',(eyes.y*4.5).toFixed(2)+'px');
+  if(now>eyes.blink){av.classList.remove('blink');void av.offsetWidth;av.classList.add('blink');eyes.blink=now+(Math.random()<.2?260:2200+Math.random()*3800)}}
+(function loop(now){if(!ov.hidden){place();look(now||0)}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */

@@ -326,7 +326,7 @@ let VAC=null,TY=null,ENERGY=0;const VOICE={get on(){return P.voice!==false}};
 const voiceBtn=()=>{const v=ov.querySelector('.lvo');if(v){v.innerHTML=VOICE.on?I.vol:I.mute;v.setAttribute('aria-pressed',VOICE.on)}};
 const actx=()=>R.ac||VAC;
 function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),c=ch.toLowerCase().charCodeAt(0);
-  const vow='aeiou'.includes(ch.toLowerCase());o.type='square';o.frequency.setValueAtTime(330+(c*37%9)*22+(vow?40:0),t);o.frequency.exponentialRampToValueAtTime(260+(c*13%7)*18,t+.06);
+  const vow='aeiou'.includes(ch.toLowerCase()),pk=(curChar().pitch??1);o.type='square';o.frequency.setValueAtTime((330+(c*37%9)*22+(vow?40:0))*pk,t);o.frequency.exponentialRampToValueAtTime((260+(c*13%7)*18)*pk,t+.06);
   f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+.075);
   o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);ENERGY=Math.min(1.1,ENERGY+.45)}
 /* emphasized words wave letter by letter */
@@ -426,6 +426,8 @@ const waveFn=W=>WAVE[W.type]||WAVE.sine;
 /* older saves: a drawn wave becomes the closest built-in wave; legs get their own part */
 CHS.list.forEach(c=>{const W=c.wave;if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
   if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body);if(c.id==='cloud'&&c.n==='Cloud sprite')c.n='Senoid'});
+/* the maker offers the built-in characters only; edits to one are kept under its id */
+{const by=Object.fromEntries(CHS.list.map(c=>[c.id,c]));CHS.list=CPRE.map(p=>by[p.id]||clone(p));CHS.list.forEach(c=>{if(c.pitch==null)c.pitch=1});if(!CHS.list.some(c=>c.id===CHS.active))CHS.active=CPRE[0].id}
 /* one-time: Senoid becomes the lessons character for older saves too */
 if(!CHS.v){if(!CHS.list.some(c=>c.id==='cloud'))CHS.list.unshift(clone(CPRE[0]));CHS.active='cloud';CHS.v=2;try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}}
 const CX=24,CY=22,HR=16.5;
@@ -629,25 +631,23 @@ $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');
 /* ---------- character maker (teaching tool) ---------- */
 const CS=[['Name','text','n'],
   ['Wave','wave','wave.type',[['sine','Smooth'],['bumps','Cloud'],['spikes','Spiky'],['saw','Saw'],['square','Square']]],
-  ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Turn wave','range','wave.rot',0,1,.01],['Irregular','range','wave.irr',0,1,.01],['Travel','range','wave.speed',-3,3,.05],
-  ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Body','toggle','legs'],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
+  ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Travel','range','wave.speed',-3,3,.05],
+  ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
   ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],
-  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush']];
+  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush'],['Talk pitch','range','pitch',.5,2,.01]];
 const SW=['#0d0b0f','#ff6a3d','#ffc23d','#a8d84a','#3aa860','#4fb3c9','#5b7cfa','#a46be8','#f07aa8','#e9e4da','#8fa3b8','#7a4b2a'];
 const gp=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),spth=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
 let EDIT=null,CMraf=0,ptr={x:0,y:0};
 const cm=document.createElement('section');cm.id='lcm';cm.hidden=true;cm.setAttribute('aria-label','Character maker');
 cm.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Characters<small>Maker</small></h2><span style="width:44px"></span></div>
-<div class="lcmtop"><div class="lcmcv"><svg class="lcmpv" aria-label="Character canvas"></svg><svg class="lcmov" aria-hidden="true"></svg><div class="lzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" class="lzv">100%</button><button data-z="1" aria-label="Zoom in">+</button></div></div><p class="lhint2">Drag a part to move it, turn it with the handle. Pinch or scroll to zoom, drag the background to pan.</p>
-<div class="lparts"><div class="lseg lpsel"></div><div class="lpt"><label>Size<input type="range" data-pt="s" min=".4" max="2" step=".01"></label><label>Turn<input type="range" data-pt="r" min="-180" max="180" step="1"></label><button class="ld" data-cm="preset">Reset part</button></div></div><div class="lcmb"><button class="ld" data-cm="talk">Talk</button><button class="ld" data-cm="use">Use in lessons</button></div></div>
-<h4>Your characters</h4><div class="lcml"></div><div class="row ltr"><button class="ld" data-cm="dup">Duplicate</button><button class="ld" data-cm="del">Delete</button><button class="ld" data-cm="json">Copy JSON</button><button class="ld" data-cm="jsonall">Copy all as JSON</button></div><div class="ljson" hidden><textarea readonly rows="8" aria-label="Character JSON"></textarea><p class="note"></p></div>
-<h4>Start from</h4><div class="lcmp">${CPRE.map(p=>`<button class="ld" data-pre="${p.id}">${esc(p.n)}</button>`).join('')}</div>
+<div class="lcmtop"><div class="lcmcv"><svg class="lcmpv" aria-label="Character canvas"></svg><svg class="lcmov" aria-hidden="true"></svg><div class="lzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" class="lzv">100%</button><button data-z="1" aria-label="Zoom in">+</button></div></div><p class="lhint2">Drag a part to move it. Pinch or scroll to zoom, drag the background to pan.</p>
+<div class="lparts"><div class="lseg lpsel"></div><div class="lpt"><label>Size<input type="range" data-pt="s" min=".4" max="2" step=".01"></label><button class="ld" data-cm="preset">Reset part</button></div></div><div class="lcmb"><button class="ld" data-cm="talk">Talk</button></div></div>
+<h4>Characters</h4><div class="lcml"></div><div class="row ltr"><button class="ld" data-cm="json">Copy JSON</button><button class="ld" data-cm="jsonall">Copy all as JSON</button></div><div class="ljson" hidden><textarea readonly rows="8" aria-label="Character JSON"></textarea><p class="note"></p></div>
 <div class="lcmc"></div></div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lcmClose" aria-label="Close">${I.x}</button></div>`;document.body.append(cm);
 const ed=()=>CHS.list.find(c=>c.id===EDIT)||curChar();
-function cmList(){const L=cm.querySelector('.lcml');L.innerHTML=CHS.list.map(c=>`<button class="lchip${c.id===EDIT?' on':''}" data-ch="${c.id}"><svg></svg><span>${esc(c.n)}</span>${c.id===CHS.active?'<i>in lessons</i>':''}</button>`).join('');
-  L.querySelectorAll('[data-ch]').forEach(b=>{const s=b.querySelector('svg'),c=CHS.list.find(x=>x.id===b.dataset.ch);mountChar(s,c);animChar(s,0,0,0,0)});
-  const u=cm.querySelector('[data-cm=use]');u.setAttribute('aria-pressed',EDIT===CHS.active);u.textContent=EDIT===CHS.active?'Used in lessons':'Use in lessons';cm.querySelector('[data-cm=del]').disabled=CHS.list.length<2}
-const CDEF={legGap:1,'wave.size':1,'wave.irr':0,'wave.speed':1,'wave.rot':0};
+function cmList(){const L=cm.querySelector('.lcml');L.innerHTML=CHS.list.map(c=>`<button class="lchip${c.id===EDIT?' on':''}" data-ch="${c.id}"><svg></svg><span>${esc(c.n)}</span></button>`).join('');
+  L.querySelectorAll('[data-ch]').forEach(b=>{const s=b.querySelector('svg'),c=CHS.list.find(x=>x.id===b.dataset.ch);mountChar(s,c);animChar(s,0,0,0,0)});}
+const CDEF={pitch:1,legGap:1,'wave.size':1,'wave.irr':0,'wave.speed':1,'wave.rot':0};
 function cmCtl(){const c=ed();cm.querySelector('.lcmc').innerHTML=CS.map(([lab,t,p,a,b,s,w])=>{if(typeof a==='function'&&!a(c)||w&&!w(c))return'';const v=gp(c,p)??CDEF[p];
   const row=h=>`<div class="lcr${lab?'':' lcrs'}"><label>${lab}</label>${h}</div>`;
   if(t==='text')return row(`<input type="text" data-p="${p}" value="${esc(v)}" maxlength="24">`);
@@ -660,7 +660,7 @@ let ZM=1,PX=0,PY=0,SEL='shape';
 const PN={shape:'Shape',body:'Body',legs:'Legs',eyes:'Eyes',blush:'Blush'};
 function setVB(){const w=60/ZM,h=72/ZM,vb=`${(24-w/2+PX).toFixed(2)} ${(28-h/2+PY).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;cm.querySelectorAll('.lcmpv,.lcmov').forEach(v=>v.setAttribute('viewBox',vb));const z=cm.querySelector('.lzv');if(z)z.textContent=Math.round(ZM*100)+'%'}
 function cmParts(){const c=ed(),ks=Object.keys(PN).filter(k=>cm.querySelector(`.lcmpv [data-part="${k}"]`));if(!ks.includes(SEL))SEL='shape';
-  cm.querySelector('.lpsel').innerHTML=ks.map(k=>`<button data-sel="${k}" aria-pressed="${k===SEL}">${PN[k]}</button>`).join('');const p=PART(c,SEL);cm.querySelector('[data-pt=s]').value=p.s||1;cm.querySelector('[data-pt=r]').value=p.r||0}
+  cm.querySelector('.lpsel').innerHTML=ks.map(k=>`<button data-sel="${k}" aria-pressed="${k===SEL}">${PN[k]}</button>`).join('');const p=PART(c,SEL);cm.querySelector('[data-pt=s]').value=p.s||1}
 function cmPv(){const s=cm.querySelector('.lcmpv');mountChar(s,ed());setVB();cmParts();drawWed()}
 const setPart=(k,o)=>{const c=ed();c.parts=c.parts||{};c.parts[k]=Object.assign(c.parts[k]||{},o);const g=cm.querySelector(`.lcmpv [data-part="${k}"]`);if(g)g.setAttribute('transform',ptf(c,k))};
 const commitPart=()=>{saveC();const c=ed();if(c.id===CHS.active)lessonChar();clearTimeout(cmSet.t);cmSet.t=setTimeout(cmList,150)};
@@ -668,7 +668,7 @@ const commitPart=()=>{saveC();const c=ed();if(c.id===CHS.active)lessonChar();cle
 function drawOv(){const o=cm.querySelector('.lcmov'),pv=cm.querySelector('.lcmpv'),c=ed(),g=pv.querySelector(`[data-part="${SEL}"]`);if(!g){o.innerHTML='';return}
   let b;try{b=g.getBBox()}catch(e){return}const P=[[b.x,b.y],[b.x+b.width,b.y],[b.x+b.width,b.y+b.height],[b.x,b.y+b.height]].map(q=>tpt(c,SEL,q[0],q[1])),top=tpt(c,SEL,b.x+b.width/2,b.y),hd=tpt(c,SEL,b.x+b.width/2,b.y-7/ZM*1.4),sw=.35/ZM;
   let circ='';if(SEL==='shape'){const ctr=tpt(c,'shape',CX,CY),rr=HR*(c.wave.size||1)*(PART(c,'shape').s||1)/(1+(c.wave.lobes?c.wave.amp:0)*.35);circ=`<circle cx="${ctr[0]}" cy="${ctr[1]}" r="${rr}" fill="none" stroke="#7fd1ff" stroke-width="${sw}" stroke-dasharray="${1.2/ZM} ${1/ZM}"/>`}
-  o.innerHTML=`<g transform="translate(0 ${(pv._bob||0).toFixed(2)})">${circ}<polygon points="${P.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#ffb02e" stroke-width="${sw}" stroke-dasharray="${1.5/ZM} ${1/ZM}"/><line x1="${top[0]}" y1="${top[1]}" x2="${hd[0]}" y2="${hd[1]}" stroke="#ffb02e" stroke-width="${sw}"/><circle class="lhandle" cx="${hd[0]}" cy="${hd[1]}" r="${2.6/ZM}" fill="#ffb02e" stroke="#160904" stroke-width="${sw}"/></g>`}
+  o.innerHTML=`<g transform="translate(0 ${(pv._bob||0).toFixed(2)})">${circ}<polygon points="${P.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#ffb02e" stroke-width="${sw}" stroke-dasharray="${1.5/ZM} ${1/ZM}"/></g>`}
 /* wave preview: two periods */
 function drawWed(){const v=cm.querySelector('.lwed svg');if(!v)return;const W=ed().wave,f=waveFn(W),y=w=>48-w*30;let d='';for(let i=0;i<=240;i+=2){d+=(i?'L':'M')+i+','+y(f(i/120*Math.PI*2)).toFixed(1)}
   v.innerHTML=`<rect x="0" y="0" width="120" height="96" fill="rgba(255,176,46,.06)"/><line x1="0" x2="240" y1="48" y2="48" stroke="#2a2f36" stroke-dasharray="3 3"/><text x="4" y="92" fill="#6b7280" font-size="9" font-family="monospace">circle</text><path d="${d}" fill="none" stroke="#ffb02e" stroke-width="2"/>`}
@@ -678,14 +678,13 @@ function drawWed(){const v=cm.querySelector('.lwed svg');if(!v)return;const W=ed
   const toC=(x,y)=>{const r=cm.querySelector('.lcmpv').getBoundingClientRect(),w=60/ZM,h=72/ZM;return[24-w/2+PX+(x-r.left)/r.width*w,28-h/2+PY+(y-r.top)/r.height*h]};
   cm.addEventListener('pointerdown',e=>{if(!e.target.closest('.lcmcv')||e.target.closest('.lzm'))return;e.preventDefault();pts.set(e.pointerId,[e.clientX,e.clientY]);try{cv().setPointerCapture(e.pointerId)}catch(_){}
     if(pts.size===2){const[a,b]=[...pts.values()];G={pinch:1,d0:Math.hypot(a[0]-b[0],a[1]-b[1]),z0:ZM};return}
-    const c=ed(),h=e.target.closest('.lhandle'),part=e.target.closest('.lcmpv [data-part]');
-    if(h){const[cx,cy]=PC(c)[SEL],p=PART(c,SEL),ctr=[cx+(p.x||0),cy+(p.y||0)],q=toC(e.clientX,e.clientY);G={rot:1,ctr,a0:Math.atan2(q[1]-ctr[1],q[0]-ctr[0]),r0:p.r||0};return}
+    const c=ed(),part=e.target.closest('.lcmpv [data-part]');
     if(part){SEL=part.dataset.part;cmParts();const p=PART(c,SEL);G={drag:1,x0:e.clientX,y0:e.clientY,px:p.x||0,py:p.y||0};return}
     G={pan:1,x0:e.clientX,y0:e.clientY,px:PX,py:PY}});
   cm.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!G)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
     if(G.pinch&&pts.size===2){const[a,b]=[...pts.values()];ZM=Math.max(.5,Math.min(5,G.z0*Math.hypot(a[0]-b[0],a[1]-b[1])/G.d0));setVB();return}
     if(G.drag){const u=upp();setPart(SEL,{x:+(G.px+(e.clientX-G.x0)*u).toFixed(2),y:+(G.py+(e.clientY-G.y0)*u).toFixed(2)});G.moved=1;return}
-    if(G.rot){const q=toC(e.clientX,e.clientY);let r=G.r0+(Math.atan2(q[1]-G.ctr[1],q[0]-G.ctr[0])-G.a0)*180/Math.PI;r=((r+540)%360)-180;setPart(SEL,{r:+r.toFixed(1)});cm.querySelector('[data-pt=r]').value=r;G.moved=1;return}
+    
     if(G.pan){const u=upp();PX=G.px-(e.clientX-G.x0)*u;PY=G.py-(e.clientY-G.y0)*u;setVB()}});
   const end=e=>{pts.delete(e.pointerId);if(G&&(G.drag||G.rot)&&G.moved)commitPart();if(pts.size<2&&G&&G.pinch)G=null;if(!pts.size)G=null};
   cm.addEventListener('pointerup',end);cm.addEventListener('pointercancel',end);
@@ -701,16 +700,12 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.z!=null){const z=+b.dataset.z;if(!z){ZM=1;PX=PY=0}else ZM=Math.max(.5,Math.min(5,ZM*(z>0?1.25:.8)));setVB();return}
   if(b.dataset.sel){SEL=b.dataset.sel;cmParts();return}
   if(b.dataset.cm==='preset'){const c=ed();if(c.parts)delete c.parts[SEL];cmPv();commitPart();return}
-  if(b.dataset.ch){EDIT=b.dataset.ch;cmList();cmCtl();cmPv();return}
-  if(b.dataset.pre){const p=clone(CPRE.find(x=>x.id===b.dataset.pre));p.id='c'+Date.now().toString(36);p.n=p.n+(CHS.list.some(c=>c.n===p.n)?' '+(CHS.list.length+1):'');CHS.list.push(p);EDIT=p.id;saveC();cmList();cmCtl();cmPv();return}
+  if(b.dataset.ch){EDIT=CHS.active=b.dataset.ch;saveC();lessonChar();cmList();cmCtl();cmPv();return}
   const k=b.dataset.cm;
   if(k==='json'||k==='jsonall'){const data=k==='json'?ed():CHS,txt=JSON.stringify(data,null,2),box=cm.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.textContent;
     ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make it a default.';b.textContent='Copied';setTimeout(()=>{b.textContent=lab},1400)},
     fail=()=>{note.textContent='Copying is blocked here: select the text above and copy it.';ta.focus();ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{ta.focus();ta.select();try{document.execCommand('copy')?ok():fail()}catch(_){fail()}})}catch(_){fail()}return}
-  if(k==='use'){CHS.active=EDIT;saveC();lessonChar();cmList();return}
-  if(k==='dup'){const c=clone(ed());c.id='c'+Date.now().toString(36);c.n+=' copy';CHS.list.push(c);EDIT=c.id;saveC();cmList();cmCtl();cmPv();return}
-  if(k==='del'){if(CHS.list.length<2)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}delete b.dataset.sure;b.textContent='Delete';CHS.list=CHS.list.filter(c=>c.id!==EDIT);if(!CHS.list.some(c=>c.id===CHS.active)){CHS.active=CHS.list[0].id;lessonChar()}EDIT=CHS.active;saveC();cmList();cmCtl();cmPv();return}
   if(k==='talk'){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.resume()}catch(e){}const w='hello there, let us make some music';let i=0;const tk=setInterval(()=>{const ch=w[i++];if(ch==null){clearInterval(tk);return}if(/[a-z]/.test(ch)&&i%2)blip(ch)},40);return}
   const p=b.dataset.p;if(!p)return;
   if(b.hasAttribute('data-tog')){const v=!(gp(ed(),p)!==false&&!!gp(ed(),p));cmSet(p,v);if(p==='legs'){cmCtl();return}b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off';return}

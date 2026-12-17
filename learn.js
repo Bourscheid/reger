@@ -316,7 +316,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/><path class="ltail"/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><span class="leyes"><i class="leye"><b></b></i><i class="leye"><b></b></i></span></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
@@ -379,11 +379,15 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   const at=s=>{const seg=[[ex,(u)=>[r+u,0,0,-1]],[arc,(u)=>{const a=-Math.PI/2+u/r;return[w-r+Math.cos(a)*r,r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],[ey,(u)=>[w,r+u,1,0]],[arc,(u)=>{const a=u/r;return[w-r+Math.cos(a)*r,h-r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],
     [ex,(u)=>[w-r-u,h,0,1]],[arc,(u)=>{const a=Math.PI/2+u/r;return[r+Math.cos(a)*r,h-r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}],[ey,(u)=>[0,h-r-u,-1,0]],[arc,(u)=>{const a=Math.PI+u/r;return[r+Math.cos(a)*r,r+Math.sin(a)*r,Math.cos(a),Math.sin(a)]}]];
     for(const[l,f]of seg){if(s<=l)return f(s);s-=l}return seg[0][1](0)};
-  ENERGY*=.9;const E=ENERGY,k=t/1000;b._ph=(b._ph||0)+E*.12;const ph=b._ph;b.querySelector('.lav').style.setProperty('--lsq',(E*.07).toFixed(3));for(let i=0;i<N;i++){const s=i/N*L,[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=(2.4*Math.sin(q*3+k*1.7+ph)+1.6*Math.sin(q*5-k*1.1-ph*1.3)+.8*Math.sin(q*8+k*2.3))*(1+E*1.1)+E*1.2;pts.push([x+nx*d,y+ny*d])}
-  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<N;i++){const p0=pts[(i-1+N)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];
+  ENERGY*=.9;const E=ENERGY,k=t/1000;b._ph=(b._ph||0)+E*.12;const ph=b._ph;b.querySelector('.lav').style.setProperty('--lsq',(E*.07).toFixed(3));/* the tail is part of the outline: one vertex on the edge facing the character is pulled out toward it */
+  const up=b.classList.contains('avup'),tx=Math.max(r+12,Math.min(w-r-12,40))+Math.sin(k*1.3)*1.5,SS=[],TW=11;
+  const tsN=((up?tx-r:ex+arc+ey+arc+(w-r-tx))%L+L)%L;
+  for(let i=0;i<N;i++){const s=i/N*L;if(Math.abs(s-tsN)>TW+4)SS.push([s,0])}SS.push([tsN-TW,2],[tsN-4,3],[tsN,1],[tsN+4,3],[tsN+TW,2]);SS.sort((a,c)=>a[0]-c[0]);
+  for(const[s,tip]of SS){const[x,y,nx,ny]=at(s),q=s/L*Math.PI*2,d=(2.4*Math.sin(q*3+k*1.7+ph)+1.6*Math.sin(q*5-k*1.1-ph*1.3)+.8*Math.sin(q*8+k*2.3))*(1+E*1.1)+E*1.2;
+    const sw=Math.sin(k*1.9)*1.5,len=16+E*3,dir=up?-1:1,base=up?0:h;if(tip===1)pts.push([x+sw,base+dir*len]);else if(tip===3)pts.push([x+sw*.5,base+dir*len*.45]);else if(tip===2)pts.push([x+nx*(d*.3-1.5),y+ny*(d*.3-1.5)]);else pts.push([x+nx*d,y+ny*d])}
+  const M=pts.length;let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<M;i++){const p0=pts[(i-1+M)%M],p1=pts[i],p2=pts[(i+1)%M],p3=pts[(i+2)%M];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
-  sv.firstChild.setAttribute('d',d+'Z');const up=b.classList.contains('avup'),tx=40+Math.sin(k*1.3)*1.5,ty=up?2:h-2,tip=up?-11:h+11;
-  sv.lastChild.setAttribute('d',`M${tx-11},${ty}Q${tx-2},${ty} ${tx+Math.sin(k*1.9)*1.5},${tip}Q${tx+3},${ty} ${tx+11},${ty}Z`)}
+  sv.firstChild.setAttribute('d',d+'Z')}
 (function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0)}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 

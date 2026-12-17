@@ -416,11 +416,7 @@ const CPRE=[
   {id:'saw',n:'Saw',wave:{type:'saw',lobes:6,amp:.21,rot:0,irr:0,speed:-1.4,size:.97},head:'#ffc23d',body:'#5b7cfa',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.65,
     parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},
   {id:'square',n:'Square',wave:{type:'square',lobes:6,amp:.11,rot:0,irr:0,speed:-1.4,size:.97},head:'#3aa860',body:'#ff6a3d',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.7,
-    parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},
-  {id:'fuzz',n:'Fuzzball',wave:{type:'spikes',lobes:56,amp:.2,rot:0,irr:.8,speed:1},head:'#0d0b0f',body:'#0d0b0f',bodySame:true,outline:false,eyes:{style:'round',size:1,gap:1,y:0,pupil:.52},blush:false,legs:false},
-  {id:'blob',n:'Blob',wave:{type:'sine',lobes:3,amp:.08,rot:0,irr:0,speed:1.2},head:'#ff6a3d',body:'#ff6a3d',bodySame:true,outline:false,eyes:{style:'dot',size:1.1,gap:1,y:0,pupil:.5},blush:false,legs:true},
-  {id:'star',n:'Star',wave:{type:'spikes',lobes:5,amp:.3,rot:.75,irr:0,speed:.5},head:'#ffc23d',body:'#e59a1e',bodySame:false,outline:true,eyes:{style:'happy',size:1,gap:.9,y:.1,pupil:.5},blush:true,legs:true},
-  {id:'gear',n:'Gear',wave:{type:'square',lobes:9,amp:.12,rot:0,irr:0,speed:.3},head:'#8fa3b8',body:'#5e6f80',bodySame:false,outline:true,eyes:{style:'sleepy',size:1.1,gap:1.1,y:0,pupil:.55},blush:false,legs:true}];
+    parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},];
 const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'cloud',v:2};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
 const curChar=()=>CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
@@ -641,7 +637,8 @@ const CS=[['Name','text','n'],
   ['Repeats','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Circle size','range','wave.size',.6,1.4,.01],['Travel','range','wave.speed',-3,3,.05],
   ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
   ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],
-  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush'],['Talk pitch','range','pitch',.5,2,.01],
+  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush']];
+const VS=[['Talk pitch','range','pitch',.5,2,.01],
   ['Voice LFO','seg','vlfo.shape',[['Off','Off'],['Sine','Sine'],['Triangle','Triangle'],['Saw Up','Saw up'],['Saw Down','Saw down'],['Square','Square'],['Random','Random'],['Wander','Wander']]],
   ['LFO rate','range','vlfo.rate',.1,20,.1,c=>c.vlfo.shape!=='Off'],['LFO depth','range','vlfo.depth',0,12,.1,c=>c.vlfo.shape!=='Off']];
 const SW=['#0d0b0f','#ff6a3d','#ffc23d','#a8d84a','#3aa860','#4fb3c9','#5b7cfa','#a46be8','#f07aa8','#e9e4da','#8fa3b8','#7a4b2a'];
@@ -649,22 +646,23 @@ const gp=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),spth=(o,p,v)=>{const k=p.s
 let EDIT=null,CMraf=0,ptr={x:0,y:0};
 const cm=document.createElement('section');cm.id='lcm';cm.hidden=true;cm.setAttribute('aria-label','Character maker');
 cm.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Characters<small>Maker</small></h2><span style="width:44px"></span></div>
-<div class="lcmtop"><div class="lcmcv"><svg class="lcmpv" aria-label="Character canvas"></svg><svg class="lcmov" aria-hidden="true"></svg><div class="lzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" class="lzv">100%</button><button data-z="1" aria-label="Zoom in">+</button></div></div><p class="lhint2">Drag a part to move it. Pinch or scroll to zoom, drag the background to pan.</p>
-<div class="lparts"><div class="lseg lpsel"></div><div class="lpt"><label>Size<input type="range" data-pt="s" min=".4" max="2" step=".01"></label><button class="ld" data-cm="preset">Reset part</button></div></div><div class="lcmb"><button class="ld" data-cm="talk">Talk</button></div></div>
+<div class="lcmtop"><div class="lcmcv"><svg class="lcmpv" aria-label="Character canvas"></svg><svg class="lcmov" aria-hidden="true"></svg><div class="lzm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="0" class="lzv">100%</button><button data-z="1" aria-label="Zoom in">+</button></div></div><div class="lvoice"><h4>Voice</h4><button class="ld" data-cm="talk">Talk</button><div class="lvox"></div></div><p class="lhint2">Drag a part to move it. Pinch or scroll to zoom, drag the background to pan.</p>
+<div class="lparts"><div class="lseg lpsel"></div><div class="lpt"><label>Size<input type="range" data-pt="s" min=".4" max="2" step=".01"></label><button class="ld" data-cm="preset">Reset part</button></div></div></div>
 <h4>Characters</h4><div class="lcml"></div><div class="row ltr"><button class="ld" data-cm="json">Copy JSON</button><button class="ld" data-cm="jsonall">Copy all as JSON</button></div><div class="ljson" hidden><textarea readonly rows="8" aria-label="Character JSON"></textarea><p class="note"></p></div>
 <div class="lcmc"></div></div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lcmClose" aria-label="Close">${I.x}</button></div>`;document.body.append(cm);
 const ed=()=>CHS.list.find(c=>c.id===EDIT)||curChar();
 function cmList(){const L=cm.querySelector('.lcml');L.innerHTML=CHS.list.map(c=>`<button class="lchip${c.id===EDIT?' on':''}" data-ch="${c.id}"><svg></svg><span>${esc(c.n)}</span></button>`).join('');
   L.querySelectorAll('[data-ch]').forEach(b=>{const s=b.querySelector('svg'),c=CHS.list.find(x=>x.id===b.dataset.ch);mountChar(s,c);animChar(s,0,0,0,0)});}
 const CDEF={pitch:1,legGap:1,'wave.size':1,'wave.irr':0,'wave.speed':1,'wave.rot':0};
-function cmCtl(){const c=ed();cm.querySelector('.lcmc').innerHTML=CS.map(([lab,t,p,a,b,s,w])=>{if(typeof a==='function'&&!a(c)||w&&!w(c))return'';const v=gp(c,p)??CDEF[p];
+function cmCtl(){const c=ed(),rows=L=>L.map(([lab,t,p,a,b,s,w])=>{if(typeof a==='function'&&!a(c)||w&&!w(c))return'';const v=gp(c,p)??CDEF[p];
   const row=h=>`<div class="lcr${lab?'':' lcrs'}"><label>${lab}</label>${h}</div>`;
   if(t==='text')return row(`<input type="text" data-p="${p}" value="${esc(v)}" maxlength="24">`);
   if(t==='wave')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div><div class="lwed"><svg viewBox="0 0 240 96" aria-label="Wave preview"></svg><p class="note">The wave, wrapped around the circle ${Math.round(c.wave.lobes)} times. Travel moves it around the circle; below zero it goes the other way.</p></div>`);
   if(t==='seg')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div>`);
   if(t==='range')return row(`<input type="range" data-p="${p}" min="${a}" max="${b}" step="${s}" value="${v}"><output>${+(+v).toFixed(2)}</output>`);
   if(t==='toggle')return row(`<button class="ld" data-p="${p}" data-tog aria-pressed="${v!==false&&!!v}">${v!==false&&v?'On':'Off'}</button>`);
-  if(t==='color')return row(`<div class="lsw">${SW.map(h=>`<button data-p="${p}" data-v='"${h}"' style="background:${h}" aria-label="${h}" aria-pressed="${v===h}"></button>`).join('')}<input type="color" data-p="${p}" value="${v}"></div>`)}).join('')}
+  if(t==='color')return row(`<div class="lsw">${SW.map(h=>`<button data-p="${p}" data-v='"${h}"' style="background:${h}" aria-label="${h}" aria-pressed="${v===h}"></button>`).join('')}<input type="color" data-p="${p}" value="${v}"></div>`)}).join('');
+  cm.querySelector('.lcmc').innerHTML=rows(CS);cm.querySelector('.lvox').innerHTML=rows(VS)}
 let ZM=1,PX=0,PY=0,SEL='shape';
 const PN={shape:'Shape',body:'Body',legs:'Legs',eyes:'Eyes',blush:'Blush'};
 function setVB(){const w=60/ZM,h=72/ZM,vb=`${(24-w/2+PX).toFixed(2)} ${(28-h/2+PY).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`;cm.querySelectorAll('.lcmpv,.lcmov').forEach(v=>v.setAttribute('viewBox',vb));const z=cm.querySelector('.lzv');if(z)z.textContent=Math.round(ZM*100)+'%'}

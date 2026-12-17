@@ -233,3 +233,5 @@ body #ctl .wk.lself.dn,body #ctl .bk.lself.dn{animation:none}
 @keyframes lkb{0%,100%{background:#ff9a00}50%{background:#b86a00}}
 #prD.lself .pg .rw{animation:lrw 1.6s ease-in-out infinite}
 @keyframes lrw{0%,100%{background-color:rgba(255,176,32,.05)}50%{background-color:rgba(255,176,32,.16)}}
+#lcm .lvoice{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:4px 0 6px;border-bottom:1px solid #22262c}
+#lcm .lvoice h4{margin:6px 0}#lcm .lvoice .lvox{grid-column:1/-1}#lcm .lvoice .lcr:last-child{border-bottom:0}

@@ -404,8 +404,8 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   sv.firstChild.setAttribute('d',d+'Z')}
 /* ---------- characters: one shared body, a head drawn from a wave around a circle ---------- */
 const CPRE=[
-  {id:'cloud',n:'Cloud sprite',wave:{type:'bumps',lobes:5,amp:.14,rot:0,irr:0,speed:1.85},head:'#a8d84a',body:'#3aa860',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:true,legs:true,
-    parts:{shape:{x:.17,y:10},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.73,y:1.51,s:1.31,r:-1}}},
+  {id:'cloud',n:'Cloud sprite',wave:{type:'bumps',lobes:5,amp:.14,rot:0,irr:0,speed:1.85},head:'#f07aa8',body:'#ff6a3d',bodySame:false,outline:true,eyes:{style:'round',size:1,gap:1,y:-.1,pupil:.6},blush:false,legs:true,legGap:1.65,
+    parts:{shape:{x:.48,y:13.42},eyes:{x:.56,y:14.7},blush:{x:.78,y:15.08},body:{x:.73,y:1.51,s:1.31,r:-1},legs:{x:.36,y:-1.48,s:1.1,r:-1}}},
   {id:'fuzz',n:'Fuzzball',wave:{type:'spikes',lobes:56,amp:.2,rot:0,irr:.8,speed:1},head:'#0d0b0f',body:'#0d0b0f',bodySame:true,outline:false,eyes:{style:'round',size:1,gap:1,y:0,pupil:.52},blush:false,legs:false},
   {id:'blob',n:'Blob',wave:{type:'sine',lobes:3,amp:.08,rot:0,irr:0,speed:1.2},head:'#ff6a3d',body:'#ff6a3d',bodySame:true,outline:false,eyes:{style:'dot',size:1.1,gap:1,y:0,pupil:.5},blush:false,legs:true},
   {id:'star',n:'Star',wave:{type:'spikes',lobes:5,amp:.3,rot:.75,irr:0,speed:.5},head:'#ffc23d',body:'#e59a1e',bodySame:false,outline:true,eyes:{style:'happy',size:1,gap:.9,y:.1,pupil:.5},blush:true,legs:true},

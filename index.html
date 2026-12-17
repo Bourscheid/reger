@@ -340,7 +340,7 @@ body.lin .nc,body:not(.lin) .nl{display:none}
 </section>
 <section id="bed" hidden aria-label="Melodic sequencer">
   <div class="sheet">
-    <div class="edh"><button class="rb" id="bPrev" aria-label="Previous sound">‹</button><h2 id="bName">Bass<small id="bSub"></small></h2><button class="rb" id="bNext" aria-label="Next sound">›</button><button class="rb" id="bClose" aria-label="Close">✕</button></div>
+    <div class="edh"><button class="rb" id="bPrev" aria-label="Previous sound">‹</button><h2 id="bName">Bass<small id="bSub"></small></h2><button class="rb" id="bNext" aria-label="Next sound">›</button><button class="rb bsolo" id="bSolo" aria-label="Solo this instrument" aria-pressed="false">S</button><button class="rb" id="bClose" aria-label="Close">✕</button></div>
     <div class="tabs top" role="tablist" aria-label="Page"><button role="tab" data-t="pat">Clip</button><button role="tab" data-t="snd">Device</button></div>
     <div class="vbar"><div class="seg vsw" role="group" aria-label="View"><button data-v="c">Circle</button><button data-v="l">Linear</button></div><div class="zm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="1" aria-label="Zoom in">+</button></div></div>
     <svg id="bdial" viewBox="0 0 400 400">
@@ -776,6 +776,7 @@ body[data-pg=snd] .edh .cset{visibility:hidden}
 @media (orientation:landscape) and (max-height:700px){#ed:not([hidden]),#bed:not([hidden]){padding-right:calc(130px + env(safe-area-inset-right))!important}}
 </style>
 <style>
+.bbar .bplay.on{background:#e9e7e2;color:#000;border-color:#e9e7e2}#bed .edh .bsolo{font:700 15px var(--mono)}#bed .edh .bsolo.on{background:#ffc93d;color:#000;border-color:#ffc93d}
 .bbar .pen.on{background:#e9e7e2;color:#000;border-color:#e9e7e2}
 body[data-pg=snd] .bbar .pen{visibility:hidden}
 .pgv,.kv{overflow:hidden;position:relative}
@@ -1112,7 +1113,7 @@ function start(){audio();if(playing)return;playing=true;emit('play');tk=0;nt=ac.
 function stop(){if(playing)emit('stop');playing=false;sceneQ=null;setTimeout(()=>typeof renderScenes==='function'&&renderScenes());clearInterval(tm);cur=-1;vq=[];hq=[];uq=[];if(applyPend())refreshUI();uiPlay()}
 const toggle=()=>playing?stop():start();
 const IC={play:'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>'};
-function uiPlay(){$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
+function uiPlay(){{const bp=$('#bed .bbar .bplay');if(bp){bp.innerHTML=playing?IC.stop:IC.play;bp.setAttribute('aria-label',playing?'Stop':'Play');bp.classList.toggle('on',playing)}}$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
 
 /* ---------- layout ---------- */
 const stage=$('#stage'),cv=$('#cv'),cx2=cv.getContext('2d'),nodesEl=$('#nodes'),subsEl=$('#subs'),master=$('#master');
@@ -1439,9 +1440,11 @@ function bFill(){$('#bseg').innerHTML=segH(GRID,bN.res);bed.style.setProperty('-
   $('#bkey').value=bN.key;$('#bscale').value=bN.scale;$('#bsnd').innerHTML=ctlHTML(ISPEC(bN.snd),bN);$('#bgroove').innerHTML=grooveOpts(bN.groove);$('#bloopv').textContent=mB()+(mB()>1?' bars':' bar');bSub();bGrid();bDraw();buildPR()}
 bindCtl($('#bsnd'),()=>bN,k=>{if(REDRAW.includes(k))$('#bsnd').innerHTML=ctlHTML(ISPEC(bN.snd),bN);bassPreview(bN,0)});
 $('#boct').onclick=e=>{const b=e.target.closest('button');if(!b)return;bN.oct=+b.dataset.v;bFill();applyView();save();bassPreview(bN,0)};
-function openBass(node,id){bNode=node;bId=id;bN=node.kit[id];sel=null;bNow='';bed.hidden=false;bFill();applyView()}
+function openBass(node,id){bNode=node;bId=id;bN=node.kit[id];sel=null;bNow='';bed.hidden=false;bFill();applyView();soloUI()}
 function closeBass(){sheetOut(bed);const nn=bNode;bN=null;bNode=null;bId=null;bp=null;markSubs();if(view==='main'){curNode=null;renderNodes();if(nn&&nn.type==='one')zoomOutOf(()=>S.nodes.includes(nn)?pos(nn):null,()=>{},false)}}
-$('#bClose').onclick=closeBass;bpad.addEventListener('click',toggle);
+$('#bClose').onclick=closeBass;
+function soloUI(){const b=$('#bSolo');if(!b)return;const on=!!(bN&&bN.solo);b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
+$('#bSolo').onclick=()=>{if(!bN)return;bN.solo=!bN.solo;if(!bN.solo)delete bN.solo;soloUI();schedSpatial();save();toast(`${subDef(bId).n} ${bN.solo?'soloed':'unsoloed'}`)};bpad.addEventListener('click',toggle);
 $('#bseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.v,old=bN.res;if(r===old)return;const f=r/old,N=r*MAXB;
   let ns=bN.notes.map(o=>({...o,s:Math.floor(o.s*f),len:Math.max(1,Math.round(o.len*f))})).sort((a,b)=>a.s-b.s);ns=ns.filter((o,i)=>!ns.slice(0,i).some(x=>x.s===o.s&&x.deg===o.deg));
   ns.forEach(o=>{const nx=ns.filter(x=>x!==o&&x.s>o.s&&x.deg===o.deg).reduce((m,x)=>Math.min(m,x.s),N);o.len=Math.max(1,Math.min(o.len,nx-o.s,N-o.s))});bN.res=r;bN.notes=ns;bFill();save()};
@@ -1468,7 +1471,7 @@ bdial.addEventListener('pointerup',bEnd);bdial.addEventListener('pointercancel',
 function bFrame(prog){if(bed.hidden||!bN)return;$('#bneedle').setAttribute('transform',`rotate(${prog*360} 200 200)`);$('#bpadT').textContent=playing?'■':'▶';
   const N=bN.res*mB(),i=playing&&cur>=0?Math.floor(prog*N)%N:-1,id=i<0?'':bN.notes.filter(x=>i>=x.s&&i<x.s+x.len).map(x=>x.id).join(',');
   if(id!==bNow){bNow=id;const ids=id.split(',');bed.querySelectorAll('.bn,.pn').forEach(el=>el.classList.toggle('now',ids.includes(el.dataset.id)))}
-  if(S.lin){const ph=$('#phM'),x=prog*16*mB()*S.zoom;if(ph){ph.style.left=x+'px';follow(bed.querySelector('#linM .lsc'),x)}}}
+  if(S.lin){const ph=$('#phM'),x=prog*16*mB()*S.zoom;if(ph)ph.style.left=x+'px'}}  /* the instrument's clip stays where you scrolled it; only the needle moves */
 
 /* ---------- linear views (Ableton-style clip view) ---------- */
 let userT=0;['pointerdown','wheel','touchstart'].forEach(ev=>document.querySelectorAll('.lsc').forEach(el=>el.addEventListener(ev,()=>userT=performance.now(),{passive:true})));
@@ -1569,7 +1572,7 @@ function retUpd(){if(!ac)return;const R=S.ret,n=ac.currentTime;out.gain.value=R.
 function initReturns(){rvIn=G(1);conv=ac.createConvolver();rvOut=G(.7);chain(rvIn,conv,rvOut,out);dlIn=G(1);dl=ac.createDelay(2);dlFb=G(.4);dlOut=G(.6);chain(dlIn,dl,dlOut,out);chain(dl,F('lowpass',4500),dlFb,dl);mkIR();retUpd()}
 function rebuild(b,tr){try{b.inp.disconnect()}catch(e){}(b.devs||[]).forEach(x=>{try{x.d.o.disconnect()}catch(e){}if(x.d.stop)try{x.d.stop()}catch(e){}});b.devs=[];let last=b.inp;
   (tr.fx||[]).forEach((f,i)=>{if(!f.on||!DEV[f.t])return;const d=DEV[f.t].mk();last.connect(d.i);last=d.o;b.devs.push({i,d})});last.connect(b.post)}
-function bus(nid,sid,tr){const key=nid+':'+sid;let b=buses[key];if(!b){b={slot:mkSlot(),g:G(1),sa:G(0),sb:G(0)};b.slot.o.connect(b.g);b.g.connect(nodeBus(nid));if(rvIn){b.g.connect(b.sa);b.sa.connect(rvIn);b.g.connect(b.sb);b.sb.connect(dlIn)}buses[key]=b;schedSpatial()}
+function bus(nid,sid,tr){const key=nid+':'+sid;let b=buses[key];if(!b){const n0=S.nodes.find(x=>x.id===nid);b={slot:mkSlot(),g:G(n0?gAud(n0)*sAud(n0,sid):1),sa:G(0),sb:G(0)};b.slot.o.connect(b.g);b.g.connect(nodeBus(nid));if(rvIn){b.g.connect(b.sa);b.sa.connect(rvIn);b.g.connect(b.sb);b.sb.connect(dlIn)}buses[key]=b;schedSpatial()}
   if(tr&&b.sa){const n=ac.currentTime;b.sa.gain.setTargetAtTime(tr.sa||0,n,.01);b.sb.gain.setTargetAtTime(tr.sb||0,n,.01)}return b.slot.i}
 function fxHTML(tr){
   const sends=`<h3 class="sh">Sends</h3>`+[['sa','A · Reverb'],['sb','B · Delay']].map(([k,l])=>`<div class="row"><label>${l}</label><input type="range" data-s="${k}" min="0" max="1" step="0.01" value="${tr[k]||0}"><output>${pc(tr[k]||0)}</output></div>`).join('');
@@ -1845,10 +1848,12 @@ function nodeBus(nid){let nb=nbuses[nid];if(!nb){nb={slot:mkSlot(),pan:ac.create
 function infl(L,x,y){const m=Math.min(W,H);return(L||[]).filter(f=>f.on!==false).map(f=>{const d=Math.hypot(clampX(f.x)-x,clampY(f.y)-y),R=f.r*m;return[f,d<R?1-d/R:0]}).filter(a=>a[1]>0)}
 function soundOff(n,sid){const p=n.placed&&n.placed[sid];if(!p)return null;if(p.auto){const q=subPos(subDef(sid));return{x:(q.x-CX())/Z,y:(q.y-CY())/Z}}return{x:(p.x),y:clampY(p.y)}}
 /* group mixer: volume, pan and sends after the group's effects; mute and solo silence the group's sounds and their own sends */
+/* solo on a sound: while any sound is soloed, only soloed sounds are heard */
+const anySolo=()=>S.nodes.some(n=>n.kit&&Object.values(n.kit).some(t=>t&&t.solo)),sAud=(n,sid)=>{if(!anySolo())return 1;const t=n&&n.kit&&n.kit[sid];return t&&t.solo?1:0};
 const gx=n=>(n&&n.grp)||{},gAud=n=>{const X=gx(n);if(X.mute)return 0;if(S.nodes.some(o=>gx(o).solo)&&!X.solo)return 0;return 1},gVol=n=>gAud(n)*(gx(n).vol??1);
 function spatialUpdate(){if(!ac||!mslot)return;applySlot(mslot,[]);
   Object.entries(nbuses).forEach(([nid,nb])=>{const n=S.nodes.find(x=>x.id===nid);if(nb.g)nb.g.gain.setTargetAtTime(n&&(n.unp||(wd&&wd.m&&wd.v==='main'&&wd.tid===nid))?0:gVol(n),ac.currentTime,.015);{const X=gx(n);if(nb.pan)nb.pan.pan.setTargetAtTime(X.pan||0,ac.currentTime,.015);if(nb.sa)nb.sa.gain.setTargetAtTime(X.sa||0,ac.currentTime,.015);if(nb.sb)nb.sb.gain.setTargetAtTime(X.sb||0,ac.currentTime,.015)}applySlot(nb.slot,n?chainOf(S.fx,nid,n).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])});
-  Object.entries(buses).forEach(([key,b])=>{if(!b.slot)return;const[nid,sid]=key.split(':'),n=S.nodes.find(x=>x.id===nid),o=n&&soundOff(n,sid);if(b.g)b.g.gain.setTargetAtTime(n&&((n.unps&&n.unps[sid])||(wd&&wd.m&&wd.v==='kit'&&wd.n===nid&&wd.tid===sid))?0:gAud(n),ac.currentTime,.015);applySlot(b.slot,o?chainOf(n.fx,sid,o).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])})}
+  Object.entries(buses).forEach(([key,b])=>{if(!b.slot)return;const[nid,sid]=key.split(':'),n=S.nodes.find(x=>x.id===nid),o=n&&soundOff(n,sid);if(b.g)b.g.gain.setTargetAtTime(n&&((n.unps&&n.unps[sid])||(wd&&wd.m&&wd.v==='kit'&&wd.n===nid&&wd.tid===sid))?0:gAud(n)*sAud(n,sid),ac.currentTime,.015);applySlot(b.slot,o?chainOf(n.fx,sid,o).filter(f=>f.on!==false&&!isM(f.t)).map(f=>[f,1]):[])})}
 let spQ=false;function schedSpatial(){if(spQ)return;spQ=true;requestAnimationFrame(()=>{spQ=false;spatialUpdate()})}
 /* fx node layer */
 const arcD=(cx,cy,r,a0,a1)=>{const p=a=>[(cx+r*Math.cos(a*Math.PI/180)).toFixed(2),(cy+r*Math.sin(a*Math.PI/180)).toFixed(2)],[x0,y0]=p(a0),[x1,y1]=p(a1);return`M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1} ${y1}`};
@@ -2649,6 +2654,7 @@ setTimeout(()=>{let ch=0;if(view==='main')S.nodes.forEach(n=>chainOf(S.fx,n.id,n
   const sp=cl.parentNode.querySelector(':scope>span[style*="width:44px"]');if(sp)sp.remove();
   cl.className='bcl';cl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';bar.append(cl);
   const tb=sec.querySelector('.tabs.top');if(tb)bar.append(tb);sec.append(bar)});
+{const bp=document.createElement('button');bp.className='bcl bplay';bp.setAttribute('aria-label','Play');bp.innerHTML=IC.play;bp.onclick=toggle;$('#bed .bbar').append(bp);uiPlay()}
 {const bar=$('#pres .bbar');if(bar){const nb=document.createElement('button');nb.className='ld pjnewb';nb.dataset.pn='1';nb.textContent='＋ New project';bar.append(nb);nb.onclick=()=>{if(pjTwoStep(nb,'pn'))newProject(PJBLANK,pjNextName())}}}
 window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
 Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{nodeLevel,ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});

@@ -193,7 +193,7 @@ body.learning #hint{visibility:hidden}
 #lcm .lcmtop{display:grid;justify-items:center;gap:10px;padding:18px 0 6px;border-radius:22px;background:radial-gradient(circle at 50% 40%,#1d2026,#0e0f12 70%)}
 #lcm .lcmpv{width:100%;height:100%;overflow:hidden;display:block}#lcm .lcmpv .leyes{transform-box:fill-box;transform-origin:center}
 #lcm .lcmb{display:flex;gap:8px}
-#lcm .lcml{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+#lcm .lcml{display:flex;flex-wrap:wrap;gap:10px;padding:4px 2px 8px}
 #lcm .lchip{flex:none;display:grid;justify-items:center;gap:4px;width:84px;padding:8px 4px;border-radius:16px;background:#121418;border:1px solid #2a2f36;color:var(--ink);font:12px var(--mono);position:relative}
 #lcm .lchip.on{border-color:var(--la);background:#1a1712}#lcm .lchip svg{width:46px;height:56px;overflow:visible}#lcm .lchip span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lcm .lchip i{font:10px var(--mono);color:var(--la);font-style:normal}

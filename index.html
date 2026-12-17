@@ -777,7 +777,7 @@ body[data-pg=snd] .edh .cset{visibility:hidden}
 </style>
 <style>
 .lring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);pointer-events:none;transform:rotate(-90deg);overflow:visible}.lring circle{fill:none;stroke:var(--sc,var(--c,#e9e7e2));stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:lring .22s linear forwards}@keyframes lring{to{stroke-dashoffset:0}}.rdy>.lring{animation:lrok .25s ease-out}@keyframes lrok{50%{transform:rotate(-90deg) scale(1.12)}}.rdy>.lring circle{stroke-dashoffset:0}
-.bbar .bplay.on{background:#e9e7e2;color:#000;border-color:#e9e7e2}#bed .edh .bsolo{font:700 15px var(--mono)}#bed .edh .bsolo.on{background:#ffc93d;color:#000;border-color:#ffc93d}
+#bed .edh .bsolo{font:700 15px var(--mono)}#bed .edh .bsolo.on{background:#ffc93d;color:#000;border-color:#ffc93d}
 .bbar .pen.on{background:#e9e7e2;color:#000;border-color:#e9e7e2}
 body[data-pg=snd] .bbar .pen{visibility:hidden}
 .pgv,.kv{overflow:hidden;position:relative}
@@ -1114,7 +1114,7 @@ function start(){audio();if(playing)return;playing=true;emit('play');tk=0;nt=ac.
 function stop(){if(playing)emit('stop');playing=false;sceneQ=null;setTimeout(()=>typeof renderScenes==='function'&&renderScenes());clearInterval(tm);cur=-1;vq=[];hq=[];uq=[];if(applyPend())refreshUI();uiPlay()}
 const toggle=()=>playing?stop():start();
 const IC={play:'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>'};
-function uiPlay(){{const bp=$('#bed .bbar .bplay');if(bp){bp.innerHTML=playing?IC.stop:IC.play;bp.setAttribute('aria-label',playing?'Stop':'Play');bp.classList.toggle('on',playing)}}$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
+function uiPlay(){{const bp=$('#bed .bbar .bplay');if(bp){bp.innerHTML=playing?BSTOP:BPLAY;bp.setAttribute('aria-label',playing?'Stop':'Play')}}$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
 
 /* ---------- layout ---------- */
 const stage=$('#stage'),cv=$('#cv'),cx2=cv.getContext('2d'),nodesEl=$('#nodes'),subsEl=$('#subs'),master=$('#master');
@@ -1513,7 +1513,7 @@ setTimeout(()=>[linD,linM].forEach(lin=>{const P=new Map();let pz=null;const mel
   const up=e=>{P.delete(e.pointerId);if(pz&&P.size<2){pz=null;save()}};lin.addEventListener('pointerup',up,true);lin.addEventListener('pointercancel',up,true)}));
 const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 function penUI(){document.querySelectorAll('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!S.pen);b.setAttribute('aria-pressed',!!S.pen)});document.body.classList.toggle('penon',!!S.pen)}
-setTimeout(()=>{[ed,bed].forEach(sec=>{const bar=sec.querySelector('.bbar');if(!bar||bar.querySelector('.pen'))return;const b=document.createElement('button');b.className='bcl pen';b.setAttribute('aria-label','Pencil: add notes');b.innerHTML=PEN;bar.children[0].after(b);b.onclick=()=>{S.pen=!S.pen;save();penUI();toast(S.pen?'Pencil on: tap or drag to add':'Pencil off: drag to scroll')}});penUI()});
+setTimeout(()=>{[ed,bed].forEach(sec=>{const bar=sec.querySelector('.bbar');if(!bar||bar.querySelector('.pen'))return;const b=document.createElement('button');b.className='bcl pen';b.setAttribute('aria-label','Pencil: add notes');b.innerHTML=PEN;(bar.querySelector('.bplay')||bar.children[0]).after(b);b.onclick=()=>{S.pen=!S.pen;save();penUI();toast(S.pen?'Pencil on: tap or drag to add':'Pencil off: drag to scroll')}});penUI()});
 function edAvail(lin){const t=lin.getBoundingClientRect().top,bb=lin.closest('section').querySelector('.bbar'),land=bb&&getComputedStyle(bb).flexDirection==='column';return Math.max(200,innerHeight-t-(bb&&!land?bb.offsetHeight:0)-2)}
 function buildPR(){if(!S.lin||bed.hidden||!bN)return;{const{L}=bGeo(),av=edAvail(linM),vh=Math.round(Math.max(48,Math.min(140,av*.16)));const fit=Math.max(12,Math.min(64,Math.floor((av-28-vh-6)/L)));RH=Math.round(Math.min(90,fit*(S.rz||1)));bHv=fit*L;bVY=Math.max(0,Math.min(L*RH-bHv,bVY));linM.style.setProperty('--rh',RH+'px');linM.style.setProperty('--vh',vh+'px')}const{N,L}=bGeo(),z=S.zoom,sw=16*mB()*z/N,k=sc(bN).length,W_=16*mB()*z;
   const keys=Array.from({length:L},(_,r)=>{const l=L-1-r;return`<div class="${l%k?'':'root'}">${nname(midiOf(bN,l))}</div>`}).join('');
@@ -2664,7 +2664,9 @@ setTimeout(()=>{let ch=0;if(view==='main')S.nodes.forEach(n=>chainOf(S.fx,n.id,n
   const sp=cl.parentNode.querySelector(':scope>span[style*="width:44px"]');if(sp)sp.remove();
   cl.className='bcl';cl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';bar.append(cl);
   const tb=sec.querySelector('.tabs.top');if(tb)bar.append(tb);sec.append(bar)});
-{const bp=document.createElement('button');bp.className='bcl bplay';bp.setAttribute('aria-label','Play');bp.innerHTML=IC.play;bp.onclick=toggle;$('#bed .bbar').append(bp);uiPlay()}
+/* instrument Play/Stop: the same button as the controller's, right after Close */
+const BPLAY='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',BSTOP='<svg viewBox="0 0 20 20" width="20" height="20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+{const bp=document.createElement('button');bp.className='bcl bplay';bp.setAttribute('aria-label','Play');bp.onclick=toggle;$('#bClose').after(bp);uiPlay()}
 {const bar=$('#pres .bbar');if(bar){const nb=document.createElement('button');nb.className='ld pjnewb';nb.dataset.pn='1';nb.textContent='＋ New project';bar.append(nb);nb.onclick=()=>{if(pjTwoStep(nb,'pn'))newProject(PJBLANK,pjNextName())}}}
 window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
 Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{nodeLevel,ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});

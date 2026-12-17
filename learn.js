@@ -397,7 +397,7 @@ const CPRE=[
   {id:'blob',n:'Blob',wave:{type:'sine',lobes:3,amp:.08,rot:0,irr:0,speed:1.2},head:'#ff6a3d',body:'#ff6a3d',bodySame:true,outline:false,eyes:{style:'dot',size:1.1,gap:1,y:0,pupil:.5},blush:false,legs:true},
   {id:'star',n:'Star',wave:{type:'spikes',lobes:5,amp:.3,rot:.75,irr:0,speed:.5},head:'#ffc23d',body:'#e59a1e',bodySame:false,outline:true,eyes:{style:'happy',size:1,gap:.9,y:.1,pupil:.5},blush:true,legs:true},
   {id:'gear',n:'Gear',wave:{type:'square',lobes:9,amp:.12,rot:0,irr:0,speed:.3},head:'#8fa3b8',body:'#5e6f80',bodySame:false,outline:true,eyes:{style:'sleepy',size:1.1,gap:1.1,y:0,pupil:.55},blush:false,legs:true}];
-const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'cloud'};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
+const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'cloud',v:2};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
 const curChar=()=>CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
@@ -409,6 +409,8 @@ const waveFn=W=>WAVE[W.type]||WAVE.sine;
 /* older saves: a drawn wave becomes the closest built-in wave; legs get their own part */
 CHS.list.forEach(c=>{const W=c.wave;if(W.pts||!WAVE[W.type]){const P=W.pts||[];let best='sine',bd=1/0;if(P.length)for(const k in WAVE){let d=0;P.forEach((v,i)=>{d+=(WAVE[k](i/P.length*Math.PI*2)-v)**2});if(d<bd){bd=d;best=k}}W.type=best;delete W.pts}
   if(c.parts&&c.parts.body&&!c.parts.legs)c.parts.legs=clone(c.parts.body)});
+/* one-time: Cloud sprite becomes the lessons character for older saves too */
+if(!CHS.v){if(!CHS.list.some(c=>c.id==='cloud'))CHS.list.unshift(clone(CPRE[0]));CHS.active='cloud';CHS.v=2;try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}}
 const CX=24,CY=22,HR=16.5;
 function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.amp:0,f=waveFn(W),HRs=HR*(W.size||1),k=t/1000,ph=k*(W.speed??1)*2,M=Math.max(120,n*8),pts=[];
   /* the wave travels around the circle: its phase moves with time */
@@ -439,7 +441,7 @@ function animChar(svg,t,E,lx,ly){const C=svg._c;if(!C)return;svg.querySelector('
   const ml=Math.hypot(lx,ly),sc=ml>1?1/ml:1;svg.querySelectorAll('.lpup').forEach(p=>{const m=+p.dataset.m;p.setAttribute('cx',(+p.dataset.x+lx*sc*m).toFixed(2));p.setAttribute('cy',(+p.dataset.y+ly*sc*m).toFixed(2))});
   /* floating: the whole character bobs and the legs dangle, trailing the bob */
   const s=t/1000*1.8,bob=-Math.sin(s)*1.4;svg._bob=bob;const bg=svg.querySelector('.lbob');if(bg)bg.setAttribute('transform',`translate(0 ${bob.toFixed(2)})`);
-  const lg=svg.querySelectorAll('.lleg');if(lg.length){const k=E*3*Math.sin(t/1000*14),a0=Math.sin(s-.9)*6+Math.sin(s*.53)*2+k,a1=Math.sin(s-1.3)*5.4+Math.sin(s*.53+.7)*2-k;
+  const lg=svg.querySelectorAll('.lleg');if(lg.length){/* the right leg mirrors the left */const k=E*3*Math.sin(t/1000*14),a0=Math.sin(s-.9)*6+Math.sin(s*.53)*2+k,a1=-a0;
     lg[0].setAttribute('transform',`rotate(${a0.toFixed(1)} 21 44)`);lg[1].setAttribute('transform',`rotate(${a1.toFixed(1)} 27 44)`)}}
 function lessonChar(){const v=ov.querySelector('.lsoot');if(v)mountChar(v,curChar())}lessonChar();
 (function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);if(!ov.querySelector('.lbub').hidden)animChar(ov.querySelector('.lsoot'),now||0,ENERGY,eyes.x,eyes.y)}requestAnimationFrame(loop)})();

@@ -77,8 +77,8 @@ const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat
   {id:'c1.3',n:'Four on the floor',proj:'beat',steps:[
     {do:'navigate',to:'group:drums'},
     {do:'highlight',el:'sub:kick'},{do:'gesture',g:'tap',el:'sub:kick'},
-    {do:'talk',text:'This group has no steps yet. Tap <b>Kick</b> to open its steps.',at:{el:'sub:kick'}},
-    {do:'demand',el:'sub:kick',until:R=>R.edId==='kick',solve:R=>R.openEd('kick')},
+    {do:'talk',text:'This group has no steps yet. <b>Double-tap</b> Kick to open its steps.',at:{el:'sub:kick'}},
+    {do:'demand',el:'sub:kick',until:R=>R.edId==='kick',solve:R=>R.openEd('kick'),hint:'Tap twice, quickly, on Kick.'},
     {do:'wait',ms:450},
     {do:'highlight',el:['step:0','step:4','step:8','step:12']},{do:'gesture',g:'tap',el:'step:0'},
     {do:'talk',text:'Each column is a 16th note, and a bar has 16. Turn on the <b>4 highlighted steps</b>: one on every beat.',at:{y:24}},
@@ -92,8 +92,8 @@ const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat
   {id:'c1.4',n:'Backbeat',proj:'kick4',steps:[
     {do:'navigate',to:'group:drums'},
     {do:'highlight',el:'sub:snare'},{do:'gesture',g:'tap',el:'sub:snare'},
-    {do:'talk',text:'The kick is in. Now the <b>snare</b>. Tap Snare.',at:{el:'sub:snare'}},
-    {do:'demand',el:'sub:snare',until:R=>R.edId==='snare',solve:R=>R.openEd('snare')},
+    {do:'talk',text:'The kick is in. Now the <b>snare</b>. <b>Double-tap</b> Snare to open it.',at:{el:'sub:snare'}},
+    {do:'demand',el:'sub:snare',until:R=>R.edId==='snare',solve:R=>R.openEd('snare'),hint:'Tap twice, quickly, on Snare.'},
     {do:'wait',ms:450},
     {do:'highlight',el:['step:4','step:12']},
     {do:'talk',text:'Put the snare on beats <b>2 and 4</b>: the 2 highlighted steps. That’s the <b>backbeat</b>.',at:{y:24}},
@@ -176,9 +176,9 @@ CH.push(
     {do:'transport',play:false},{do:'talk',text:'That steady 1-and-2-and is what drives most beats.',at:{y:84},next:true}]}]},
 {id:'c3',n:'Write a melody',d:'Open the piano roll, draw notes with the pencil and stack them into a chord.',ic:'roll',nodes:[
   {id:'c3.1',n:'The piano roll',proj:'melody',steps:[
-    ...tap('node:inst','This is an <b>Instruments</b> group. Double-tap it to open it.',R=>R.view==='kit',R=>R.openKit0(R.S.nodes.find(n=>n.type==='inst')),{g:'dtap'}),
+    ...tap('node:inst','This is an <b>Instruments</b> group. <b>Double-tap</b> it to open it.',R=>R.view==='kit',R=>R.openKit0(R.S.nodes.find(n=>n.type==='inst')),{g:'dtap'}),
     {do:'wait',ms:500},
-    ...tap('sub:electric','Tap <b>Electric</b>, an electric piano.',R=>!$('#bed').hidden,R=>R.openBass(R.S.nodes.find(n=>n.type==='inst'),'electric')),
+    ...tap('sub:electric','<b>Double-tap</b> Electric, an electric piano, to open it.',R=>!$('#bed').hidden,R=>R.openBass(R.S.nodes.find(n=>n.type==='inst'),'electric'),{hint:'Tap twice, quickly, on Electric.'}),
     {do:'wait',ms:500},
     {do:'highlight',el:'roll'},
     {do:'talk',text:'This is the <b>piano roll</b>. Time runs left to right; higher rows are higher notes. Only notes of the scale (C major) get a row, so every note fits.',at:{y:24},next:true},
@@ -226,7 +226,7 @@ CH.push(
     ...tap('lib.tok:mod','Tap <b>Modulators</b>.',()=>document.body.classList.contains('pal'),R=>R.openPal('d')),
     ...tap('lib.fx:lfo','Tap <b>LFO</b> to add one.',R=>R.S.mods.length>0,R=>R.addMod('lfo')),
     {do:'wait',ms:400},{do:'set',fn:()=>{if(document.body.classList.contains('libo'))clk('#libb')}},
-    ...tap('mod:0','An <b>LFO</b> moves a setting up and down by itself. Double-tap it.',()=>!$('#mded').hidden,R=>R.openMod(R.S.mods[0]),{g:'dtap'}),
+    ...tap('mod:0','An <b>LFO</b> moves a setting up and down by itself. <b>Double-tap</b> it to open it.',()=>!$('#mded').hidden,R=>R.openMod(R.S.mods[0]),{g:'dtap'}),
     ...tap('mded.map','Tap <b>Map</b> to choose what it moves.',()=>document.body.classList.contains('mapping'),R=>R.startMap(R.S.mods[0])),
     ...tap('node:drums','Now tap the <b>Drums</b> node.',()=>!!$('#mdbody [data-pk]'),R=>R.openPick('n',drumsN())),
     {do:'highlight',el:'#mdbody .pk'},
@@ -319,7 +319,7 @@ ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect 
 <div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
-let LY={hl:[],keys:[],ges:[],bub:null};
+let LY={hl:[],keys:[],ges:[],bub:null,self:new Set()};
 function clearL(what='all'){if(what==='all'||what==='highlight'){LY.hl=[];LY.keys=[]}if(what==='all'||what==='gesture')LY.ges=[];if(what==='all'||what==='talk')LY.bub=null;drawL()}
 /* ---------- old-game text reveal, with a blippy synthesized voice ---------- */
 let VAC=null,TY=null,ENERGY=0;const VOICE={get on(){return P.voice!==false}};
@@ -331,7 +331,7 @@ function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;co
   o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.09);ENERGY=Math.min(1.1,ENERGY+.45)}
 /* emphasized words wave letter by letter */
 function wavy(root){root.querySelectorAll('b').forEach(e=>{if(e.dataset.wv||e.closest('button'))return;e.dataset.wv=1;let k=0;
-  const go=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.nodeValue){if(ch===' '){f.append(' ');continue}const sp=document.createElement('span');sp.className='lwv';sp.style.animationDelay=(-k++*.09)+'s';sp.textContent=ch;f.append(sp)}c.replaceWith(f)}else go(c)}};go(e)})}
+  const go=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();let w=null;for(const ch of c.nodeValue){if(/\s/.test(ch)){f.append(ch);w=null;continue}if(!w){w=document.createElement('span');w.className='lww';f.append(w)}const sp=document.createElement('span');sp.className='lwv';sp.style.animationDelay=(-k++*.09)+'s';sp.textContent=ch;w.append(sp)}c.replaceWith(f)}else go(c)}};go(e)})}
 function typeOut(root,old){if(TY){clearTimeout(TY.t);TY=null}const b=ov.querySelector('.lbub');
   const nodes=[];const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){if(c.nodeValue)nodes.push(c)}else if(c.nodeType===1&&c.tagName!=='BUTTON')walk(c)}};walk(root);
   const plain=nodes.map(n=>n.nodeValue).join('');let skip=old&&plain.startsWith(old)?old.length:0;if(skip>=plain.length){b.classList.remove('typing');wavy(root);return}
@@ -346,25 +346,38 @@ function typeOut(root,old){if(TY){clearTimeout(TY.t);TY=null}const b=ov.querySel
 function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');
   const all=[...LY.hl.flatMap(h=>list(h.el).map(e=>({e,dim:h.dim!==false}))),...LY.keys.map(e=>({e,dim:false}))];
+  LY.self.forEach(e=>e.classList.remove('lself'));LY.self.clear();
   ov.querySelector('.lrings').innerHTML=all.map((x,i)=>`<i class="lring" data-i="${i}"></i>`).join('');LY.all=all;place()}
+/* piano keys and the piano roll light up themselves instead of getting a ring */
+const SELF=/^(ctl\.key:|roll$)/;
 function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
   (LY.all||[]).forEach((x,i)=>{const e=tEl(x.e),r=ov.querySelector(`.lring[data-i="${i}"]`);if(!r)return;if(!shown(e)){r.style.display='none';return}const q=e.getBoundingClientRect(),rad=e.virtual||(Math.min(q.width,q.height)>=q.width*.8&&getComputedStyle(e).borderRadius.includes('50%'))?'50%':'12px';
+    if(SELF.test(x.e)){r.style.display='none';if(!e.classList.contains('lself')){e.classList.add('lself');LY.self.add(e)}if(x.dim)holes.push([q,rad]);return}
     r.style.display='';Object.assign(r.style,{left:q.left-pad+'px',top:q.top-pad+'px',width:q.width+pad*2+'px',height:q.height+pad*2+'px',borderRadius:rad});if(x.dim)holes.push([q,rad])});
   ov.classList.toggle('dim',(LY.all||[]).some(x=>x.dim));
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
   LY.ges.forEach((g,i)=>{const h=ov.querySelector(`.lhand[data-i="${i}"]`);if(!h)return;let x=vw/2,y=vh/2;const e=tEl(g.el);if(e){if(!shown(e)){h.style.display='none';return}const q=e.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}else if(g.x!=null){x=vw*g.x/100;y=vh*g.y/100}
     x+=g.dx||0;y+=g.dy||0;h.style.display='';h.style.left=x+'px';h.style.top=y+'px';const t=tEl(g.to);if(t&&shown(t)){const q=t.getBoundingClientRect();h.style.setProperty('--tx',q.left+q.width/2-x+'px');h.style.setProperty('--ty',q.top+q.height/2-y+'px')}else{h.style.setProperty('--tx',(g.tx||0)+'px');h.style.setProperty('--ty',(g.ty||-90)+'px')}});
-  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=148;let x,y,anc=null;const e=tEl(A.el);
+  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const B0=LY.bub,A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=148;let x,y,anc=null;const e=tEl(A.el);
     if(b._w!==bw||b._h!==bh){b._w=bw;b._h=bh;b.style.width=bw+'px';b.style.height=bh+'px'}
     if(e&&shown(e)){const q=e.getBoundingClientRect(),below=q.bottom+14,above=q.top-14-bh,side=A.side||(vh-q.bottom>bh+40?'bottom':'top');
       if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above;anc=side}}
     else{x=vw*(A.x??50)/100-bw/2;y=vh*(A.y??30)/100-bh/2}
     x+=A.dx||0;y+=A.dy||0;
+    const H=ov.querySelector('.lhud').getBoundingClientRect();
     /* the character sits outside the bubble: above it in the lower half of the screen, below it in the upper half */
-    let up=y+bh/2>vh/2;if(anc==='bottom'&&up){y+=AV}else if(anc==='top'&&!up){y-=AV}
-    const top0=up?m+AV:m,bot0=up?m:m+AV;x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
-    const H=ov.querySelector('.lhud').getBoundingClientRect();if(H.height&&x<H.right&&x+bw>H.left&&y-(up?AV:0)<H.bottom+8&&y+bh+(up?0:AV)>H.top)y=Math.min(vh-bh-bot0,H.bottom+8+(up?AV:0));
-    up=y+bh/2>vh/2;b.classList.toggle('avup',up);b.classList.toggle('avdn',!up);
+    const fit=(x,y,anc)=>{let up=y+bh/2>vh/2;if(anc==='bottom'&&up){y+=AV}else if(anc==='top'&&!up){y-=AV}
+      const top0=up?m+AV:m,bot0=up?m:m+AV;x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
+      if(H.height&&x<H.right&&x+bw>H.left&&y-(up?AV:0)<H.bottom+8&&y+bh+(up?0:AV)>H.top)y=Math.min(vh-bh-bot0,H.bottom+8+(up?AV:0));
+      return[x,y,y+bh/2>vh/2]};
+    /* highlighted areas stay uncovered: try other spots when the bubble or the character would overlap one */
+    const obs=[];(LY.all||[]).forEach(o=>{const t=tEl(o.e);if(t&&shown(t)){const q=t.getBoundingClientRect();obs.push([q.left-8,q.top-8,q.right+8,q.bottom+8])}});
+    const ovl=(r,q)=>Math.max(0,Math.min(r[2],q[2])-Math.max(r[0],q[0]))*Math.max(0,Math.min(r[3],q[3])-Math.max(r[1],q[1]));
+    const P0=fit(x,y,anc),cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142];let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)});if(H.height){const hh=[H.left,H.top,H.right,H.bottom];o+=(ovl(bb,hh)+ovl(aa,hh))*4}return o*2+Math.hypot(x-P0[0],y-P0[1])};
+    let best=P0,bc=cost(P0);
+    if(bc>0&&obs.length){const xs=[P0[0],m,(vw-bw)/2,vw-bw-m];for(let yy=m;yy<=vh-bh-m;yy+=20)for(const xx of xs){const c=fit(xx,yy,null),k=cost(c);if(k<bc){bc=k;best=c}}}
+    if(b._x!=null&&b._t===B0){const pc=fit(b._x,b._y,null);if(Math.abs(pc[0]-b._x)<1&&Math.abs(pc[1]-b._y)<1&&cost(pc)<=bc+40)best=pc}
+    b._t=B0;[x,y]=best;const up=best[2];b.classList.toggle('avup',up);b.classList.toggle('avdn',!up);
     if(b._x!==x||b._y!==y){b._x=x;b._y=y;b.style.left=x+'px';b.style.top=y+'px'}}}
 const eyes={t:0,gx:0,gy:0,x:0,y:0,blink:performance.now()+2500};
 function look(now){const b=ov.querySelector('.lbub');if(b.hidden)return;const av=b.querySelector('.lav'),A=av.getBoundingClientRect(),cx=A.left+A.width/2,cy=A.top+A.height/2;
@@ -489,7 +502,7 @@ async function step(me,st,fast){live(me);
     case'highlight':if(!fast){list(st.el).forEach(n=>{const e=tEl(n);if(e&&!e.virtual&&e.scrollIntoView){const r=e.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0||r.right>innerWidth||r.left<0)e.scrollIntoView({block:'nearest',inline:'nearest'})}});LY.hl.push(st);drawL()}break;
     case'keys':if(!fast){LY.keys.push(...list(st.ms).map(m=>'ctl.key:'+m));drawL()}break;
     case'pads':if(!fast){LY.keys=list(st.is).map(i=>'ctl.pad:'+i);drawL()}break;
-    case'gesture':if(!fast){LY.ges.push(st);drawL()}break;
+    case'gesture':if(!fast&&!/^d?tap$/.test(st.g)){LY.ges.push(st);drawL()}break;
     case'transport':st.play?R.start():R.stop();break;
     case'set':st.fn(R);break;
     case'clear':clearL(st.what||'all');break;
@@ -537,7 +550,7 @@ function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni]
   runNode(me.ci,me.ni,S[k-1],{miss:me.miss,skips:me.skips}).catch(()=>{})}
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}else if(me.wait==='task'&&me.skipNow)me.skipNow()}
 function arrows(){const b=ov.querySelector('.lbub'),me=RUN,pv=b.querySelector('.lprev'),fw=b.querySelector('.lfwd');
-  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;fw.hidden=!me||!me.wait;fw.classList.toggle('skip',!!me&&me.wait==='task')}
+  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;fw.hidden=!me||!me.wait;fw.classList.toggle('skip',!!me&&me.wait==='task');ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
 function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').style.width=Math.round((me.i)/n*100)+'%';const st=node.steps[me.i];
   ov.querySelector('.linfo').textContent=P.info?`${node.id} · step ${me.i+1}/${n} · ${st.do}`:'';ov.querySelector('.linfo').hidden=!P.info}
 function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';

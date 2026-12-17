@@ -221,3 +221,15 @@ body.learning #hint{visibility:hidden}
 #lcm .ljson{margin-top:10px}#lcm .ljson textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #2a2f36;background:#0e0f12;color:var(--ink);font:11px/1.4 var(--mono);padding:10px;resize:vertical}#lcm .ljson .note{margin:4px 0 0;font:11px var(--mono);color:var(--mute)}
 
 #lcm .ltr{display:flex;flex-wrap:wrap;gap:8px}#lcm .sheet{max-width:100%;min-width:0}
+
+/* words never break inside the bubble */
+#lrn .ltx{overflow-wrap:normal;word-break:normal;hyphens:none}#lrn .lww{white-space:nowrap}
+/* taps go through the character, and through the bubble while a task waits (its buttons still work) */
+#lrn .lav{pointer-events:none}#lrn .lbub.task{pointer-events:none}#lrn .lbub.task button,#lrn .lbub.task .larr{pointer-events:auto}
+/* piano keys and the piano roll light up themselves */
+body #ctl .wk.lself{animation:lkw 1.2s ease-in-out infinite}body #ctl .bk.lself{animation:lkb 1.2s ease-in-out infinite}
+body #ctl .wk.lself.dn,body #ctl .bk.lself.dn{animation:none}
+@keyframes lkw{0%,100%{background:#ffb020}50%{background:#ffd98a}}
+@keyframes lkb{0%,100%{background:#ff9a00}50%{background:#b86a00}}
+#prD.lself .pg .rw{animation:lrw 1.6s ease-in-out infinite}
+@keyframes lrw{0%,100%{background-color:rgba(255,176,32,.05)}50%{background-color:rgba(255,176,32,.16)}}

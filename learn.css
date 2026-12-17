@@ -34,7 +34,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrn .lbub.shake{animation:lshake .35s}
 @keyframes lpop{from{transform:scale(.85);opacity:0}}
 @keyframes lshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-#lrn .lav{position:absolute;left:18px;width:44px;height:44px;z-index:1;animation:lbob 2.4s ease-in-out infinite}
+#lrn .lav{position:absolute;left:16px;width:48px;height:60px;z-index:1;animation:lbob 2.4s ease-in-out infinite}
 #lrn .lbt{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;max-width:min(340px,calc(100vw - 24px));min-width:120px;padding:13px 22px;display:grid;gap:8px}
 #lrn .ltx p{margin:6px 0 0}#lrn .ltx b{font-weight:600}
 #lrn .lhint{color:#7a4b00}
@@ -131,10 +131,11 @@ body.learning #hint{visibility:hidden}
 #ltool .ltt{margin:12px 0 4px;font:12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 /* speech bubble: wobbling shape, a tail and the character outside it */
 @keyframes lbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-#lrn .lbub.avup .lav{top:-68px}#lrn .lbub.avdn .lav{bottom:-68px}
+#lrn .lbub.avup .lav{top:-84px}#lrn .lbub.avdn .lav{bottom:-82px}
 /* the character's eyes: they blink and look at what's highlighted */
 /* the character: a black fuzzball with big white eyes; a warm halo keeps it readable on the dark table */
-#lrn .lsoot{position:absolute;left:-8px;top:-8px;width:60px;height:60px;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,214,170,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#lrn .lsoot{position:absolute;left:-6px;top:-8px;width:60px;height:72px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.lsoot.dark,.lcmpv.dark,.lchip svg.dark{filter:drop-shadow(0 0 6px rgba(255,214,170,.35)) drop-shadow(0 6px 6px rgba(0,0,0,.5))}
 #lrn .lfur{fill:#0d0b0f;stroke:#0d0b0f;stroke-width:1.2;stroke-linejoin:round}
 #lrn .leye{fill:#fffdf7}#lrn .lpup{fill:#0d0b0f}
 #lrn .lsoot .leyes{transform-box:fill-box;transform-origin:center}
@@ -186,3 +187,23 @@ body.learning #hint{visibility:hidden}
 #lrn .lfwd.skip{background:none;color:#b3a9bb}
 @keyframes lbobr{50%{transform:translateX(3px)}}
 #lrn .lbub.typing .lfwd svg{animation:none;opacity:.35}
+/* character maker */
+#lcm{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}#lcm[hidden]{display:none}
+#lcm .sheet{max-width:560px;margin:0 auto}#lcm h4{margin:18px 0 8px;font:600 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+#lcm .lcmtop{display:grid;justify-items:center;gap:10px;padding:18px 0 6px;border-radius:22px;background:radial-gradient(circle at 50% 40%,#1d2026,#0e0f12 70%)}
+#lcm .lcmpv{width:170px;height:204px;overflow:visible}#lcm .lcmpv .leyes{transform-box:fill-box;transform-origin:center}
+#lcm .lcmb{display:flex;gap:8px}
+#lcm .lcml{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+#lcm .lchip{flex:none;display:grid;justify-items:center;gap:4px;width:84px;padding:8px 4px;border-radius:16px;background:#121418;border:1px solid #2a2f36;color:var(--ink);font:12px var(--mono);position:relative}
+#lcm .lchip.on{border-color:var(--la);background:#1a1712}#lcm .lchip svg{width:46px;height:56px;overflow:visible}#lcm .lchip span{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lcm .lchip i{font:10px var(--mono);color:var(--la);font-style:normal}
+#lcm .lcmp{display:flex;flex-wrap:wrap;gap:8px}
+#lcm .lcr{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1c1f24}#lcm .lcr.lcrs{padding-top:0}
+#lcm .lcr label{font:12px var(--mono);color:var(--mute)}#lcm .lcr output{font:12px var(--mono);min-width:34px;text-align:right}
+#lcm .lcr input[type=text]{grid-column:2/4;height:38px;border-radius:10px;border:1px solid #2a2f36;background:#121418;color:var(--ink);padding:0 10px;font:14px var(--mono)}
+#lcm .lcr input[type=range]{width:100%}
+#lcm .lseg{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px}#lcm .lseg button{height:32px;padding:0 12px;border-radius:16px;background:#1a1d22;border:1px solid #2a2f36;color:var(--ink);font:12px var(--mono)}
+#lcm .lseg button[aria-pressed=true]{background:var(--la);color:#160904;border-color:var(--la)}
+#lcm .lsw{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#lcm .lsw button{width:28px;height:28px;border-radius:50%;border:2px solid #2a2f36;padding:0}
+#lcm .lsw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--la)}#lcm .lsw input[type=color]{width:34px;height:30px;border:0;background:none;padding:0}
+#lcm .lcr [data-tog]{grid-column:2;justify-self:start;min-width:72px;height:34px}

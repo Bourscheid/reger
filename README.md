@@ -90,6 +90,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Music theory**: Half and whole steps, Major and minor chords, Scales, Build a chord, Progressions, Chord colors.
   - Music theory unlocks after the tutorial. Add `?learn=dev` to the address to unlock everything and show step info.
 - **Teaching tool**: at the bottom of Settings, for testing lessons. It can unlock every lesson, show step info during a lesson, reset progress, open any lesson project, list every chapter, lesson and step, start a lesson at any step, and run every lesson automatically to check it still works.
+  - **Character maker**: design lesson characters. They all share one small body (torso and legs); the head's outline is a wave around a circle, with its type (smooth, cloud, spiky, saw, square), number of lobes, depth, rotation, irregularity and wobble speed. Set head and body colours, outline, eye style (round, dot, tall, happy, sleepy), size, spacing, height and pupils, and blush. Start from presets, keep several characters, and choose the one lessons use. Saved in `reger.chars`.
 - **Phones and tablets**: the layout works in portrait and landscape, with touch gestures.
 
 ## Running it
@@ -119,7 +120,7 @@ Opening `index.html` straight from disk (`file://`) won't fully work, because th
 
 Reger saves in the browser, on your device only:
 
-- **localStorage** keys `reger.v5`, `reger.presets`, `reger.projects` and `reger.curProject` hold the current state, presets and projects. `reger.learn` holds lesson progress and stars.
+- **localStorage** keys `reger.v5`, `reger.presets`, `reger.projects` and `reger.curProject` hold the current state, presets and projects. `reger.learn` holds lesson progress and stars, and `reger.chars` the lesson characters.
 - **IndexedDB** database `reger` holds the samples you've loaded.
 
 Earlier versions used the name "nodecanvas" for these. On first run, Reger copies any data saved under the old names into the new ones and leaves the old copies in place.

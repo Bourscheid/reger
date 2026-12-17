@@ -316,7 +316,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot" viewBox="-8 -8 60 60"><path class="lfur"/><g class="leyes"><circle class="leye" cx="16.6" cy="21" r="6"/><circle class="leye" cx="27.4" cy="21" r="6"/><circle class="lpup" cx="16.6" cy="21" r="3.1"/><circle class="lpup" cx="27.4" cy="21" r="3.1"/></g></svg></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null};
@@ -354,7 +354,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
   LY.ges.forEach((g,i)=>{const h=ov.querySelector(`.lhand[data-i="${i}"]`);if(!h)return;let x=vw/2,y=vh/2;const e=tEl(g.el);if(e){if(!shown(e)){h.style.display='none';return}const q=e.getBoundingClientRect();x=q.left+q.width/2;y=q.top+q.height/2}else if(g.x!=null){x=vw*g.x/100;y=vh*g.y/100}
     x+=g.dx||0;y+=g.dy||0;h.style.display='';h.style.left=x+'px';h.style.top=y+'px';const t=tEl(g.to);if(t&&shown(t)){const q=t.getBoundingClientRect();h.style.setProperty('--tx',q.left+q.width/2-x+'px');h.style.setProperty('--ty',q.top+q.height/2-y+'px')}else{h.style.setProperty('--tx',(g.tx||0)+'px');h.style.setProperty('--ty',(g.ty||-90)+'px')}});
-  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=70;let x,y,anc=null;const e=tEl(A.el);
+  const b=ov.querySelector('.lbub');if(LY.bub&&!b.hidden){const A=LY.bub.at||{},inr=b.querySelector('.lbt'),bw=inr.offsetWidth,bh=inr.offsetHeight,m=12,AV=88;let x,y,anc=null;const e=tEl(A.el);
     if(b._w!==bw||b._h!==bh){b._w=bw;b._h=bh;b.style.width=bw+'px';b.style.height=bh+'px'}
     if(e&&shown(e)){const q=e.getBoundingClientRect(),below=q.bottom+14,above=q.top-14-bh,side=A.side||(vh-q.bottom>bh+40?'bottom':'top');
       if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above;anc=side}}
@@ -371,7 +371,7 @@ function look(now){const b=ov.querySelector('.lbub');if(b.hidden)return;const av
   const r=[...ov.querySelectorAll('.lring')].find(r=>r.style.display!=='none'&&r.offsetWidth);let tx,ty;
   if(r){const q=r.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/60);tx=dx/d*k;ty=dy/d*k}
   else{if(now>eyes.t){eyes.t=now+1200+Math.random()*2200;const a=Math.random()*Math.PI*2,m=Math.random()<.4?0:.7;eyes.gx=Math.cos(a)*m;eyes.gy=Math.sin(a)*m*.6}tx=eyes.gx;ty=eyes.gy}
-  eyes.x+=(tx-eyes.x)*.18;eyes.y+=(ty-eyes.y)*.18;const P2=av.querySelectorAll('.lpup');if(P2.length){const ml=Math.hypot(eyes.x,eyes.y),sc=ml>1?1/ml:1,px=eyes.x*sc*2.7,py=eyes.y*sc*2.7;P2[0].setAttribute('cx',(16.6+px).toFixed(2));P2[1].setAttribute('cx',(27.4+px).toFixed(2));P2.forEach(c=>c.setAttribute('cy',(21+py).toFixed(2)))}
+  eyes.x+=(tx-eyes.x)*.18;eyes.y+=(ty-eyes.y)*.18;
   if(now>eyes.blink){av.classList.remove('blink');void av.offsetWidth;av.classList.add('blink');eyes.blink=now+(Math.random()<.2?260:2200+Math.random()*3800)}}
 /* wobbly outline: a rounded rectangle whose edge ripples in slow waves */
 function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=b.offsetWidth,h=b.offsetHeight;if(!w||!h)return;const P=6,r=Math.min(20,w/2,h/2),sv=b.querySelector('.lbg');
@@ -389,11 +389,46 @@ function wobble(t){const b=ov.querySelector('.lbub');if(b.hidden)return;const w=
   const M=pts.length;let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<M;i++){const p0=pts[(i-1+M)%M],p1=pts[i],p2=pts[(i+1)%M],p3=pts[(i+2)%M];
     d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}
   sv.firstChild.setAttribute('d',d+'Z')}
-const FUR=Array.from({length:72},(_,i)=>({l:2.6+((i*7919)%13)/13*4.2,p:(i*2.39)%6.28,a:i/72*Math.PI*2+(((i*104729)%7)/7-.5)*.04}));
-function fur(t){const f=ov.querySelector('.lfur');if(!f||ov.querySelector('.lbub').hidden)return;const k=t/1000,E=ENERGY,c=22,R0=16.2;let d='';
-  FUR.forEach((s,i)=>{const a0=s.a-.044,a1=s.a+.044,len=s.l*(1+.12*Math.sin(k*3+s.p)+E*.55*Math.sin(k*38+s.p*3)),ta=s.a+(Math.sin(k*1.6+s.p)*.05)+E*.1*Math.sin(k*31+s.p);
-    const P=(r,a)=>`${(c+Math.cos(a)*r).toFixed(2)},${(c+Math.sin(a)*r).toFixed(2)}`;d+=(i?'L':'M')+P(R0,a0)+'L'+P(R0+len,ta)+'L'+P(R0,a1)});f.setAttribute('d',d+'Z')}
-(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);fur(now||0)}requestAnimationFrame(loop)})();
+/* ---------- characters: one shared body, a head drawn from a wave around a circle ---------- */
+const CPRE=[
+  {id:'fuzz',n:'Fuzzball',wave:{type:'spikes',lobes:56,amp:.2,rot:0,irr:.8,speed:1},head:'#0d0b0f',body:'#0d0b0f',bodySame:true,outline:false,eyes:{style:'round',size:1,gap:1,y:0,pupil:.52},blush:false,legs:false},
+  {id:'cloud',n:'Cloud sprite',wave:{type:'bumps',lobes:5,amp:.16,rot:.1,irr:.25,speed:.6},head:'#a8d84a',body:'#3aa860',bodySame:false,outline:true,eyes:{style:'tall',size:1,gap:1,y:-.1,pupil:.6},blush:true,legs:true},
+  {id:'blob',n:'Blob',wave:{type:'sine',lobes:3,amp:.08,rot:0,irr:0,speed:1.2},head:'#ff6a3d',body:'#ff6a3d',bodySame:true,outline:false,eyes:{style:'dot',size:1.1,gap:1,y:0,pupil:.5},blush:false,legs:true},
+  {id:'star',n:'Star',wave:{type:'spikes',lobes:5,amp:.3,rot:.75,irr:0,speed:.5},head:'#ffc23d',body:'#e59a1e',bodySame:false,outline:true,eyes:{style:'happy',size:1,gap:.9,y:.1,pupil:.5},blush:true,legs:true},
+  {id:'gear',n:'Gear',wave:{type:'square',lobes:9,amp:.12,rot:0,irr:0,speed:.3},head:'#8fa3b8',body:'#5e6f80',bodySame:false,outline:true,eyes:{style:'sleepy',size:1.1,gap:1.1,y:0,pupil:.55},blush:false,legs:true}];
+const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'fuzz'};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
+const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
+const curChar=()=>CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
+const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(Math.max(0,Math.min(255,v*f))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+/* wave value in -1..1 for phase x (one lobe per 2π) */
+const WAVE={sine:x=>Math.sin(x),bumps:x=>2*Math.abs(Math.sin(x/2))-1,spikes:x=>1-2*Math.abs(Math.sin(x/2)),saw:x=>{const f=((x/(2*Math.PI))%1+1)%1;return f<.85?f/.85*2-1:1-(f-.85)/.15*2},square:x=>Math.tanh(4*Math.sin(x))};
+const CX=24,CY=22,HR=16.5;
+function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.amp:0,f=WAVE[W.type]||WAVE.sine,k=t/1000*(W.speed??1),M=Math.max(120,n*8),pts=[];
+  for(let i=0;i<M;i++){const th=i/M*Math.PI*2,x=n*th+W.rot*Math.PI*2;
+    let a=A;if(W.irr&&n){const L=x/(2*Math.PI)+.5,i0=Math.floor(L),fr=L-i0,s=(1-Math.cos(fr*Math.PI))/2,r0=hash(((i0%n)+n)%n),r1=hash((((i0+1)%n)+n)%n);a=A*(1+W.irr*((r0+(r1-r0)*s)-.5)*1.6)}
+    let w=f(x)+.12*Math.sin(x*.5+k*1.7)*(n?1:0);if(E)w+=E*.35*Math.sin(x*3+k*40);
+    const r=HR*(1+a*w)/(1+A*.35)+.6*Math.sin(th*2+k*1.3)+.4*Math.sin(th*3-k*1.1);pts.push([CX+Math.cos(th)*r,CY+Math.sin(th)*r])}
+  return'M'+pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join('L')+'Z'}
+const EYX=5.4;
+function eyesSVG(C){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c1418',L=[CX-g,CX+g];
+  switch(e.style){
+    case'dot':return L.map(x=>`<circle class="lpup" data-x="${x}" data-y="${y}" data-m="1.6" cx="${x}" cy="${y}" r="${2.6*s}" fill="${ink}"/>`).join('');
+    case'tall':return L.map(x=>`<ellipse cx="${x}" cy="${y}" rx="${3.6*s}" ry="${5.4*s}" fill="#fffdf2" stroke="${ink}" stroke-width=".9"/><ellipse class="lpup" data-x="${x}" data-y="${y-1.2*s}" data-m="${1.6*s}" cx="${x}" cy="${y-1.2*s}" rx="${3.6*s*e.pupil}" ry="${5.4*s*e.pupil}" fill="${ink}"/>`).join('');
+    case'happy':return L.map(x=>`<path d="M${x-3.4*s},${y+1.2*s}Q${x},${y-4*s} ${x+3.4*s},${y+1.2*s}" fill="none" stroke="${ink}" stroke-width="${1.6*s}" stroke-linecap="round"/>`).join('');
+    case'sleepy':return L.map(x=>`<circle cx="${x}" cy="${y}" r="${5.4*s}" fill="#fffdf2"/><circle class="lpup" data-x="${x}" data-y="${y+1}" data-m="${2*s}" cx="${x}" cy="${y+1}" r="${5.4*s*e.pupil}" fill="${ink}"/><path d="M${x-5.6*s},${y}A${5.6*s},${5.6*s} 0 0 1 ${x+5.6*s},${y}Z" fill="${C.head}"/><path d="M${x-5.4*s},${y}H${x+5.4*s}" stroke="${ink}" stroke-width=".9"/>`).join('');
+    default:return L.map(x=>`<circle cx="${x}" cy="${y}" r="${5.8*s}" fill="#fffdf7"/>`).join('')+L.map(x=>`<circle class="lpup" data-x="${x}" data-y="${y}" data-m="${2.7*s}" cx="${x}" cy="${y}" r="${5.8*s*e.pupil}" fill="${ink}"/>`).join('')}}
+/* builds the character's SVG content; legs and torso are the shared body */
+function charSVG(C){const body=C.bodySame?C.head:C.body,st=C.outline?` stroke="#2a1d17" stroke-width="1.3" stroke-linejoin="round"`:'',e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5;
+  const legs=C.legs===false?'':`<g class="llegs"><path class="lleg" d="M19,44 Q18,52 15.5,55.5 Q15,58 18.5,58 L22.5,58 Q24,57 23,54 Q22.6,50 23,44Z" fill="${shade(body,.92)}"${st}/><path class="lleg r" d="M29,44 Q30,52 32.5,55.5 Q33,58 29.5,58 L25.5,58 Q24,57 25,54 Q25.4,50 25,44Z" fill="${shade(body,.92)}"${st}/><ellipse cx="24" cy="41" rx="9" ry="7.5" fill="${body}"${st}/></g>`;
+  return`${legs}<path class="lhead" fill="${C.head}"${st}/><g class="leyes">${eyesSVG(C)}</g>${C.blush?`<ellipse cx="${CX-g-5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/><ellipse cx="${CX+g+5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/>`:''}`}
+function mountChar(svg,C){svg.setAttribute('viewBox','-6 -8 60 72');svg.innerHTML=charSVG(C);svg._c=C;svg.classList.toggle('dark',lum(C.head)<.25)}
+function animChar(svg,t,E,lx,ly){const C=svg._c;if(!C)return;svg.querySelector('.lhead').setAttribute('d',headPath(C,t,E));
+  const ml=Math.hypot(lx,ly),sc=ml>1?1/ml:1;svg.querySelectorAll('.lpup').forEach(p=>{const m=+p.dataset.m;p.setAttribute('cx',(+p.dataset.x+lx*sc*m).toFixed(2));p.setAttribute('cy',(+p.dataset.y+ly*sc*m).toFixed(2))});
+  const lg=svg.querySelectorAll('.lleg');if(lg.length){const a=Math.sin(t/1000*3)*4+E*6*Math.sin(t/1000*30);lg[0].setAttribute('transform',`rotate(${a.toFixed(1)} 21 44)`);lg[1].setAttribute('transform',`rotate(${(-a).toFixed(1)} 27 44)`)}}
+function lessonChar(){const v=ov.querySelector('.lsoot');if(v)mountChar(v,curChar())}lessonChar();
+(function loop(now){if(!ov.hidden){arrows();place();look(now||0);wobble(now||0);if(!ov.querySelector('.lbub').hidden)animChar(ov.querySelector('.lsoot'),now||0,ENERGY,eyes.x,eyes.y)}requestAnimationFrame(loop)})();
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */
@@ -541,6 +576,7 @@ function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
   <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="info" aria-pressed="${!!P.info}">Show step info</button><button class="ld" data-lt="reset">Reset progress</button></div>
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects. Opening one keeps your canvas safe: it comes back when you leave.</p>
   ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div><button class="ld" data-lp="${k}">Open</button></div>`).join('')}
+  <h4>Characters</h4><p class="note">Make lesson characters: one shared body, a head shaped by a wave, your colours and eyes.</p><button class="ld" data-lt="chars">Open character maker</button>
   <h4>Chapters</h4><button class="ld" data-lt="test">Run every lesson automatically</button><div id="ltres"></div>
   ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
   <button class="ld" data-run="${ci}.${ni}.0">${I.play} Play lesson</button><ol>${n.steps.map((st,i)=>`<li><code>${st.do}</code><span>${stepTxt(st)}</span><button class="ld" data-run="${ci}.${ni}.${i}" aria-label="Start at step ${i+1}">From here</button></li>`).join('')}</ol></details>`).join('')}</details>`).join('')}</div>`}
@@ -548,11 +584,60 @@ function mountTool(){const mb=$('#mbody');if(!mb||$('#ltool'))return;mb.insertAd
 new MutationObserver(()=>{if(!$('#mst').hidden)setTimeout(mountTool,0)}).observe($('#mst'),{attributes:true,attributeFilter:['hidden']});
 $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('#ltool'))return;
   if(b.dataset.lt==='all'||b.dataset.lt==='info'){const k=b.dataset.lt;P[k]=!P[k];saveP();b.setAttribute('aria-pressed',P[k]);return}
+  if(b.dataset.lt==='chars'){openCM();return}
   if(b.dataset.lt==='reset'){if(b.dataset.sure){P.done={};P.last=null;saveP();b.textContent='Progress reset';delete b.dataset.sure;$('#ltool').outerHTML=toolHTML();return}b.dataset.sure=1;b.textContent='Tap again to reset';return}
   if(b.dataset.lp){$('#mst').hidden=true;enter();RUN=null;SANDBOX={tool:1};clearL();ov.classList.add('sandbox');ov.querySelector('.lht b').textContent='Project · '+PROJ[b.dataset.lp].n;ov.querySelector('.lbar i').style.width='0';ov.querySelector('.linfo').textContent='';await loadProj(b.dataset.lp);return}
   if(b.dataset.run){const[ci,ni,i]=b.dataset.run.split('.').map(Number);$('#mst').hidden=true;runNode(ci,ni,i);return}
   if(b.dataset.lt==='test'){$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
     await leave();R.openMst();await sleep(50);mountTool();$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});
+
+/* ---------- character maker (teaching tool) ---------- */
+const CS=[['Name','text','n'],
+  ['Head shape','seg','wave.type',[['sine','Smooth'],['bumps','Cloud'],['spikes','Spiky'],['saw','Saw'],['square','Square']]],
+  ['Lobes','range','wave.lobes',0,80,1],['Depth','range','wave.amp',0,.5,.01],['Rotate','range','wave.rot',0,1,.01],['Irregular','range','wave.irr',0,1,.01],['Wobble','range','wave.speed',0,3,.05],
+  ['Head color','color','head'],['Body color','seg','bodySame',[[true,'Same as head'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Body','toggle','legs'],['Outline','toggle','outline'],
+  ['Eyes','seg','eyes.style',[['round','Round'],['dot','Dot'],['tall','Tall'],['happy','Happy'],['sleepy','Sleepy']]],
+  ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.01],['Blush','toggle','blush']];
+const SW=['#0d0b0f','#ff6a3d','#ffc23d','#a8d84a','#3aa860','#4fb3c9','#5b7cfa','#a46be8','#f07aa8','#e9e4da','#8fa3b8','#7a4b2a'];
+const gp=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),spth=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],o)[l]=v};
+let EDIT=null,CMraf=0,PE=0,ptr={x:0,y:0};
+const cm=document.createElement('section');cm.id='lcm';cm.hidden=true;cm.setAttribute('aria-label','Character maker');
+cm.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Characters<small>Maker</small></h2><span style="width:44px"></span></div>
+<div class="lcmtop"><svg class="lcmpv" aria-label="Preview"></svg><div class="lcmb"><button class="ld" data-cm="talk">Talk</button><button class="ld" data-cm="use">Use in lessons</button></div></div>
+<h4>Your characters</h4><div class="lcml"></div><div class="row ltr"><button class="ld" data-cm="dup">Duplicate</button><button class="ld" data-cm="del">Delete</button></div>
+<h4>Start from</h4><div class="lcmp">${CPRE.map(p=>`<button class="ld" data-pre="${p.id}">${esc(p.n)}</button>`).join('')}</div>
+<div class="lcmc"></div></div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lcmClose" aria-label="Close">${I.x}</button></div>`;document.body.append(cm);
+const ed=()=>CHS.list.find(c=>c.id===EDIT)||curChar();
+function cmList(){const L=cm.querySelector('.lcml');L.innerHTML=CHS.list.map(c=>`<button class="lchip${c.id===EDIT?' on':''}" data-ch="${c.id}"><svg></svg><span>${esc(c.n)}</span>${c.id===CHS.active?'<i>in lessons</i>':''}</button>`).join('');
+  L.querySelectorAll('[data-ch]').forEach(b=>{const s=b.querySelector('svg'),c=CHS.list.find(x=>x.id===b.dataset.ch);mountChar(s,c);animChar(s,0,0,0,0)});
+  const u=cm.querySelector('[data-cm=use]');u.setAttribute('aria-pressed',EDIT===CHS.active);u.textContent=EDIT===CHS.active?'Used in lessons':'Use in lessons';cm.querySelector('[data-cm=del]').disabled=CHS.list.length<2}
+function cmCtl(){const c=ed();cm.querySelector('.lcmc').innerHTML=CS.map(([lab,t,p,a,b,s])=>{if(typeof a==='function'&&!a(c))return'';const v=gp(c,p);
+  const row=h=>`<div class="lcr${lab?'':' lcrs'}"><label>${lab}</label>${h}</div>`;
+  if(t==='text')return row(`<input type="text" data-p="${p}" value="${esc(v)}" maxlength="24">`);
+  if(t==='seg')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div>`);
+  if(t==='range')return row(`<input type="range" data-p="${p}" min="${a}" max="${b}" step="${s}" value="${v}"><output>${+(+v).toFixed(2)}</output>`);
+  if(t==='toggle')return row(`<button class="ld" data-p="${p}" data-tog aria-pressed="${v!==false&&!!v}">${v!==false&&v?'On':'Off'}</button>`);
+  if(t==='color')return row(`<div class="lsw">${SW.map(h=>`<button data-p="${p}" data-v='"${h}"' style="background:${h}" aria-label="${h}" aria-pressed="${v===h}"></button>`).join('')}<input type="color" data-p="${p}" value="${v}"></div>`)}).join('')}
+function cmPv(){const s=cm.querySelector('.lcmpv');mountChar(s,ed())}
+function cmSet(p,v){const c=ed();spth(c,p,v);if(p==='head'&&c.bodySame)c.body=v;saveC();cmPv();if(c.id===CHS.active)lessonChar();clearTimeout(cmSet.t);cmSet.t=setTimeout(cmList,150)}
+function openCM(){EDIT=CHS.active;cm.hidden=false;cmList();cmCtl();cmPv();cancelAnimationFrame(CMraf);const s=cm.querySelector('.lcmpv');
+  const f=now=>{if(cm.hidden)return;PE*=.9;const r=s.getBoundingClientRect(),dx=ptr.x-(r.left+r.width/2),dy=ptr.y-(r.top+r.height*.35),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/120);animChar(s,now,PE,dx/d*k,dy/d*k);CMraf=requestAnimationFrame(f)};CMraf=requestAnimationFrame(f)}
+addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
+cm.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;let v=t.type==='range'?+t.value:t.value;if(t.type==='range'){const o=t.nextElementSibling;if(o)o.textContent=+(+v).toFixed(2)}
+  cmSet(p,v);if(t.type==='color')cm.querySelectorAll(`.lsw [data-p="${p}"]`).forEach(b=>b.setAttribute('aria-pressed',JSON.parse(b.dataset.v)===v))});
+cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='lcmClose'){cm.hidden=true;return}
+  if(b.dataset.ch){EDIT=b.dataset.ch;cmList();cmCtl();cmPv();return}
+  if(b.dataset.pre){const p=clone(CPRE.find(x=>x.id===b.dataset.pre));p.id='c'+Date.now().toString(36);p.n=p.n+(CHS.list.some(c=>c.n===p.n)?' '+(CHS.list.length+1):'');CHS.list.push(p);EDIT=p.id;saveC();cmList();cmCtl();cmPv();return}
+  const k=b.dataset.cm;
+  if(k==='use'){CHS.active=EDIT;saveC();lessonChar();cmList();return}
+  if(k==='dup'){const c=clone(ed());c.id='c'+Date.now().toString(36);c.n+=' copy';CHS.list.push(c);EDIT=c.id;saveC();cmList();cmCtl();cmPv();return}
+  if(k==='del'){if(CHS.list.length<2)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}delete b.dataset.sure;b.textContent='Delete';CHS.list=CHS.list.filter(c=>c.id!==EDIT);if(!CHS.list.some(c=>c.id===CHS.active)){CHS.active=CHS.list[0].id;lessonChar()}EDIT=CHS.active;saveC();cmList();cmCtl();cmPv();return}
+  if(k==='talk'){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.resume()}catch(e){}const w='hello there, let us make some music';let i=0;const tk=setInterval(()=>{const ch=w[i++];if(ch==null){clearInterval(tk);return}if(/[a-z]/.test(ch)&&i%2){blip(ch);PE=Math.min(1.1,PE+.45)}},40);return}
+  const p=b.dataset.p;if(!p)return;
+  if(b.hasAttribute('data-tog')){const v=!(gp(ed(),p)!==false&&!!gp(ed(),p));cmSet(p,v);b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off';return}
+  const v=JSON.parse(b.dataset.v);cmSet(p,v);if(p==='bodySame'||p==='eyes.style'){cmCtl();return}b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.closest('.lsw')){const ci=b.parentElement.querySelector('input[type=color]');if(ci)ci.value=v}});
+
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
-window.__learn={CH,PROJ,runNode,leave,openLearn,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
+window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
 })();

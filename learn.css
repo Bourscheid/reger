@@ -251,3 +251,41 @@ body #ctl .pad.lprep{background:rgba(255,176,32,calc(var(--rdy,0)*.55))!importan
 #lrn .lbeats i.t{color:#c2410c;box-shadow:inset 0 0 0 2px #ffb020}
 #lrn .lbeats i.now{background:#3a3630;color:#fff}#lrn .lbeats i.t.now{background:#ffb020;color:#000}
 #lrn .lcnt:has(.lbeats){display:block}
+
+/* ---------- theory drills ---------- */
+/* amber: the lesson shows a key or pad as it sounds (lshow), reveals an answer (lans) or points the way (lguide) */
+body #ctl .wk.lshow,body #ctl .wk.lans{background:#ffb020!important;transition:none}body #ctl .bk.lshow,body #ctl .bk.lans{background:#ff9a00!important;transition:none}
+body #ctl .pad.lshow{background:#ffb020!important;border-color:#ffb020!important;transition:none}body #ctl .pad.lshow *{color:#000!important}
+body #ctl .wk.lans em,body #ctl .wk.lshow em{color:#000!important}
+body #ctl .wk.lguide:not(.dn){animation:lkw 1.2s ease-in-out infinite}body #ctl .bk.lguide:not(.dn){animation:lkb 1.2s ease-in-out infinite}
+/* right and wrong flashes */
+body #ctl .wk.lok,body #ctl .bk.lok,body #ctl .pad.lok{background:#3ddc84!important;border-color:#3ddc84!important;transition:none}
+body #ctl .wk.lno,body #ctl .bk.lno,body #ctl .pad.lno{background:#ff5a6e!important;border-color:#ff5a6e!important;transition:none}
+/* timed keys: the key glows before its beat, lights on it and fills while held */
+body #ctl .wk.lprep{background:color-mix(in srgb,#ffb020 calc(var(--rdy,0)*70%),#e9e7e2)!important;transition:none}
+body #ctl .bk.lprep{background:color-mix(in srgb,#ff9a00 calc(var(--rdy,0)*80%),#111)!important;transition:none}
+body #ctl .wk.lcue,body #ctl .wk.lhold{background:#ffb020!important;transition:none}body #ctl .bk.lcue,body #ctl .bk.lhold{background:#ff9a00!important;transition:none}
+body #ctl .wk.lhold{background:linear-gradient(to top,#3ddc84 calc(var(--hp,0)*100%),#ffb020 0)!important}
+body #ctl .bk.lhold{background:linear-gradient(to top,#3ddc84 calc(var(--hp,0)*100%),#ff9a00 0)!important}
+/* the rhythm strip: one cell per count, notes filled, held notes joined, rests empty; the current count is outlined */
+#lrn .lstrip{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px;margin:2px 0 6px}
+#lrn .lstrip i{height:34px;border-radius:7px;background:#ece6db;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:2px 0 3px;font-style:normal;min-width:0}
+#lrn .lstrip i small{font:700 10px var(--mono,monospace);color:#9a9388}
+#lrn .lstrip i b{font:800 11px var(--mono,monospace);color:#000;line-height:1}
+#lrn .lstrip i.n{background:#ffb020}#lrn .lstrip i.n small{color:#6b4a00}
+#lrn .lstrip i.h{background:#ffd98a;margin-left:-3px;border-radius:0 7px 7px 0}#lrn .lstrip i.h small{color:#8a6a20}
+#lrn .lstrip i.now{box-shadow:inset 0 0 0 2px #111}
+#lrn .lstrip[style*="--n:16"] i small{font-size:8px}
+#lrn .lcin{min-height:0;text-align:center;font:800 22px var(--mono,monospace);color:#c2410c;line-height:1}#lrn .lcin:empty{display:none}
+#lrn .ljam{margin:0 0 6px;font:800 20px var(--mono,monospace);color:#c2410c}
+/* buttons and the result banner */
+#lrn .lexb{display:flex;align-items:center;gap:10px;margin-top:4px}
+#lrn .lexb .lstat{font:700 12px var(--mono,monospace);color:#8a8378}
+#lrn .lhear,#lrn .lcont{height:38px;padding:0 18px;border-radius:999px;font:700 14px var(--lfont);background:#111;color:#f3f0ea}
+#lrn .lcont{background:#ffb020;color:#000;min-width:140px}
+#lrn .lres{border-radius:12px;padding:8px 12px;margin:0 0 8px;font-weight:600}
+#lrn .lres b{font-weight:800}
+#lrn .lres.ok{background:#d6f7e3;color:#05411d}#lrn .lres.no{background:#ffe1d1;color:#7a2a0b}
+/* during a drill the controller keeps its top clear for the lesson bubble, and hides its own settings row */
+body.ldrill #ctl .cbody{padding-top:calc(200px + env(safe-area-inset-top))}
+body.ldrill #ctl .chd{display:none}

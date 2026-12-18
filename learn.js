@@ -39,6 +39,7 @@ const PROJ={
   backbeat:{n:'Backbeat',d:'The Drums group with Kick on every beat and Snare on 2 and 4. 100 BPM.',make:()=>proj(100,[drums(KIT,BACK,{y:-110})])},
   keys:{n:'Electric piano',d:'An Instruments group with Electric, in C major, ready for the controller\u2019s keys. 100 BPM.',make:()=>proj(100,[inst('electric',[],{y:-110})])},
   melody:{n:'Empty piano roll',d:'An Instruments group with Electric in C major and an empty 1-bar clip. 100 BPM.',make:()=>proj(100,[inst('electric',[],{y:-110})])},
+  theory:{n:'Theory',d:'Drums (Kick, Snare, Closed hi-hat and Clap, every step off) and Electric in C major, for the theory drills on the controller. 90 BPM.',make:()=>proj(90,[drums(['kick','snare','ch','clap'],{},{x:-90,y:-100}),inst('electric',[],{x:90,y:100})])},
   band:{n:'Little band',d:'Drums (kick, backbeat snare, eighth-note hi-hats) and Electric playing a short C major melody. 100 BPM.',make:()=>proj(100,[drums(KIT,{...BACK,ch:[0,2,4,6,8,10,12,14]},{x:-90,y:-100}),inst('electric',MEL,{x:90,y:100})])}};
 
 /* ---------- chapters ---------- */
@@ -138,6 +139,117 @@ const clk=sel=>{const b=$(sel);if(b)b.click()};
 const grp=()=>(drumsN()||{}).grp||{};
 const ear=(k,n)=>Array.from({length:n},()=>({do:'quiz',ear:k}));
 const tap=(el,text,until,solve,o={})=>[{do:'highlight',el},{do:'gesture',g:o.g||'tap',el},{do:'talk',text,at:o.at||{el}},{do:'demand',el,until,solve,hint:o.hint}];
+/* ---------- theory drills: Duolingo-style exercises played on the controller ----------
+   A drill step runs a list of exercises. Each one asks something, can show it first (keys and pads light amber as they sound),
+   then takes one try: right gives a cheer, wrong shows and plays the answer. Either way Continue moves on, and a missed exercise
+   comes back once at the end. Kinds: notes (in order), chord (all of them, any order), rhythm (taps in time on pads or a key),
+   hold (notes with lengths and rests on a key) and jam (free play on the allowed keys). */
+const NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],SOLF=['Do','Di','Re','Me','Mi','Fa','Fi','Sol','Le','La','Te','Si'],DEGS=['1','♭2','2','♭3','3','4','♯4','5','♭6','6','♭7','7'];
+const pcOf=m=>((m%12)+12)%12,pick=a=>a[Math.floor(Math.random()*a.length)];
+const AC=()=>R.audio?R.audio():R.ac;
+const keyE=m=>document.querySelector(`#ctl .keys [data-m="${m}"]`);
+const padE=key=>{const d=(R.DRUMS||[]).find(x=>x.id===key);const ic=d&&[...document.querySelectorAll('#ctl .pad .pic')].find(x=>x.title===d.n);return ic&&ic.closest('.pad')};
+const tgtE=h=>h.key?padE(h.key):keyE(h.m);
+const flashE=(e,c,ms=380)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c);clearTimeout(e['_'+c]);e['_'+c]=setTimeout(()=>e.classList.remove(c),ms)};
+const MARKS=['lguide','lans','lprep','lcue','lhold','lok','lno','lshow'];
+const clrMarks=()=>document.querySelectorAll('#ctl .wk,#ctl .bk,#ctl .pad').forEach(e=>{e.classList.remove(...MARKS);e.style.removeProperty('--rdy');e.style.removeProperty('--hp')});
+const marks=(cls,els)=>{document.querySelectorAll('#ctl .'+cls).forEach(e=>e.classList.remove(cls));els.forEach(e=>e&&e.classList.add(cls))};
+/* metronome clicks and a drone, made right here so they never touch the lesson project */
+function click(t,acc){const ac=AC(),o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=acc?1760:1180;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(acc?.2:.12,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06);return o}
+function chime(ok){const ac=AC(),t=ac.currentTime+.02;(ok?[[76,0],[83,.09]]:[[52,0],[49,.12]]).forEach(([m,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(ok?.12:.05,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+(ok?.35:.3));o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.4)})}
+let DRN=null;function drone(m){if(DRN&&DRN.m===m)return;droneOff();if(m==null)return;const ac=AC(),t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=700;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.8);
+  const os=[m-12,m-5,m-11.93].map(x=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=440*2**((x-69)/12);o.connect(f);o.start(t);return o});f.connect(g);g.connect(ac.destination);DRN={m,g,os}}
+function droneOff(){if(!DRN)return;const ac=AC(),{g,os}=DRN;DRN=null;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(0,ac.currentTime,.12)}catch(e){}setTimeout(()=>os.forEach(o=>{try{o.stop()}catch(e){}}),800)}
+/* notes by name in the lesson keyboard's octave: C is the first C, ' goes an octave up, , one down */
+const nm=s=>{const r=/^([A-G])([#b♯♭]?)([',]*)$/.exec(s.trim());if(!r)throw new Error('note '+s);let m=48+{C:0,D:2,E:4,F:5,G:7,A:9,B:11}[r[1]]+(/[#♯]/.test(r[2])?1:/[b♭]/.test(r[2])?-1:0);for(const c of r[3])m+=c==="'"?12:-12;return m};
+const ns=s=>typeof s==='string'?s.split(/\s+/).filter(Boolean).map(nm):s;
+/* rhythms as text, one character per 16th: K kick, S snare, H hi-hat, C clap, x a key, - holds the key, . is a rest */
+const DRK={K:'kick',S:'snare',H:'ch',C:'clap'},DRL={kick:'K',snare:'S',ch:'H',clap:'C'};
+function pat(str,m){const s=str.replace(/\s/g,''),hits=[];for(let i=0;i<s.length;i++){const c=s[i];if(DRK[c])hits.push({at:i,key:DRK[c]});else if(c==='x'){let len=1;while(s[i+len]==='-')len++;hits.push({at:i,len,m})}}return{hits,L:s.length}}
+const EX={notes:(q,ms,o={})=>({k:'notes',q,ms:ns(ms),...o,guide:o.guide&&o.guide!=='all'&&o.guide!=='next'?ns(o.guide):o.guide}),
+  chord:(q,ms,o={})=>({k:'chord',q,ms:ns(ms),...o}),
+  rhythm:(q,p,o={})=>({k:'rhythm',q,...pat(p,o.m!=null?o.m:nm('C')),...o}),
+  hold:(q,p,o={})=>({k:'hold',q,...pat(p,o.m!=null?o.m:nm('C')),...o}),
+  jam:(q,o={})=>({k:'jam',q,n:16,...o})};
+const timed=it=>it.k==='rhythm'||it.k==='hold';
+const gridOf=it=>it.grid||(it.hits.every(h=>h.at%4===0&&(!h.len||h.len%4===0))?4:it.hits.every(h=>h.at%2===0&&(!h.len||h.len%2===0))?2:1);
+function stripHTML(it){const g=gridOf(it),n=it.L/g;return`<div class="lstrip" data-g="${g}" style="--n:${n}">${Array.from({length:n},(_,j)=>{const a=j*g,b=a+g,st=it.hits.filter(h=>h.at>=a&&h.at<b),hold=!st.length&&it.hits.some(h=>h.len>1&&h.at<a&&h.at+h.len>a),
+  cnt=a%4===0?String(a/4%4+1):a%4===2?'&':a%4===1?'e':'a';return`<i class="${st.length?'n':hold?'h':'r'}"><small>${cnt}</small><b>${st.map(h=>h.key?DRL[h.key]:'').join('')}</b></i>`}).join('')}</div><div class="lcin" aria-live="off"></div>`}
+const beatName=at=>at%4===0?`beat ${at/4%4+1}`:at%4===2?`the “&” after beat ${Math.floor(at/4)%4+1}`:`the 16th near beat ${Math.floor(at/4)%4+1}`;
+const labOf=(g,m)=>{const l=g('label'),d=g('doPc')||0;return l==='solf'?SOLF[pcOf(m-d)]:l==='deg'?DEGS[pcOf(m-d)]:NAMES[pcOf(m)]};
+function exSetup(g){const only=g('only'),lab=g('label'),d=g('doPc')||0;
+  ctl().lesson({base:g('base')!=null?g('base'):nm('C'),label:lab==='solf'?m=>[0,2,4,5,7,9,11].includes(pcOf(m-d))?SOLF[pcOf(m-d)]:'':lab==='deg'?m=>DEGS[pcOf(m-d)]:lab==='none'?()=>'':null,
+    only:Array.isArray(only)?m=>only.includes(pcOf(m)):typeof only==='function'?only:null});drone(g('drone'))}
+function exReset(){document.body.classList.remove('ldrill');try{ctl().lesson(null)}catch(e){}droneOff();clrMarks()}
+const abortable=(me,f)=>new Promise((res,rej)=>{const ab=setInterval(()=>{if(RUN!==me){clearInterval(ab);rej(ABORT)}},200);f(v=>{clearInterval(ab);res(v)})});
+/* play an answer: keys or pads light amber while they sound (or stay dark when hidden) */
+function showUntimed(it,ctx,light=true,ms=it.play?ns(it.play):it.ms||[]){const gap=it.gap||.55;if(it.k==='chord'||(it.together&&ms!==it.ms)){ms.forEach(m=>ctl().demoKey(m,1.3,light));return 1400}
+  ms.forEach((m,i)=>ctx.timers.push(setTimeout(()=>ctl().demoKey(m,gap*.85,light),i*gap*1000)));return ms.length*gap*1000+250}
+/* one pass through a timed pattern: a 4-beat count-in, then the bar. In demo mode the lesson plays it; otherwise the player does */
+function timedPass(ctx,demo){const {it,me,g}=ctx,ac=AC(),bpm=g('bpm')||90,beat=60/bpm,sx=beat/4,L=it.L,T0=ac.currentTime+.35,T=T0+4*beat,tol=g('tol')||1;
+  for(let b=0;b<4+L/4;b++)ctx.nodes.push(click(T0+b*beat,b%4===0));
+  const pos=()=>(ac.currentTime-(ac.outputLatency||0)-T)/sx,strip=ov.querySelector('.lbub .lstrip'),cells=strip?[...strip.children]:[],grid=strip?+strip.dataset.g:4,cin=ov.querySelector('.lbub .lcin');
+  if(demo)it.hits.forEach(h=>{const ms=(T+h.at*sx-ac.currentTime)*1000;ctx.timers.push(setTimeout(()=>{if(h.key)ctl().demoPad(h.key);else ctl().demoKey(h.m,it.k==='hold'?h.len*sx:Math.min(.3,sx*1.6))},Math.max(0,ms)))});
+  return abortable(me,done=>{let k=0,hold=null,over=false;const F=ctx.finish=r=>{if(over)return;over=true;cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}marks('lprep',[]);marks('lcue',[]);done(r)};
+    const fail=why=>F({ok:false,why});
+    const loop=()=>{ctx.raf=requestAnimationFrame(loop);const p=pos(),cur=p>=0&&p<L?Math.floor(p/grid):-1;cells.forEach((c,j)=>c.classList.toggle('now',j===cur));
+      if(cin)cin.textContent=p<0&&p>=-16?String(Math.floor((p+16)/4)+1):'';
+      if(demo){if(p>L+1)F({ok:true});return}
+      const h=it.hits[k];
+      if(!h){marks('lprep',[]);marks('lcue',[])}
+      if(it.cue!==false&&h){const e=tgtE(h),d=h.at-p,rd=d>0&&d<=4?1-d/4:0,on=p>=h.at-.2&&p<h.at+1;marks('lprep',rd&&!on?[e]:[]);marks('lcue',on?[e]:[]);if(e)e.style.setProperty('--rdy',rd.toFixed(2))}
+      if(hold){const e=tgtE(hold);if(e){e.classList.add('lhold');e.style.setProperty('--hp',Math.max(0,Math.min(1,(p-hold.at)/hold.len)).toFixed(3))}
+        if(p>hold.at+hold.len+Math.max(1,hold.len*.25))fail(`Let go when the note ends: hold it for ${hold.len/4>=1?hold.len/4+' beat'+(hold.len>4?'s':''):'a short moment'}.`);return}
+      if(h&&p>h.at+tol)fail(`You missed ${beatName(h.at)}.`);else if(!h&&p>L+.5)F({ok:true})};
+    ctx.raf=requestAnimationFrame(loop);if(demo)return;
+    ctx.listen=e=>{const d=e.detail;if(!d||!['drum','note','noteoff'].includes(d.t))return;const p=pos();
+      if(d.t==='noteoff'){if(hold&&d.m===hold.m){const e2=p-(hold.at+hold.len),tr=Math.max(1,hold.len*.25);const he=tgtE(hold);if(he){he.classList.remove('lhold');he.style.removeProperty('--hp')}
+          if(e2<-tr){fail(`You let go too early: hold it for ${hold.len>=4?hold.len/4+' beat'+(hold.len>4?'s':''):'its whole length'}.`);return}hold=null;k++;if(k>=it.hits.length)setTimeout(()=>F({ok:true}),200)}return}
+      if(p<-2.5)return;/* playing along with the count-in is fine */
+      const h=it.hits[k],same=h&&(h.key?d.t==='drum'&&String(d.key).split('~')[0]===h.key:d.t==='note'&&d.m===h.m);
+      if(!h)return;/* extra taps after the last note don't count */
+      if(hold){fail('Let go of the note first.');return}
+      const rest=!it.hits.some(x=>Math.round(p)>=x.at&&Math.round(p)<x.at+(x.len||1));
+      if(!same&&Math.abs(p-h.at)<=tol){fail(h.key?`That was the wrong pad: this one is ${(R.DRUMS.find(x=>x.id===h.key)||{}).n}.`:'That was the wrong key.');return}
+      if(Math.abs(p-h.at)<=tol){flashE(tgtE(h),'lok');if(it.k==='hold'&&h.len>1)hold=h;else{k++;if(k>=it.hits.length)setTimeout(()=>F({ok:true}),200)}return}
+      fail(rest&&p<h.at?`That beat was a rest. Wait for ${beatName(h.at)}.`:p<h.at?`Too early: wait for ${beatName(h.at)}.`:`Too late for ${beatName(h.at)}.`)};
+    addEventListener('reger',ctx.listen)})}
+/* one try at an untimed exercise: notes in order, a chord in any order, or free play */
+function untimedTry(ctx){const {it,me,g}=ctx,want=it.ms||[],match=(a,b)=>it.pcm?pcOf(a)===pcOf(b):a===b;let k=0,n=0;const got=new Set();
+  const guide=()=>marks('lguide',(it.guide==='next'?[want[k]]:it.guide==='all'?want.filter((m,j)=>!got.has(j)):Array.isArray(it.guide)?it.guide:[]).filter(m=>m!=null).map(keyE));
+  return abortable(me,done=>{let over=false;const F=ctx.finish=r=>{if(over)return;over=true;if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}marks('lguide',[]);done(r)};guide();
+    if(it.k==='jam'){const ac=AC(),beat=60/(g('bpm')||90);let t=ac.currentTime+.2,b=0;const sch=()=>{while(t<ac.currentTime+.6){ctx.nodes.push(click(t,b%4===0));t+=beat;b++}};sch();const iv=setInterval(sch,150);ctx.timers.push(iv)}
+    ctx.listen=e=>{const d=e.detail;if(!d||d.t!=='note'||ctx.busy)return;const el=keyE(d.m);
+      if(it.k==='jam'){const on=g('only');if(Array.isArray(on)&&!on.includes(pcOf(d.m))){flashE(el,'lno',220);return}n++;flashE(el,'lok',220);const c=ov.querySelector('.lbub .ljam');if(c)c.textContent=`${Math.min(n,it.n)} / ${it.n}`;if(n>=it.n)setTimeout(()=>F({ok:true}),300);return}
+      if(it.k==='chord'){const j=want.findIndex((w,j)=>!got.has(j)&&match(d.m,w));if(j>=0){got.add(j);flashE(el,'lok');guide();if(got.size>=want.length)setTimeout(()=>F({ok:true}),350)}
+        else if(!want.some(w=>match(d.m,w))){flashE(el,'lno');F({ok:false,why:`${labOf(g,d.m)} isn’t in this chord.`})}return}
+      if(match(d.m,want[k])){flashE(el,'lok');k++;guide();if(k>=want.length)setTimeout(()=>F({ok:true}),300)}
+      else{flashE(el,'lno');F({ok:false,why:`You played ${labOf(g,d.m)}${want.length>1?`, but note ${k+1} is ${labOf(g,want[k])}`:''}.`})}};
+    addEventListener('reger',ctx.listen)})}
+async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,it,g,timers:[],nodes:[],raf:0,listen:null,busy:false};
+  const stopAll=()=>{ctx.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});ctx.timers=[];ctx.nodes.forEach(o=>{try{o.stop()}catch(e){}});ctx.nodes=[];cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}};
+  exSetup(g);await sleep(150);clrMarks();const tm=timed(it),demo=it.demo;
+  const head=st2=>`<p class="lq">${it.q}</p>${tm?stripHTML(it):''}${it.k==='jam'?`<p class="ljam">0 / ${it.n}</p>`:''}<div class="lexb">${demo?'<button class="lhear">▶ Hear it</button>':''}<span class="lstat">${st2||''}</span></div>`;
+  FACE.base='squint';bub({text:head(demo?'Listen…':'Your turn'),at:{y:g('y')??17}});
+  let r;me.wait='task';
+  try{for(;;){ctx.redo=false;
+      me.hear=()=>{if(tm){if(ctx.finish)ctx.finish({redo:true})}else if(!ctx.busy){ctx.busy=true;const ms=showUntimed(it,ctx,demo!=='hide');ctx.timers.push(setTimeout(()=>{ctx.busy=false},ms))}};
+      me.skipNow=()=>{if(ctx.finish)ctx.finish({ok:false,skip:true})};
+      if(demo){const s=ov.querySelector('.lbub .lstat');if(s)s.textContent='Listen…';
+        if(tm)await timedPass(ctx,true);else{ctx.busy=true;ctx.finish=r=>{};await abortable(me,d=>ctx.timers.push(setTimeout(d,showUntimed(it,ctx,demo!=='hide'))));ctx.busy=false}stopAll()}
+      const s=ov.querySelector('.lbub .lstat');if(s)s.textContent='Your turn';
+      r=tm?await timedPass(ctx,false):await untimedTry(ctx);stopAll();if(!r.redo)break}}
+  finally{stopAll();me.wait=null;me.hear=null;me.skipNow=null;ctx.finish=null}
+  live(me);if(r.skip)me.skips++;else if(!r.ok)me.miss++;chime(!!r.ok);flashFace(r.ok?'happy':'skeptical',1600);FACE.base=r.ok?'happy':null;
+  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div><p class="lq">${it.q}</p>${tm?stripHTML(it):''}<div class="lexb"><button class="lcont">Continue</button></div>`,at:{y:g('y')??17}});
+  if(!r.ok){await sleep(250);if(tm)timedPass(ctx,true).catch(()=>{});else{showUntimed(it,ctx,true,it.ms);if(it.ms)marks('lans',it.ms.map(keyE))}}
+  await new Promise((res,rej)=>{me.next=()=>{me.wait=null;res()};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});
+  if(ctx.finish)ctx.finish({});stopAll();clrMarks();return!!r.ok}
+async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}await nav('controller:'+(st.on||'keys'));document.body.classList.add('ldrill');await sleep(200);me.ctlOK=true;
+  const q=st.items.map(x=>({...x}));let done=0;
+  try{while(q.length){const it=q.shift();ov.querySelector('.lbar i').style.width=Math.round((me.i+done/(done+q.length+1))/node.steps.length*100)+'%';
+      const ok=await exRun(me,st,it);if(!ok&&!it.again)q.push({...it,again:1});done++}}
+  finally{me.ctlOK=false;exReset()}}
 CH.push(
 {id:'c2',n:'Play it',d:'Play the keys, copy a melody by ear and tap pads in time with the beat.',ic:'keys',nodes:[
   {id:'c2.1',n:'Meet the keys',proj:'keys',steps:[
@@ -251,38 +363,141 @@ CH.push(
     ...tap('node:inst','Tap Instruments again to bring it back.',()=>!R.S.nodes.find(n=>n.type==='inst').paused,()=>R.toggleNode(R.S.nodes.find(n=>n.type==='inst'))),
     ...tap('scene.add','Save this as scene 2.',R=>R.S.scenes.length>=2,R=>R.newScene()),
     ...tap('scene:0','Tap scene <b>1</b> to jump back to drums only.',R=>R.S.scenes[0]&&R.sceneOn===R.S.scenes[0].id,R=>R.launchScene(R.S.scenes[0]),{hint:'Scenes switch at the end of the bar.'}),
-    {do:'talk',text:'Switch scenes to move from verse to chorus. Long-press a scene for its options.',next:true},{do:'transport',play:false}]}]},
-{id:'c7',n:'Music theory',d:'Ear training and the basics: steps, scales, chords and progressions.',ic:'theory',nodes:[
-  {id:'c7.1',n:'Half and whole steps',proj:'empty',steps:[
-    {do:'talk',text:'Two neighbouring keys are a <b>half step</b> apart. Skip one and it’s a <b>whole step</b>. 12 half steps make an <b>octave</b>.',next:true},...ear('step',3)]},
-  {id:'c7.2',n:'Major and minor chords',proj:'empty',steps:[
-    {do:'talk',text:'A <b>major</b> chord sounds bright. Lower its middle note by a half step and it turns <b>minor</b>: darker, sadder.',next:true},...ear('chord',4)]},
-  {id:'c7.3',n:'Scales',proj:'empty',steps:[
-    {do:'talk',text:'A <b>scale</b> is the set of notes that sound good together. Major goes whole, whole, half, whole, whole, whole, half.',next:true},...ear('scale',3)]},
-  {id:'c7.4',n:'Build a chord',proj:'melody',steps:[
-    {do:'navigate',to:'clip:electric'},
-    {do:'quiz',q:'Which notes make a <b>C major</b> chord?',o:['C, D, E','C, E, G','C, F, A'],a:1},
-    {do:'highlight',el:'roll'},
-    {do:'talk',text:'Now build it on the <b>first step</b>: C, E and G.',at:{y:20}},
-    {do:'check',test:R=>R.bN&&pcs(R.bN,0).join()==='0,4,7',solve:R=>{[0,2,4].forEach(d=>R.bN.notes.push(N_(0,4,d)))},hint:'Rows are named on the left. Skip one row between each note: C, (D), E, (F), G.'},
-    {do:'transport',play:true},{do:'talk',text:'Root, third and fifth: the recipe for every basic chord.',at:{y:20},next:true},{do:'transport',play:false}]},
-  {id:'c7.5',n:'Progressions',proj:'empty',steps:[
-    {do:'talk',text:'Chords move in <b>progressions</b>. Numbers name them by scale note: 1–5–6–4 in C is C, G, Am, F.',next:true},...ear('prog',3)]},
-  {id:'c7.6',n:'Chord colors',proj:'empty',steps:[
-    {do:'talk',text:'Add a note on top of a triad to <b>color</b> it: a major 7 sounds dreamy, a dominant 7 wants to move, an add 2 sounds open.',next:true},...ear('color',3)]}]});
+    {do:'talk',text:'Switch scenes to move from verse to chorus. Long-press a scene for its options.',next:true},{do:'transport',play:false}]}]});
 {const T=CH.splice(0,6);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step: beats, keys, the piano roll, effects, modulators and scenes.',ic:'book',
   topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
+/* ---------- Music theory: seven topics, all played on the controller ---------- */
+{const {notes:N,chord:C3,rhythm:RH,hold:HD,jam:JAM}=EX;
+ const L=(id,n,tp,intro,dr,items)=>({id,n,tp,proj:'theory',steps:[{do:'navigate',to:'controller:'+(dr.on||'keys')},{do:'set',fn:()=>{document.body.classList.add('ldrill');exSetup(k=>dr[k])}},{do:'talk',text:intro,at:{y:dr.y??17},next:true},{do:'drill',...dr,items}]});
+ const PADS={on:'pads',bpm:80},KEYS={on:'keys',bpm:80,label:'name'},SO={on:'keys',label:'solf'},NM={on:'keys',label:'name'};
+ const nodes=[
+  /* 1 · Rhythm */
+  L('t1.1','Feel the pulse',0,'Music walks on a steady <b>pulse</b>, the <b>beat</b>. You’ll hear four clicks to count you in, then tap along. The pad glows amber just when to hit it.',PADS,[
+    RH('Tap <b>Kick</b> on every beat: 1, 2, 3, 4.','K...K...K...K...',{demo:true}),
+    RH('Same pulse, a little faster.','K...K...K...K...',{bpm:100}),
+    RH('Now with no glow: feel the beat yourself.','K...K...K...K...',{cue:false})]),
+  L('t1.2','The backbeat',0,'Most pop and rock songs put the <b>kick</b> on beats 1 and 3 and the <b>snare</b> on 2 and 4. That snare is the <b>backbeat</b>: the beat you clap along to.',PADS,[
+    RH('Kick on <b>1</b> and <b>3</b>.','K.......K.......',{demo:true}),
+    RH('Snare on <b>2</b> and <b>4</b>.','....S.......S...',{demo:true}),
+    RH('Together: kick, snare, kick, snare.','K...S...K...S...',{demo:true}),
+    RH('Once more, no glow.','K...S...K...S...',{cue:false})]),
+  L('t1.3','Eighths and sixteenths',0,'Split each beat in two and you get <b>eighth notes</b>: 1 & 2 & 3 & 4 &. Split it in four for <b>sixteenths</b>: 1 e & a.',PADS,[
+    RH('<b>Hi-hat</b> on every eighth: 1 & 2 & 3 & 4 &.','H.H.H.H.H.H.H.H.',{demo:true}),
+    RH('Sixteenths, slowly: four hits per beat.','HHHHHHHHHHHHHHHH',{demo:true,bpm:60}),
+    RH('A full groove: kick, hat, snare, hat.','K.H.S.H.K.H.S.H.',{demo:true,bpm:70})]),
+  L('t1.4','Off-beats',0,'Hits <b>between</b> the beats, on the “&”, make a rhythm lean and bounce. That’s <b>syncopation</b>.',PADS,[
+    RH('Hi-hat only on the <b>&</b>s: between the clicks.','..H...H...H...H.',{demo:true}),
+    RH('A kick that skips ahead.','K.....K.K.......',{demo:true}),
+    RH('Kick, snare and a pushed kick.','K...S..KK...S...',{demo:true})]),
+  L('t1.5','Call and response',0,'I play a beat, you play it back. Listen hard: no glowing pads this time. Tap <b>Hear it</b> to listen again.',PADS,[
+    RH('Copy this beat.','K...S...K...S...',{demo:true,cue:false}),
+    RH('Copy this one.','K.K.S...K.K.S...',{demo:true,cue:false}),
+    RH('And this one.','K...S..K..K.S...',{demo:true,cue:false,bpm:75})]),
+  /* 2 · Note length and rests */
+  L('t2.1','Hold it',1,'A note has a <b>length</b>. Press the key on the glow and <b>keep holding</b> while it fills, then let go. A <b>whole note</b> lasts 4 beats, a <b>half</b> 2, a <b>quarter</b> 1.',KEYS,[
+    HD('A <b>whole note</b>: hold C for all 4 beats.','x---------------',{demo:true}),
+    HD('Two <b>half notes</b>: 2 beats each.','x-------x-------',{demo:true}),
+    HD('Four <b>quarter notes</b>: 1 beat each.','x---x---x---x---',{demo:true})]),
+  L('t2.2','Rests',1,'Silence counts too. A <b>rest</b> is a beat where you don’t play. Don’t tap during the gaps in the strip.',KEYS,[
+    RH('Play, play, rest, play.','x...x.......x...',{demo:true}),
+    RH('Play, rest, play, play.','x.......x...x...',{demo:true}),
+    RH('Start on a rest: wait for beat 2.','....x.......x...',{demo:true})]),
+  L('t2.3','Short and long',1,'Notes held to the next one flow together: <b>legato</b>. Notes cut short bounce: <b>staccato</b>. Same rhythm, different feel.',KEYS,[
+    HD('<b>Legato</b>: hold each note the full beat.','x---x---x---x---',{demo:true}),
+    RH('<b>Staccato</b>: tap each beat and let go right away.','x...x...x...x...',{demo:true}),
+    HD('Mix them: long, short, short, long.','x---x.x.x---x...',{demo:true})]),
+  L('t2.4','Read and play',1,'Now read the strip yourself: filled cells are notes, long bars are held, empty cells are rests. No demo, no glow.',KEYS,[
+    HD('Read and play.','x-------x---x---',{cue:false}),
+    HD('Read and play.','x---....x-------',{cue:false}),
+    HD('Read and play.','x.x.x---x-------',{cue:false})]),
+  /* 3 · Solfège */
+  L('t3.1','Do Re Mi',2,'The seven notes of the scale have singing names: <b>Do Re Mi Fa Sol La Si</b>, then <b>Do</b> again. The keys show them now.',SO,[
+    N('Play <b>Re</b>.','D'),N('Play <b>Mi</b>.','E'),N('Play <b>Sol</b>.','G'),N('Play <b>Fa</b>.','F'),N('Play <b>La</b>.','A'),N('Play <b>Si</b>.','B'),N('Play the high <b>Do</b>.',"C'")]),
+  L('t3.2','Echo',2,'Watch and listen, then play it back. Sing along if you like: Do, Mi, Sol…',SO,[
+    N('Echo: Do Mi Sol.','C E G',{demo:'show'}),N('Echo this.','G F E',{demo:'show'}),N('Echo this.','C D E C',{demo:'show'}),N('Echo this.','E D C',{demo:'show'}),N('Echo this.','G A G E',{demo:'show'})]),
+  L('t3.3','Movable Do',2,'Do isn’t stuck on C. Move it and the whole scale follows. Here <b>Do is G</b>: Si lands on the black key F♯.',{...SO,base:55,doPc:7},[
+    N('Play Do Mi Sol, starting on G.',"G B D'",{guide:'next'}),N('Play Do Re Mi Do.','G A B G'),N('Play Sol Fa Mi.',"D' C' B"),N('Play Do Si Do, up high.',"G' F#' G'",{ok:'That Si was F♯: the black key the scale needs.'})]),
+  L('t3.4','Dictation',2,'Now by ear: the lights stay dark. A low hum plays Do the whole time to help you.',{...SO,drone:48},[
+    N('Which note is this?','E',{demo:'hide'}),N('Which note is this?','G',{demo:'hide'}),N('Which note is this?','D',{demo:'hide'}),N('Play back this tune.','C D E',{demo:'hide'}),N('Play back this tune.','G E C',{demo:'hide'})]),
+  /* 4 · Scales */
+  L('t4.1','Half and whole steps',3,'Two neighbouring keys, black or white, are a <b>half step</b> apart. Skip one key and it’s a <b>whole step</b>. The start key glows.',NM,[
+    N('From E, go up a <b>half step</b>.','E F',{guide:['E']}),N('From C, go up a <b>whole step</b>.','C D',{guide:['C']}),N('From F, go up a <b>half step</b>.','F F#',{guide:['F']}),
+    N('From E, go up a <b>whole step</b>.','E F#',{guide:['E']}),N('From B, go up a <b>half step</b>.',"B C'",{guide:['B']}),N('From A, go <b>down</b> a whole step.','A G',{guide:['A']})]),
+  L('t4.2','The major scale',3,'A <b>scale</b> is a ladder of steps. Major goes: whole, whole, <b>half</b>, whole, whole, whole, <b>half</b>. From C it’s all white keys.',NM,[
+    N('Play the C major scale, C to C.',"C D E F G A B C'",{guide:'next'}),N('Now from memory.',"C D E F G A B C'")]),
+  L('t4.3','Major from G',3,'Start on G and keep the same step pattern. To fit it, one black key joins in: <b>F♯</b>.',{...NM,base:55},[
+    N('Play G major, G to G.',"G A B C' D' E' F#' G'",{guide:'next'}),N('Now from memory.',"G A B C' D' E' F#' G'")]),
+  L('t4.4','The minor scale',3,'The <b>natural minor</b> goes whole, <b>half</b>, whole, whole, <b>half</b>, whole, whole. From A it’s all white keys, and it sounds darker.',{...NM,base:57},[
+    N('Play A minor, A to A.',"A B C' D' E' F' G' A'",{guide:'next'}),N('Now C minor: three black keys join.',"C D Eb F G Ab Bb C'",{guide:'next',base:48})]),
+  L('t4.5','Missing note',3,'I play a scale with one note left out. Play the <b>missing note</b>.',NM,[
+    N('C major, one note missing. Which?','F',{demo:'hide',play:"C D E G A B C'"}),N('C major again. Which is missing?','B',{demo:'hide',play:"C D E F G A C'"}),
+    N('G major. Which is missing?',"F#'",{demo:'hide',base:55,play:"G A B C' D' E' G'"})]),
+  /* 5 · Chords */
+  L('t5.1','Stack thirds',4,'A <b>chord</b> is notes played together. Take a note, skip one, take one, skip one, take one: <b>root, third, fifth</b>. Press them together or one by one.',NM,[
+    C3('Play <b>C major</b>: C E G.','C E G',{guide:'all'}),C3('Play <b>F major</b>: F A C.',"F A C'",{guide:'all'}),C3('Play <b>G major</b>: G B D.',"G B D'",{guide:'all'}),C3('Play <b>C major</b> without help.','C E G')]),
+  L('t5.2','Major or minor',4,'Lower the middle note of a major chord by a half step and it turns <b>minor</b>: darker, sadder.',NM,[
+    C3('Play <b>C minor</b>: C E♭ G.','C Eb G',{guide:'all'}),C3('Play <b>A minor</b>: A C E.',"A C' E'",{guide:'all'}),
+    N('Hear this chord, then play its <b>middle note</b>.','E',{demo:'hide',play:'C E G',together:1,ok:'E: a bright <b>major</b> chord.'}),
+    N('Hear this chord, then play its <b>middle note</b>.','Eb',{demo:'hide',play:'C Eb G',together:1,ok:'E♭: a dark <b>minor</b> chord.'}),
+    N('Hear this chord, then play its <b>middle note</b>.','A',{demo:'hide',play:"F A C'",together:1,ok:'A: F <b>major</b>.'}),
+    N('Hear this chord, then play its <b>middle note</b>.','F',{demo:'hide',play:'D F A',together:1,ok:'F: D <b>minor</b>.'})]),
+  L('t5.3','Chords from the scale',4,'Stack thirds on every note of C major and you get its family of chords. Some come out major, some minor.',NM,[
+    C3('Play <b>D minor</b>: D F A.','D F A',{guide:'all'}),C3('Play <b>E minor</b>: E G B.','E G B',{guide:'all'}),C3('Play <b>F major</b>.',"F A C'"),C3('Play <b>G major</b>.',"G B D'"),C3('Play <b>A minor</b>.',"A C' E'")]),
+  L('t5.4','A progression',4,'Chords in a row make a <b>progression</b>. C, G, Am, F is in thousands of songs.',NM,[
+    C3('1: <b>C</b>.','C E G',{guide:'all'}),C3('5: <b>G</b>.',"G B D'",{guide:'all'}),C3('6: <b>A minor</b>.',"A C' E'",{guide:'all'}),C3('4: <b>F</b>.',"F A C'",{guide:'all'}),
+    C3('Again without help: <b>C</b>.','C E G'),C3('<b>G</b>.',"G B D'"),C3('<b>A minor</b>.',"A C' E'"),C3('<b>F</b>.',"F A C'")]),
+  L('t5.5','Inversions',4,'Same notes, different order: an <b>inversion</b>. Players use them so chords move only a little between each other.',NM,[
+    C3('<b>C</b> in root position: C E G.','C E G',{guide:'all'}),C3('<b>F</b> with C at the bottom: C F A.','C F A',{guide:'all',ok:'Only two fingers moved from C!'}),C3('<b>G</b> with D at the bottom: D G B.','D G B',{guide:'all',ok:'Smooth: C to F to G with tiny moves.'})]),
+  /* 6 · Pentatonic */
+  L('t6.1','Black keys only',5,'The five black keys form a <b>pentatonic</b> scale: five notes with no clashes. Every note sounds good over the hum.',{...NM,only:[1,3,6,8,10],drone:54},[
+    JAM('Play anything you like on the <b>black keys</b>.',{n:16})]),
+  L('t6.2','Major pentatonic',5,'Take the major scale and drop its 4th and 7th: <b>C D E G A</b>. That’s the <b>major pentatonic</b>, bright and folky.',NM,[
+    N('Play C major pentatonic up to high C.',"C D E G A C'",{guide:'next'}),JAM('Now jam on just those notes.',{n:16,only:[0,2,4,7,9],drone:48,y:22})]),
+  L('t6.3','Minor pentatonic',5,'Same five keys, but start from <b>A</b>: A C D E G. That’s the <b>minor pentatonic</b>, the sound of blues and rock solos.',{...NM,base:57},[
+    N('Play A minor pentatonic up to high A.',"A C' D' E' G' A'",{guide:'next'}),JAM('Jam over the A hum.',{n:16,only:[9,0,2,4,7],drone:57})]),
+  L('t6.4','Licks',5,'Short phrases are called <b>licks</b>. Copy these, then make up your own.',{...NM,base:57,only:[9,0,2,4,7],drone:57},[
+    N('Copy this lick.',"A C' D'",{demo:'show'}),N('Copy this one.',"E' D' C' A",{demo:'show'}),N('And this one.',"G' E' D' C' A",{demo:'show'}),N('Run up the scale.',"A C' D' E' G' A'",{demo:'show'}),JAM('Your turn: make up licks.',{n:24})]),
+  /* 7 · Modes */
+  L('t7.1','Same keys, new home',6,'Play the white keys from a different note and you get a <b>mode</b>. The hum marks home. From D it’s <b>Dorian</b>.',{...NM,base:50,drone:50},[
+    N('<b>Dorian</b>: white keys from D to D.',"D E F G A B C' D'",{guide:'next'}),
+    N('<b>Phrygian</b>: white keys from E to E.',"E F G A B C' D' E'",{guide:'next',base:52,drone:52}),
+    N('<b>Lydian</b>: white keys from F to F.',"F G A B C' D' E' F'",{guide:'next',base:53,drone:53})]),
+  L('t7.2','Colour notes',6,'Each mode has a <b>colour note</b> that gives it its flavour. Echo these short phrases and listen for it.',NM,[
+    N('<b>Dorian</b>: a minor sound with a bright 6th (B).','D F A B A',{demo:'show',base:50,drone:50}),
+    N('<b>Lydian</b>: a major sound with a dreamy raised 4th (B).',"F A B C'",{demo:'show',base:53,drone:53}),
+    N('<b>Mixolydian</b>: a major sound with a bluesy flat 7th (F).',"G B D' F'",{demo:'show',base:55,drone:55}),
+    N('<b>Phrygian</b>: a dark half step above home (F).','E F E',{demo:'show',base:52,drone:52}),
+    N('<b>Aeolian</b>, plain minor: its sad flat 6th (F).',"A C' E' F' E'",{demo:'show',base:57,drone:57}),
+    N('<b>Locrian</b>: its unstable flat 5th (F).',"B D' F'",{demo:'show',base:59,drone:59})]),
+  L('t7.3','Bright to dark',6,'All seven modes can share one home note. Over a C hum, from brightest to darkest:',{...NM,drone:48},[
+    N('<b>Lydian</b>, brightest: C E F♯ G.','C E F# G',{demo:'show'}),N('<b>Ionian</b> (major): C E F G.','C E F G',{demo:'show'}),N('<b>Mixolydian</b>: C E G B♭.','C E G Bb',{demo:'show'}),
+    N('<b>Dorian</b>: C E♭ G A.','C Eb G A',{demo:'show'}),N('<b>Aeolian</b> (minor): C E♭ G A♭.','C Eb G Ab',{demo:'show'}),N('<b>Phrygian</b>, darkest: C D♭ E♭ C.','C Db Eb C',{demo:'show'})]),
+  L('t7.4','Name the mode',6,'I play a scale over the C hum with <b>one note changed</b>. Find it and play it.',{...NM,drone:48},[
+    N('C major with one note raised. Which?','F#',{demo:'hide',play:"C D E F# G A B C'",ok:'The raised 4th: that’s <b>Lydian</b>.'}),
+    N('C major with one note lowered. Which?','Bb',{demo:'hide',play:"C D E F G A Bb C'",ok:'The flat 7th: that’s <b>Mixolydian</b>.'}),
+    N('C minor with one note raised. Which?','A',{demo:'hide',play:"C D Eb F G A Bb C'",ok:'The raised 6th: that’s <b>Dorian</b>.'}),
+    N('C minor with one note lowered. Which?','Db',{demo:'hide',play:"C Db Eb F G Ab Bb C'",ok:'The flat 2nd: that’s <b>Phrygian</b>.'})])];
+ CH.push({id:'theory',n:'Music theory',d:'Learn by playing: rhythm, note length, solfège, scales, chords, pentatonic and modes, all on the controller.',ic:'theory',free:true,
+  topics:[{id:'tr',n:'Rhythm',d:'Feel the pulse, the backbeat, eighths, sixteenths and off-beats on the pads.',ic:'drums'},
+   {id:'tl',n:'Note length & rests',d:'Hold notes for their length, wait through rests, play legato and staccato.',ic:'keys'},
+   {id:'ts',n:'Solfège',d:'Do Re Mi: name, echo and hear the notes of the scale.',ic:'theory'},
+   {id:'tsc',n:'Scales',d:'Half and whole steps, major and minor scales.',ic:'theory'},
+   {id:'tc',n:'Chords',d:'Build major and minor chords, the chords of a key, a progression and inversions.',ic:'keys'},
+   {id:'tp',n:'Pentatonic',d:'Five notes that always fit: black keys, major and minor pentatonic, licks.',ic:'keys'},
+   {id:'tm',n:'Modes',d:'Dorian, Phrygian, Lydian and friends: the same keys from a new home.',ic:'theory'}],nodes});}
+
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
 const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
-const BLOCK=st=>['demand','listen','check','quiz','sound'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
+const BLOCK=st=>['demand','listen','check','quiz','sound','drill'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
 
 /* ---------- progress ---------- */
 const PKEY='reger.learn';let P={done:{},last:null,all:false,info:false};try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
 if(/[?&]learn=dev\b/.test(location.search)){P.all=true;P.info=true}
 const chDone=c=>c.nodes.every(n=>P.done[n.id]);
-const chOpen=ci=>P.all||ci===0||chDone(CH[ci-1]);
-const nOpen=(ci,ni)=>P.all||(chOpen(ci)&&(ni===0||!!P.done[CH[ci].nodes[ni-1].id]));
+const chOpen=ci=>P.all||ci===0||!!CH[ci].free||chDone(CH[ci-1]);
+/* a free chapter opens the first lesson of every topic */
+const nOpen=(ci,ni)=>P.all||(chOpen(ci)&&(ni===0||!!P.done[CH[ci].nodes[ni-1].id]||(!!CH[ci].free&&CH[ci].nodes[ni].tp!==CH[ci].nodes[ni-1].tp)));
 const resumeIdx=ci=>{const c=CH[ci],i=c.nodes.findIndex(n=>!P.done[n.id]);if(i>=0)return i;const l=c.nodes.findIndex(n=>n.id===P.last);return l>=0?l:0};
 
 /* ---------- targets: lessons name things, these find them on screen ---------- */
@@ -538,8 +753,9 @@ function gate(e){if(!GATE&&!RUN){OKP.clear();okMouse=false;return}if(!e.isTruste
   if(ty==='pointerup'&&OKP.has(e.pointerId)){OKP.delete(e.pointerId);return}
   if(ty==='mouseup'&&okMouse){okMouse=false;return}
   if(RUN&&/^(wheel|keydown|keyup|gesturestart|gesturechange|gestureend)$/.test(ty)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+  if(RUN&&RUN.ctlOK&&t.closest&&t.closest('#ctl .wk,#ctl .bk,#ctl .pad')){if(ty==='pointerdown')OKP.add(e.pointerId);return}
   /* one finger at a time: a second finger (pinch or two-finger zoom) is never allowed */
-  if(RUN&&(ty==='pointerdown'&&OKP.size||ty==='touchstart'&&e.touches&&e.touches.length>1)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+  if(RUN&&(ty==='pointerdown'&&OKP.size||ty==='touchstart'&&e.touches&&e.touches.length>1&&!(RUN.ctlOK&&t.closest&&t.closest('#ctl')))){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
   const ok=()=>{if(ty==='pointerdown')OKP.add(e.pointerId);if(ty==='mousedown')okMouse=true};
   if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend')){ok();return}
   if(GATE&&GATE.els().some(x=>has(x,t))){if(ty==='pointerdown')GATE.hit=true;ok();return}
@@ -588,6 +804,7 @@ async function step(me,st,fast){live(me);
     case'clear':clearL(st.what||'all');break;
     case'wait':if(!fast)await sleep(st.ms||(st.bars||1)*4*60000/R.S.bpm);break;
     case'sound':if(!fast){await sleep(150);await playNotes(st)}break;
+    case'drill':await drill(me,st,fast,CH[me.ci].nodes[me.ni]);break;
     case'quiz':{if(fast)break;FACE.base=st.face||'squint';let Q=null,qs=st.q,opts=st.o,ans=st.a;if(st.ear){const E=R.EAR()[st.ear];Q=E.gen();qs=E.q;opts=E.o;ans=Q.a}
       const play=Q?()=>R.earPlay(Q.seq):null;
       bub({text:`<p class="lq">${qs}</p>`+(play?'<button class="lplayq">▶ Play</button>':'')+`<div class="lopts">${opts.map((o,j)=>`<button data-qo="${j}">${o}</button>`).join('')}</div>`,at:st.at});
@@ -620,9 +837,9 @@ async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d
 function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
 function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;lg();GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+async function leave(){RUN=null;lg();exReset();GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();SANDBOX=null;
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();SANDBOX=null;
   ov.querySelector('.lend').hidden=true;ov.classList.remove('sandbox');clearL();ov.querySelector('.lht b').textContent=`${ni+1} · ${node.n}`;P.last=node.id;saveP();
   try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;hud(me,node);await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;lg();throw e}
@@ -639,8 +856,9 @@ function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').styl
 function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
-ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr')){TY.finish();return}const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
-  if(b.classList.contains('lfwd')){stepFwd()}
+ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr,.lcont,.lhear')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear'))TY.finish();const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
+  if(b.classList.contains('lfwd')||b.classList.contains('lcont')){stepFwd()}
+  else if(b.classList.contains('lhear')){RUN&&RUN.hear&&RUN.hear()}
   else if(b.classList.contains('lprev')){stepBack()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
@@ -685,7 +903,7 @@ const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do
   case'highlight':return list(st.el).map(s).join(', ');case'keys':return'keys '+list(st.ms).join(', ');case'pads':return'pads '+list(st.is).join(', ');
   case'gesture':return`${st.g} on ${s(st.el||`${st.x}%, ${st.y}%`)}${st.to?' → '+s(st.to):''}`;case'transport':return st.play?'play':'stop';
   case'demand':return`tap ${list(st.el).map(s).join(', ')}${st.until?' · until done':''}`;case'listen':return st.seq.map(m=>s(m.key||m.m||m.i||m.t)).join(' → ')+(st.strict?' · in order':'');
-  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
+  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.items.length} exercise${st.items.length>1?'s':''} on the ${st.on||'keys'}: `+st.items.map(x=>x.k).join(', ');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
 function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
   <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="info" aria-pressed="${!!P.info}">Show step info</button><button class="ld" data-lt="reset">Reset progress</button></div>
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects. Opening one keeps your canvas safe: it comes back when you leave.</p>

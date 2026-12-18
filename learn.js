@@ -224,7 +224,8 @@ function untimedTry(ctx){const {it,me,g}=ctx,want=it.ms||[],match=(a,b)=>it.pcm?
       if(it.k==='chord'){const j=want.findIndex((w,j)=>!got.has(j)&&match(d.m,w));if(j>=0){got.add(j);flashE(el,'lok');guide();if(got.size>=want.length)setTimeout(()=>F({ok:true}),350)}
         else if(!want.some(w=>match(d.m,w))){flashE(el,'lno');F({ok:false,why:`${labOf(g,d.m)} isn’t in this chord.`})}return}
       if(match(d.m,want[k])){flashE(el,'lok');k++;guide();if(k>=want.length)setTimeout(()=>F({ok:true}),300)}
-      else{flashE(el,'lno');F({ok:false,why:`You played ${labOf(g,d.m)}${want.length>1?`, but note ${k+1} is ${labOf(g,want[k])}`:''}.`})}};
+      else{flashE(el,'lno');const w=want[k],oct=labOf(g,d.m)===labOf(g,w),nth=want.length>1?`note ${k+1}`:'it';
+        F({ok:false,why:oct?`You played ${labOf(g,d.m)} an octave too ${d.m<w?'low':'high'}: ${nth} is the ${d.m<w?'higher':'lower'} ${labOf(g,w)}.`:`You played ${labOf(g,d.m)}${want.length>1?`, but note ${k+1} is ${labOf(g,w)}`:''}.`})}};
     addEventListener('reger',ctx.listen)})}
 async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,it,g,timers:[],nodes:[],raf:0,listen:null,busy:false};
   const stopAll=()=>{ctx.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});ctx.timers=[];ctx.nodes.forEach(o=>{try{o.stop()}catch(e){}});ctx.nodes=[];cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}};
@@ -415,7 +416,7 @@ CH.push(
     N('Play <b>Re</b>.','D'),N('Play <b>Mi</b>.','E'),N('Play <b>Sol</b>.','G'),N('Play <b>Fa</b>.','F'),N('Play <b>La</b>.','A'),N('Play <b>Si</b>.','B'),N('Play the high <b>Do</b>.',"C'")]),
   L('t3.2','Echo',2,'Watch and listen, then play it back. Sing along if you like: Do, Mi, Sol…',SO,[
     N('Echo: Do Mi Sol.','C E G',{demo:'show'}),N('Echo this.','G F E',{demo:'show'}),N('Echo this.','C D E C',{demo:'show'}),N('Echo this.','E D C',{demo:'show'}),N('Echo this.','G A G E',{demo:'show'})]),
-  L('t3.3','Movable Do',2,'Do isn’t stuck on C. Move it and the whole scale follows. Here <b>Do is G</b>: Si lands on the black key F♯.',{...SO,base:55,doPc:7},[
+  L('t3.3','Movable Do',2,'Do isn’t stuck on C. Move it and the whole scale follows. The keyboard stays the same, but now <b>Do is G</b>: follow the new labels. Si lands on the black key F♯.',{...SO,doPc:7},[
     N('Play Do Mi Sol, starting on G.',"G B D'",{guide:'next'}),N('Play Do Re Mi Do.','G A B G'),N('Play Sol Fa Mi.',"D' C' B"),N('Play Do Si Do, up high.',"G' F#' G'",{ok:'That Si was F♯: the black key the scale needs.'})]),
   L('t3.4','Dictation',2,'Now by ear: the lights stay dark. A low hum plays Do the whole time to help you.',{...SO,drone:48},[
     N('Which note is this?','E',{demo:'hide'}),N('Which note is this?','G',{demo:'hide'}),N('Which note is this?','D',{demo:'hide'}),N('Play back this tune.','C D E',{demo:'hide'}),N('Play back this tune.','G E C',{demo:'hide'})]),
@@ -425,13 +426,13 @@ CH.push(
     N('From E, go up a <b>whole step</b>.','E F#',{guide:['E']}),N('From B, go up a <b>half step</b>.',"B C'",{guide:['B']}),N('From A, go <b>down</b> a whole step.','A G',{guide:['A']})]),
   L('t4.2','The major scale',3,'A <b>scale</b> is a ladder of steps. Major goes: whole, whole, <b>half</b>, whole, whole, whole, <b>half</b>. From C it’s all white keys.',NM,[
     N('Play the C major scale, C to C.',"C D E F G A B C'",{guide:'next'}),N('Now from memory.',"C D E F G A B C'")]),
-  L('t4.3','Major from G',3,'Start on G and keep the same step pattern. To fit it, one black key joins in: <b>F♯</b>.',{...NM,base:55},[
+  L('t4.3','Major from G',3,'Start on G and keep the same step pattern. To fit it, one black key joins in: <b>F♯</b>.',{...NM},[
     N('Play G major, G to G.',"G A B C' D' E' F#' G'",{guide:'next'}),N('Now from memory.',"G A B C' D' E' F#' G'")]),
-  L('t4.4','The minor scale',3,'The <b>natural minor</b> goes whole, <b>half</b>, whole, whole, <b>half</b>, whole, whole. From A it’s all white keys, and it sounds darker.',{...NM,base:57},[
-    N('Play A minor, A to A.',"A B C' D' E' F' G' A'",{guide:'next'}),N('Now C minor: three black keys join.',"C D Eb F G Ab Bb C'",{guide:'next',base:48})]),
+  L('t4.4','The minor scale',3,'The <b>natural minor</b> goes whole, <b>half</b>, whole, whole, <b>half</b>, whole, whole. From A it’s all white keys, and it sounds darker.',{...NM},[
+    N('Play A minor, A to A.',"A B C' D' E' F' G' A'",{guide:'next'}),N('Now C minor: three black keys join.',"C D Eb F G Ab Bb C'",{guide:'next'})]),
   L('t4.5','Missing note',3,'I play a scale with one note left out. Play the <b>missing note</b>.',NM,[
     N('C major, one note missing. Which?','F',{demo:'hide',play:"C D E G A B C'"}),N('C major again. Which is missing?','B',{demo:'hide',play:"C D E F G A C'"}),
-    N('G major. Which is missing?',"F#'",{demo:'hide',base:55,play:"G A B C' D' E' G'"})]),
+    N('G major. Which is missing?',"F#'",{demo:'hide',play:"G A B C' D' E' G'"})]),
   /* 5 · Chords */
   L('t5.1','Stack thirds',4,'A <b>chord</b> is notes played together. Take a note, skip one, take one, skip one, take one: <b>root, third, fifth</b>. Press them together or one by one.',NM,[
     C3('Play <b>C major</b>: C E G.','C E G',{guide:'all'}),C3('Play <b>F major</b>: F A C.',"F A C'",{guide:'all'}),C3('Play <b>G major</b>: G B D.',"G B D'",{guide:'all'}),C3('Play <b>C major</b> without help.','C E G')]),
@@ -453,22 +454,22 @@ CH.push(
     JAM('Play anything you like on the <b>black keys</b>.',{n:16})]),
   L('t6.2','Major pentatonic',5,'Take the major scale and drop its 4th and 7th: <b>C D E G A</b>. That’s the <b>major pentatonic</b>, bright and folky.',NM,[
     N('Play C major pentatonic up to high C.',"C D E G A C'",{guide:'next'}),JAM('Now jam on just those notes.',{n:16,only:[0,2,4,7,9],drone:48,y:22})]),
-  L('t6.3','Minor pentatonic',5,'Same five keys, but start from <b>A</b>: A C D E G. That’s the <b>minor pentatonic</b>, the sound of blues and rock solos.',{...NM,base:57},[
+  L('t6.3','Minor pentatonic',5,'Same five keys, but start from <b>A</b>: A C D E G. That’s the <b>minor pentatonic</b>, the sound of blues and rock solos.',{...NM},[
     N('Play A minor pentatonic up to high A.',"A C' D' E' G' A'",{guide:'next'}),JAM('Jam over the A hum.',{n:16,only:[9,0,2,4,7],drone:57})]),
-  L('t6.4','Licks',5,'Short phrases are called <b>licks</b>. Copy these, then make up your own.',{...NM,base:57,only:[9,0,2,4,7],drone:57},[
+  L('t6.4','Licks',5,'Short phrases are called <b>licks</b>. Copy these, then make up your own.',{...NM,only:[9,0,2,4,7],drone:57},[
     N('Copy this lick.',"A C' D'",{demo:'show'}),N('Copy this one.',"E' D' C' A",{demo:'show'}),N('And this one.',"G' E' D' C' A",{demo:'show'}),N('Run up the scale.',"A C' D' E' G' A'",{demo:'show'}),JAM('Your turn: make up licks.',{n:24})]),
   /* 7 · Modes */
-  L('t7.1','Same keys, new home',6,'Play the white keys from a different note and you get a <b>mode</b>. The hum marks home. From D it’s <b>Dorian</b>.',{...NM,base:50,drone:50},[
+  L('t7.1','Same keys, new home',6,'Play the white keys from a different note and you get a <b>mode</b>. The hum marks home. From D it’s <b>Dorian</b>.',{...NM,drone:50},[
     N('<b>Dorian</b>: white keys from D to D.',"D E F G A B C' D'",{guide:'next'}),
-    N('<b>Phrygian</b>: white keys from E to E.',"E F G A B C' D' E'",{guide:'next',base:52,drone:52}),
-    N('<b>Lydian</b>: white keys from F to F.',"F G A B C' D' E' F'",{guide:'next',base:53,drone:53})]),
+    N('<b>Phrygian</b>: white keys from E to E.',"E F G A B C' D' E'",{guide:'next',drone:52}),
+    N('<b>Lydian</b>: white keys from F to F.',"F G A B C' D' E' F'",{guide:'next',drone:53})]),
   L('t7.2','Colour notes',6,'Each mode has a <b>colour note</b> that gives it its flavour. Echo these short phrases and listen for it.',NM,[
-    N('<b>Dorian</b>: a minor sound with a bright 6th (B).','D F A B A',{demo:'show',base:50,drone:50}),
-    N('<b>Lydian</b>: a major sound with a dreamy raised 4th (B).',"F A B C'",{demo:'show',base:53,drone:53}),
-    N('<b>Mixolydian</b>: a major sound with a bluesy flat 7th (F).',"G B D' F'",{demo:'show',base:55,drone:55}),
-    N('<b>Phrygian</b>: a dark half step above home (F).','E F E',{demo:'show',base:52,drone:52}),
-    N('<b>Aeolian</b>, plain minor: its sad flat 6th (F).',"A C' E' F' E'",{demo:'show',base:57,drone:57}),
-    N('<b>Locrian</b>: its unstable flat 5th (F).',"B D' F'",{demo:'show',base:59,drone:59})]),
+    N('<b>Dorian</b>: a minor sound with a bright 6th (B).','D F A B A',{demo:'show',drone:50}),
+    N('<b>Lydian</b>: a major sound with a dreamy raised 4th (B).',"F A B C'",{demo:'show',drone:53}),
+    N('<b>Mixolydian</b>: a major sound with a bluesy flat 7th (F).',"G B D' F'",{demo:'show',drone:55}),
+    N('<b>Phrygian</b>: a dark half step above home (F).','E F E',{demo:'show',drone:52}),
+    N('<b>Aeolian</b>, plain minor: its sad flat 6th (F).',"A C' E' F' E'",{demo:'show',drone:57}),
+    N('<b>Locrian</b>: its unstable flat 5th (F).',"B D' F'",{demo:'show',drone:59})]),
   L('t7.3','Bright to dark',6,'All seven modes can share one home note. Over a C hum, from brightest to darkest:',{...NM,drone:48},[
     N('<b>Lydian</b>, brightest: C E F♯ G.','C E F# G',{demo:'show'}),N('<b>Ionian</b> (major): C E F G.','C E F G',{demo:'show'}),N('<b>Mixolydian</b>: C E G B♭.','C E G Bb',{demo:'show'}),
     N('<b>Dorian</b>: C E♭ G A.','C Eb G A',{demo:'show'}),N('<b>Aeolian</b> (minor): C E♭ G A♭.','C Eb G Ab',{demo:'show'}),N('<b>Phrygian</b>, darkest: C D♭ E♭ C.','C Db Eb C',{demo:'show'})]),

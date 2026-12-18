@@ -299,6 +299,7 @@ body.lin .nc,body:not(.lin) .nl{display:none}
       <button class="rb" id="edPrev" aria-label="Previous drum">‹</button>
       <h2 id="edName">Kick<small>4 bars</small></h2>
       <button class="rb" id="edNext" aria-label="Next drum">›</button>
+      <button class="rb bsolo" id="edSolo" aria-label="Solo this drum" aria-pressed="false">S</button>
       <button class="rb" id="edClose" aria-label="Close">✕</button>
     </div>
     <div class="tabs top" role="tablist" aria-label="Page"><button role="tab" data-t="pat">Clip</button><button role="tab" data-t="snd">Device</button></div>
@@ -792,7 +793,7 @@ body[data-pg=snd] .edh .cset{visibility:hidden}
 </style>
 <style>
 .hring{position:absolute;inset:-7px;width:calc(100% + 14px);height:calc(100% + 14px);pointer-events:none;transform:rotate(-90deg);overflow:visible}.hring circle{fill:none;stroke:var(--sc,var(--c,#e9e7e2));stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:hring .22s linear forwards}@keyframes hring{to{stroke-dashoffset:0}}.rdy>.hring{animation:lrok .25s ease-out}@keyframes lrok{50%{transform:rotate(-90deg) scale(1.12)}}.rdy>.hring circle{stroke-dashoffset:0}
-#bed .edh .bsolo{font:700 15px var(--mono)}#bed .edh .bsolo.on{background:#ffc93d;color:#000;border-color:#ffc93d}
+.edh .bsolo{font:700 15px var(--mono);order:-1}.edh .bsolo.on{background:#ffc93d;color:#000;border-color:#ffc93d}
 .bbar .pen.on{background:#e9e7e2;color:#000;border-color:#e9e7e2}
 body[data-pg=snd] .bbar .pen{visibility:hidden}
 .pgv,.kv{overflow:hidden;position:relative}
@@ -807,7 +808,7 @@ body[data-pg=snd] .bbar .pen{visibility:hidden}
 .pcard.open .chev{transform:rotate(45deg)}
 </style>
 <style>
-.edh .tbulb{flex:none}.edh .tbulb.none{visibility:hidden;pointer-events:none}
+.edh .tbulb{flex:none}.edh .tbulb.none{display:none}
 #tutc{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:45;max-width:520px;margin:0 auto;background:#15171b;border:1px solid #2e333a;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.6);padding:14px 16px 12px;animation:sheetUp .25s cubic-bezier(.2,.8,.2,1)}
 #tutc[hidden]{display:none}
 #tutc .tth{display:flex;align-items:center;gap:8px;color:#ffd75e}#tutc .tn{flex:1;font:600 12px var(--mono);color:var(--mute);letter-spacing:.06em}
@@ -1140,7 +1141,7 @@ function start(){audio();if(playing)return;playing=true;emit('play');tk=0;nt=ac.
 function stop(){if(playing)emit('stop');playing=false;sceneQ=null;setTimeout(()=>typeof renderScenes==='function'&&renderScenes());clearInterval(tm);cur=-1;vq=[];hq=[];uq=[];if(applyPend())refreshUI();uiPlay()}
 const toggle=()=>playing?stop():start();
 const IC={play:'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>'};
-function uiPlay(){{const bp=$('#bed .bbar .bplay');if(bp){bp.innerHTML=playing?BSTOP:BPLAY;bp.setAttribute('aria-label',playing?'Stop':'Play')}}$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
+function uiPlay(){document.querySelectorAll('.bbar .bplay').forEach(bp=>{bp.innerHTML=playing?BSTOP:BPLAY;bp.setAttribute('aria-label',playing?'Stop':'Play')});$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');$('#padT').textContent=playing?'■':'▶'}
 
 /* ---------- layout ---------- */
 const stage=$('#stage'),cv=$('#cv'),cx2=cv.getContext('2d'),nodesEl=$('#nodes'),subsEl=$('#subs'),master=$('#master');
@@ -1422,7 +1423,7 @@ $('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   const ns=Array(r*MAXB).fill(0),nc=Array(r*MAXB).fill(1);k.steps.forEach((v,i)=>{if(v){const j=Math.floor(i*r/k.res);if(v>ns[j]){ns[j]=v;nc[j]=k.chance[i]}}});k.res=r;k.steps=ns;k.chance=nc;buildTiles();save()});
 $('#mute').onclick=()=>reqToggle(trk(),'mute',subDef(edId).n);
 $('#clear').onclick=()=>{const k=trk();k.steps.fill(0);k.chance.fill(1);updD();save()};
-function openEd(id){edId=id;ed.hidden=false;fillCtl();applyView()}
+function openEd(id){edId=id;ed.hidden=false;fillCtl();applyView();soloUI()}
 function closeEd(){sheetOut(ed);edId=null;dCells=[];markSubs();if(view==='main'){const n=curNode;curNode=null;renderNodes();if(n&&n.type==='one')zoomOutOf(()=>S.nodes.includes(n)?pos(n):null,()=>{},false)}}
 $('#edClose').onclick=closeEd;
 const step=dir=>{const L=placedList(curNode).filter(d=>kindOf(d.id)==='drums'),i=L.findIndex(d=>d.id===edId);edId=L[(i+dir+L.length)%L.length].id;fillCtl();applyView()};
@@ -1435,7 +1436,7 @@ dial.addEventListener('pointermove',e=>{if(!paint)return;const i=idxAt(e);if(i>=
 const endPaint=()=>{if(paint){paint=null;save()}};dial.addEventListener('pointerup',endPaint);dial.addEventListener('pointercancel',endPaint);
 pad.addEventListener('click',toggle);
 function edFrame(prog){if(ed.hidden)return;
-  if(S.lin){const ph=$('#phD'),x=prog*16*dB()*S.zoom;if(ph){ph.style.left=x+'px';follow(ed.querySelector('#linD .lsc'),x)}const di=playing&&cur>=0?Math.floor(prog*dCells.length)%dCells.length:-1;if(di!==dNow){if(dCells[dNow])dCells[dNow].classList.remove('now');if(dCells[di])dCells[di].classList.add('now');dNow=di}}
+  if(S.lin){const ph=$('#phD'),x=prog*16*dB()*S.zoom;if(ph){ph.style.left=x+'px'}const di=playing&&cur>=0?Math.floor(prog*dCells.length)%dCells.length:-1;if(di!==dNow){if(dCells[dNow])dCells[dNow].classList.remove('now');if(dCells[di])dCells[di].classList.add('now');dNow=di}}
   needle.setAttribute('transform',`rotate(${prog*360} 200 200)`);
   const i=playing&&cur>=0?Math.floor(prog*tiles.length)%tiles.length:-1;
   if(i!==nowI){if(tiles[nowI])tiles[nowI].classList.remove('now');if(tiles[i])tiles[i].classList.add('now');nowI=i}}
@@ -1470,7 +1471,9 @@ $('#boct').onclick=e=>{const b=e.target.closest('button');if(!b)return;bN.oct=+b
 function openBass(node,id){bNode=node;bId=id;bN=node.kit[id];sel=null;bNow='';bed.hidden=false;bFill();applyView();soloUI()}
 function closeBass(){sheetOut(bed);const nn=bNode;bN=null;bNode=null;bId=null;bp=null;markSubs();if(view==='main'){curNode=null;renderNodes();if(nn&&nn.type==='one')zoomOutOf(()=>S.nodes.includes(nn)?pos(nn):null,()=>{},false)}}
 $('#bClose').onclick=closeBass;
-function soloUI(){const b=$('#bSolo');if(!b)return;const on=!!(bN&&bN.solo);b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)}
+const edT=()=>edId&&curNode&&curNode.kit?curNode.kit[edId]:null;
+function soloUI(){[['#bSolo',bN],['#edSolo',edT()]].forEach(([q,t])=>{const b=$(q);if(!b)return;const on=!!(t&&t.solo);b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)})}
+$('#edSolo').onclick=()=>{const t=edT();if(!t)return;t.solo=!t.solo;if(!t.solo)delete t.solo;soloUI();schedSpatial();save();toast(`${subDef(edId).n} ${t.solo?'soloed':'unsoloed'}`)};
 $('#bSolo').onclick=()=>{if(!bN)return;bN.solo=!bN.solo;if(!bN.solo)delete bN.solo;soloUI();schedSpatial();save();toast(`${subDef(bId).n} ${bN.solo?'soloed':'unsoloed'}`)};bpad.addEventListener('click',toggle);
 $('#bseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.v,old=bN.res;if(r===old)return;const f=r/old,N=r*MAXB;
   let ns=bN.notes.map(o=>({...o,s:Math.floor(o.s*f),len:Math.max(1,Math.round(o.len*f))})).sort((a,b)=>a.s-b.s);ns=ns.filter((o,i)=>!ns.slice(0,i).some(x=>x.s===o.s&&x.deg===o.deg));
@@ -1501,8 +1504,6 @@ function bFrame(prog){if(bed.hidden||!bN)return;$('#bneedle').setAttribute('tran
   if(S.lin){const ph=$('#phM'),x=prog*16*mB()*S.zoom;if(ph)ph.style.left=x+'px'}}  /* the instrument's clip stays where you scrolled it; only the needle moves */
 
 /* ---------- linear views (Ableton-style clip view) ---------- */
-let userT=0;['pointerdown','wheel','touchstart'].forEach(ev=>document.querySelectorAll('.lsc').forEach(el=>el.addEventListener(ev,()=>userT=performance.now(),{passive:true})));
-function follow(sc,x){if(!sc||!playing||lp||mp||vp||performance.now()-userT<3000)return;const v=sc.scrollLeft,w=sc.clientWidth-48;if(x<v||x>v+w-20)sc.scrollLeft=Math.max(0,x-20)}
 const rulerH=(B=4)=>Array.from({length:B},(_,b)=>b).map(b=>`<span style="left:${b*16*S.zoom}px">${b+1}</span>`).join('');
 function applyView(){document.body.dataset.pg=S.tab;document.body.classList.toggle('lin',!!S.lin);
   document.querySelectorAll('.vsw button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='l')===!!S.lin));
@@ -2684,9 +2685,9 @@ setTimeout(()=>{let ch=0;if(view==='main')S.nodes.forEach(n=>chainOf(S.fx,n.id,n
   const sp=cl.parentNode.querySelector(':scope>span[style*="width:44px"]');if(sp)sp.remove();
   cl.className='bcl';cl.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';bar.append(cl);
   const tb=sec.querySelector('.tabs.top');if(tb)bar.append(tb);sec.append(bar)});
-/* instrument Play/Stop: the same button as the controller's, right after Close */
+/* instrument and drum Play/Stop: the same button as the controller's, right after Close */
 const BPLAY='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',BSTOP='<svg viewBox="0 0 20 20" width="20" height="20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>';
-{const bp=document.createElement('button');bp.className='bcl bplay';bp.setAttribute('aria-label','Play');bp.onclick=toggle;$('#bClose').after(bp);uiPlay()}
+['#bClose','#edClose'].forEach(c=>{const bp=document.createElement('button');bp.className='bcl bplay';bp.setAttribute('aria-label','Play');bp.onclick=toggle;$(c).after(bp)});uiPlay()
 {const bar=$('#pres .bbar');if(bar){const nb=document.createElement('button');nb.className='ld pjnewb';nb.dataset.pn='1';nb.textContent='＋ New project';bar.append(nb);nb.onclick=()=>{if(pjTwoStep(nb,'pn'))newProject(PJBLANK,pjNextName())}}}
 window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
 Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{nodeLevel,ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});

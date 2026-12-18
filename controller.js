@@ -43,8 +43,8 @@ const HLS={'Scales':{'Major':[0,2,4,5,7,9,11],'Natural minor':[0,2,3,5,7,8,10],'
   'Modes':{'Ionian':[0,2,4,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Aeolian':[0,2,3,5,7,8,10],'Locrian':[0,1,3,5,6,8,10]},
   'Chords':{'Major chord':[0,4,7],'Minor chord':[0,3,7],'Diminished chord':[0,3,6],'Augmented chord':[0,4,8],'Sus2 chord':[0,2,7],'Sus4 chord':[0,5,7],'Dominant 7th chord':[0,4,7,10],'Major 7th chord':[0,4,7,11],'Minor 7th chord':[0,3,7,10],'Half-diminished chord':[0,3,6,10],'Add9 chord':[0,2,4,7],'Power chord':[0,7]}};
 const hlSet=n=>{for(const g in HLS)if(HLS[g][n])return HLS[g][n];return null};
-/* the pitch classes to light (none while a lesson drives the keyboard) */
-function hlNow(){const h=C().hl;if(!h||!hlSet(h.set)||LH.base!=null||LH.label)return null;return{root:h.root|0,pcs:new Set(hlSet(h.set).map(v=>(v+(h.root|0))%12))}}
+/* the pitch classes to light (none while a lesson drives the keyboard, unless the lesson sets its own: LH.hl) */
+function hlNow(){const h=LH.hl||C().hl;if(!h||!hlSet(h.set)||(!LH.hl&&(LH.base!=null||LH.label)))return null;return{root:h.root|0,pcs:new Set(hlSet(h.set).map(v=>(v+(h.root|0))%12))}}
 function hlSheet(){const h=C().hl||{root:0,set:''};
   spn.innerHTML=`<h3>Highlight keys</h3><div class="chlf"><label><span>Note</span><select class="chlr" aria-label="Note">${HLN.map((n,i)=>`<option value="${i}"${i===(h.root|0)?' selected':''}>${n}</option>`).join('')}</select></label>
   <label><span>Scale or chord</span><select class="chls" aria-label="Scale or chord"><option value=""${h.set?'':' selected'}>Off</option>${Object.entries(HLS).map(([g,L])=>`<optgroup label="${g}">${Object.keys(L).map(n=>`<option${n===h.set?' selected':''}>${n}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
@@ -103,7 +103,7 @@ function padList(){const ch=secCh('pads'),L=onCh(ch),F=full('pads'),b=F?0:C().ba
     if(ins){const k=ins.nd.kit[ins.key],m=midiOf(k,j);return{lab:nn(m),m,src:ins,ic:ins.key}}return{lab:'',off:1}})}
 /* keys */
 /* lessons can start the keyboard on a given note (LH.base), label keys their own way (LH.label) and leave only some keys playable (LH.only) */
-const LH={base:null,label:null,only:null};
+const LH={base:null,label:null,only:null,hl:null};
 function keyList(up){const base=(LH.base!=null?LH.base:12*(C().oct+1))+(up?12*Math.round((nKeys()-1)/12):0),ch=secCh('keys'),L=onCh(ch),ins=L.find(s=>!s.drum),k=ins&&ins.nd.kit[ins.key],sca=k?sc(k).map(v=>(v+k.key)%12):null;
   return Array.from({length:nKeys()},(_,i)=>{const m=base+i,bl=[1,3,6,8,10].includes(m%12);return{m,bl,out:!!(LH.only?!LH.only(m):C().lock&&sca&&!sca.includes(m%12))}})}
 const held=new Map();
@@ -164,5 +164,5 @@ function padSrc(){return onCh(secCh('pads')).find(s=>s.drum)}
 const lightEl=(e,ms)=>{if(!e)return;e.classList.add('lshow');clearTimeout(e._ls);e._ls=setTimeout(()=>e.classList.remove('lshow'),ms)};
 function demoKey(m,dur=.45,light=true){audio();const s=keySrc();if(s){const h=startNote(s,m,96);setTimeout(()=>endNote(h),dur*1000)}if(light)lightEl(el.querySelector(`.keys [data-m="${m}"]`),dur*1000)}
 function demoPad(key,light=true){audio();const s=padSrc();if(s){const k=Object.keys(s.nd.kit).find(x=>baseOf(x)===key);if(k)hit(s.nd,k,now(),100)}if(light){const d=DRUMS.find(x=>x.id===key);const ic=d&&[...el.querySelectorAll('.pad .pic')].find(x=>x.title===d.n);lightEl(ic&&ic.closest('.pad'),180)}}
-window.__ctl={openCtl,closeCtl,chans,render,demoKey,demoPad,lesson:o=>{Object.assign(LH,{base:null,label:null,only:null},o||{});if(!el.hidden)render()},setTab:t=>{C().tab=t;later();render()},setOct:o=>{C().oct=o;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
+window.__ctl={openCtl,closeCtl,chans,render,demoKey,demoPad,lesson:o=>{Object.assign(LH,{base:null,label:null,only:null,hl:null},o||{});if(!el.hidden)render()},setTab:t=>{C().tab=t;later();render()},setOct:o=>{C().oct=o;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
 })();

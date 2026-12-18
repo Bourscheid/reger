@@ -134,7 +134,7 @@ const beatName=at=>at%4===0?`beat ${at/4%4+1}`:at%4===2?`the “&” after beat 
 const labOf=(g,m)=>{const l=g('label'),d=g('doPc')||0;return l==='solf'?SOLF[pcOf(m-d)]:l==='deg'?DEGS[pcOf(m-d)]:NAMES[pcOf(m)]};
 function exSetup(g){const only=g('only'),lab=g('label'),d=g('doPc')||0;
   ctl().lesson({base:g('base')!=null?g('base'):nm('C'),label:lab==='solf'?m=>[0,2,4,5,7,9,11].includes(pcOf(m-d))?SOLF[pcOf(m-d)]:'':lab==='deg'?m=>DEGS[pcOf(m-d)]:lab==='none'?()=>'':null,
-    only:Array.isArray(only)?m=>only.includes(pcOf(m)):typeof only==='function'?only:null});drone(g('drone'))}
+    only:Array.isArray(only)?m=>only.includes(pcOf(m)):typeof only==='function'?only:null,hl:g('hl')||null});drone(g('drone'))}
 function exReset(){document.body.classList.remove('ldrill','ldrillp');try{ctl().lesson(null)}catch(e){}droneOff();clrMarks()}
 const abortable=(me,f)=>new Promise((res,rej)=>{const ab=setInterval(()=>{if(RUN!==me){clearInterval(ab);rej(ABORT)}},200);f(v=>{clearInterval(ab);res(v)})});
 /* play an answer: keys or pads light amber while they sound (or stay dark when hidden) */
@@ -202,7 +202,7 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
   await new Promise((res,rej)=>{me.next=()=>{me.wait=null;res()};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});
   if(ctx.finish)ctx.finish({});stopAll();clrMarks();return!!r.ok}
 async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}await nav('controller:'+(st.on||'keys'));document.body.classList.add('ldrill');document.body.classList.toggle('ldrillp',st.on==='pads');await sleep(200);me.ctlOK=true;
-  const q=st.items.map(x=>({...x}));let done=0;
+  const q=(st.gen?st.gen():st.items).map(x=>({...x}));let done=0;
   try{while(q.length){const it=q.shift();
       const ok=await exRun(me,st,it);if(!ok&&!it.again)q.push({...it,again:1});done++}}
   finally{me.ctlOK=false;exReset()}}
@@ -328,8 +328,36 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
    {id:'tp',n:'Pentatonic',d:'Five notes that always fit: black keys, major and minor pentatonic, licks.',ic:'keys'},
    {id:'tm',n:'Modes',d:'Dorian, Phrygian, Lydian and friends: the same keys from a new home.',ic:'theory'}],nodes});}
 
+/* ---------- Exercises: ten random chords, scales or modes on the controller keys, at three levels ----------
+   0 super easy: Sine names it, plays it and lights its keys with the key highlight (root green, the rest amber).
+   1 easy: names it and plays it, no lights. 2 normal: only the name. Chords take their notes in any order, scales and modes
+   go from the root up to the root; any octave counts. They live in their own chapter (ex), shown as cards below the chapters. */
+{const XC={'Major chord':['major','Major chords'],'Minor chord':['minor','Minor chords'],'Diminished chord':['dim','Diminished chords'],'Augmented chord':['aug','Augmented chords'],
+   'Sus2 chord':['sus2','Sus2 chords'],'Sus4 chord':['sus4','Sus4 chords'],'Dominant 7th chord':['7','Dominant 7th chords'],'Major 7th chord':['maj7','Major 7th chords'],
+   'Minor 7th chord':['m7','Minor 7th chords'],'Half-diminished chord':['m7♭5','Half-diminished chords'],'Add9 chord':['add9','Add9 chords'],'Power chord':['5','Power chords']};
+ const IV={'Major chord':[0,4,7],'Minor chord':[0,3,7],'Diminished chord':[0,3,6],'Augmented chord':[0,4,8],'Sus2 chord':[0,2,7],'Sus4 chord':[0,5,7],'Dominant 7th chord':[0,4,7,10],'Major 7th chord':[0,4,7,11],'Minor 7th chord':[0,3,7,10],'Half-diminished chord':[0,3,6,10],'Add9 chord':[0,2,4,7],'Power chord':[0,7],
+   'Major':[0,2,4,5,7,9,11],'Natural minor':[0,2,3,5,7,8,10],'Harmonic minor':[0,2,3,5,7,8,11],'Melodic minor':[0,2,3,5,7,9,11],'Major pentatonic':[0,2,4,7,9],'Minor pentatonic':[0,3,5,7,10],'Blues':[0,3,5,6,7,10],
+   'Ionian':[0,2,4,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Aeolian':[0,2,3,5,7,8,10],'Locrian':[0,1,3,5,6,8,10]};
+ const GR=[{id:'c',n:'Chords',sets:Object.keys(XC)},{id:'s',n:'Scales',sets:['Major','Natural minor','Harmonic minor','Melodic minor','Major pentatonic','Minor pentatonic','Blues']},{id:'m',n:'Modes',sets:['Ionian','Dorian','Phrygian','Lydian','Mixolydian','Aeolian','Locrian']}];
+ const LV=['Super easy','Easy','Normal'],slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'');
+ const what=(g,set)=>g==='c'?XC[set][1]:g==='s'?set+' scales':set+' modes';
+ const nameOf=(g,set,r)=>{const R=NAMES[r];if(g!=='c')return g==='s'?`${R} ${set==='Major'?'major':set.toLowerCase()}`:`${R} ${set}`;const sy=XC[set][0];return/^(major|minor|dim|aug)$/.test(sy)?`${R} ${{major:'major',minor:'minor',dim:'diminished',aug:'augmented'}[sy]}`:R+sy};
+ const sub=(g,set)=>g==='c'?{'Major chord':'Root, major third, fifth.','Minor chord':'Root, minor third, fifth.','Diminished chord':'Root, minor third, flat fifth.','Augmented chord':'Root, major third, sharp fifth.','Sus2 chord':'Root, second, fifth.','Sus4 chord':'Root, fourth, fifth.','Dominant 7th chord':'A major chord plus the flat 7th.','Major 7th chord':'A major chord plus the major 7th.','Minor 7th chord':'A minor chord plus the flat 7th.','Half-diminished chord':'A diminished chord plus the flat 7th.','Add9 chord':'A major chord plus the 9th.','Power chord':'Root and fifth.'}[set]
+   :'Steps: '+IV[set].map((v,i,a)=>{const d=(a[i+1]??12)-v;return d===1?'H':d===2?'W':d===3?'W+H':d+''}).join(' ');
+ function gen(g,set,lv){return()=>{const out=[];let last=-1;for(let i=0;i<10;i++){let r;do r=Math.floor(Math.random()*12);while(r===last);last=r;const iv=IV[set],nm2=nameOf(g,set,r);
+     const play=g==='c'?iv.map(v=>48+r+v):[...iv.map(v=>48+r+v),60+r],ms=g==='c'?iv.map(v=>48+(r+v)%12):[...iv.map(v=>48+(r+v)%12),r?48+r:60];
+     const q=g==='c'?`Play <b>${nm2}</b>.`:`Play <b>${nm2}</b>, from ${NAMES[r]} up to ${NAMES[r]}.`;
+     out.push({k:g==='c'?'chord':'notes',q,ms,pcm:1,play:lv<2?play:undefined,demo:lv<2?'hide':undefined,hl:lv===0?{root:r,set}:null,again:1,ok:ms.map(m=>NAMES[pcOf(m)]).join(' ')+'.'})}return out}}
+ const intro=(g,set,lv)=>{const w=what(g,set).toLowerCase(),how=g==='c'?'Press its notes in any order, in any octave.':'Play it from the root up to the root again, in any octave.';
+   return[`Ten random <b>${w}</b>. I’ll name each one, play it and light its keys: the root green, the rest amber. ${how}`,`Ten random <b>${w}</b>. I’ll name each one and play it. No lights: trust your ears. ${how}`,`Ten random <b>${w}</b>. I’ll only say the name. ${how}`][lv]};
+ const dr={on:'keys',label:'name'},nodes=[],cards=[];
+ GR.forEach(G=>G.sets.forEach(set=>{const card={g:G.id,set,n:what(G.id,set),d:sub(G.id,set),ids:[]};cards.push(card);
+   LV.forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;card.ids.push(id);
+     nodes.push({id,n:`${card.n}: ${lvn}`,tp:0,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k])}},
+       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,n:10,gen:gen(G.id,set,lv)}]})})}));
+ CH.push({id:'ex',n:'Exercises',d:'Ten random chords, scales or modes at three levels.',ic:'keys',free:true,ex:true,groups:GR.map(G=>({id:G.id,n:G.n})),levels:LV,cards,nodes})}
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
-const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
+const ALLN=CH.flatMap((c,ci)=>c.ex?[]:c.nodes.map((n,ni)=>({c,ci,n,ni})));
 const BLOCK=st=>['demand','listen','check','quiz','sound','drill'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
 
 /* ---------- progress ---------- */
@@ -688,8 +716,8 @@ async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d
 function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full','hl'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
 /* lessons in one topic build on each other: a lesson starts from the setup the previous one ended with, and the music keeps playing.
    Right after the previous lesson the table is simply kept; otherwise its saved end state is loaded */
-const prevIn=(c,ni)=>{const n=c.nodes[ni],p=ni>0&&c.nodes[ni-1];return p&&(c.topics?p.tp===n.tp:true)?p:null};
-const nextIn=(c,ni)=>{const n=c.nodes[ni],x=c.nodes[ni+1];return x&&(c.topics?x.tp===n.tp:true)?x:null};
+const prevIn=(c,ni)=>{if(c.ex)return null;const n=c.nodes[ni],p=ni>0&&c.nodes[ni-1];return p&&(c.topics?p.tp===n.tp:true)?p:null};
+const nextIn=(c,ni)=>{if(c.ex)return null;const n=c.nodes[ni],x=c.nodes[ni+1];return x&&(c.topics?x.tp===n.tp:true)?x:null};
 let LIVE=null;/* id of the lesson whose end state is on the table right now */
 async function loadData(d,play){await toMain();R.loadPreset(clone(d));freshView();await sleep(200);if(play&&!R.playing)R.start()}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
@@ -716,18 +744,22 @@ function skipPos(){const k=ov.querySelector('.lskip'),on=!!RUN&&ov.querySelector
   let y=8;for(const q of SKREF){const e=one(q);if(e&&shown(e)){const r=e.getBoundingClientRect();if(r.width>=r.height){y=r.bottom+10;break}}}
   if(k._y!==y){k._y=y;k.style.top=y+'px'}}
 function skipAsk(on){const d=ov.querySelector('.lskc');d.hidden=!on;if(on){const v=d.querySelector('.lsad'),S=CHS.list.find(c=>c.id==='sine')||CPRE[0];mountChar(v,S);const le=v.querySelector('.leyes');if(le)le.innerHTML=eyesSVG(S,'sad')}}
-function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;
+function endCard(ci,ni,stars,me){if(CH[ci].ex)return exEnd(ci,ni,stars,me);const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
+function exEnd(ci,ni,stars,me){const e=ov.querySelector('.lend'),n=CH[ci].nodes[ni];
+  e.innerHTML=`<div class="lec"><h3>Exercise complete!</h3><p>${esc(n.n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
+  <p class="lsub">${me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Exercises</button><button class="lagain" data-ci="${ci}" data-ni="${ni}">Again</button></div></div>`;e.hidden=false}
 ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon'))TY.finish();const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('lcont')||b.classList.contains('lgon')){stepFwd()}
   else if(b.classList.contains('lskip')){skipAsk(true)}
   else if(b.classList.contains('lskno')){skipAsk(false)}
-  else if(b.classList.contains('lskyes')){const c=RUN;skipAsk(false);await leave();if(c&&c.ci!=null)openLearn(c.ci)}
+  else if(b.classList.contains('lskyes')){const c=RUN;skipAsk(false);await leave();if(c&&c.ci!=null)openLearn(CH[c.ci].ex?null:c.ci)}
   else if(b.classList.contains('lhear')){RUN&&RUN.hear&&RUN.hear()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
-  else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
+  else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();if(CH[ci]&&CH[ci].ex){openLearn(null);setTimeout(()=>{const x=$('#lrs .lxs');if(x)x.scrollIntoView({block:'start'})},60)}else openLearn(ci)}
+  else if(b.classList.contains('lagain')){const ci=+b.dataset.ci,ni=+b.dataset.ni;await leave();runNode(ci,ni)}
   else if(b.classList.contains('lgo')){const x=ALLN.find(x=>x.n.id===P.last),y=ALLN[ALLN.indexOf(x)+1];if(y)runNode(y.ci,y.ni)}});
 
 /* ---------- Learn screen: chapter cards and saga maps ---------- */
@@ -735,10 +767,12 @@ const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.set
 scr.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Learn<small>Lessons</small></h2><span style="width:44px"></span></div><div id="lrbody"></div></div>
 <div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button><button class="lback" aria-label="All chapters">${I.back}<span>All chapters</span></button></div>`;document.body.append(scr);
 let mapCi=null;
-function cardsHTML(){return CH.map((c,ci)=>{const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
+function cardsHTML(){return CH.map((c,ci)=>{if(c.ex)return'';const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
   return`<div class="lcard${open?'':' locked'}" data-ci="${ci}" role="button" tabindex="0" aria-label="${esc(c.n)}${open?'':', locked'}"><span class="lci">${I[c.ic]||I.book}</span><div class="lcb"><b>${esc(c.n)}</b><p>${esc(c.d)}</p>
   <div class="lprog"><i class="lbar"><i style="width:${d/n*100}%"></i></i><span>${d}/${n}</span><span class="lsc">${I.star}${st}/${n*3}</span></div></div>
-  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')}
+  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')+exHTML()}
+function exHTML(){const ci=CH.findIndex(c=>c.ex);if(ci<0)return'';const X=CH[ci],idx=id=>X.nodes.findIndex(n=>n.id===id);
+  return`<section class="lxs"><h3 class="lxh">Exercises</h3><p class="lxl"><b>Super easy</b>: hear it and see its keys. <b>Easy</b>: hear it. <b>Normal</b>: the name only.</p>${X.groups.map(G=>`<h4 class="lxg">${esc(G.n)}</h4>${X.cards.filter(k=>k.g===G.id).map(k=>`<div class="lxc"><div class="lxt"><b>${esc(k.n)}</b><p>${esc(k.d)}</p></div><div class="lxv">${k.ids.map((id,lv)=>{const s=P.done[id]||0;return`<button data-xci="${ci}" data-xni="${idx(id)}" class="${s?'done':''}" aria-label="${esc(k.n)}, ${X.levels[lv]}${s?`, ${s} stars`:''}"><span>${X.levels[lv]}</span><span class="lxst">${[0,1,2].map(j=>`<i class="${j<s?'on':''}">${I.star}</i>`).join('')}</span></button>`}).join('')}</div></div>`).join('')}`).join('')}</section>`}
 function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=150;let y=70;const pts=[],tps=[];
   c.nodes.forEach((n,i)=>{const tp=topicOf(c,i);if(tp&&(i===0||topicOf(c,i-1)!==tp)){tps.push({tp,i,y:y-40});y+=TH}pts.push({x:50+Math.sin(i*1.15)*26,y});y+=H});const h=y-H+90;
   const d=pts.map((p,i)=>i?`C ${pts[i-1].x} ${pts[i-1].y+(p.y-pts[i-1].y)/2} ${p.x} ${p.y-(p.y-pts[i-1].y)/2} ${p.x} ${p.y}`:`M ${p.x} ${p.y}`).join(' ');
@@ -752,6 +786,7 @@ function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=150;let y=70;cons
 function renderL(){const b=$('#lrbody');scr.querySelector('.bbar .lback').classList.toggle('on',mapCi!=null);b.innerHTML=mapCi==null?cardsHTML():mapHTML(mapCi);if(mapCi!=null){const c=b.querySelector('.lnode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
 function openLearn(ci=null){mapCi=ci!=null&&ci>=0?ci:null;renderL();scr.hidden=false;scr.scrollTop=0}
 scr.addEventListener('click',e=>{const t=e.target;
+  const xb=t.closest('[data-xci]');if(xb){runNode(+xb.dataset.xci,+xb.dataset.xni);return}
   const pl=t.closest('[data-play]');if(pl){const ci=+pl.dataset.play;runNode(ci,resumeIdx(ci));return}
   if(t.closest('.lback')){mapCi=null;renderL();return}
   const nb=t.closest('[data-ni]');if(nb){const ni=+nb.dataset.ni;if(!nOpen(mapCi,ni)){toast('Finish the lesson before it first');return}runNode(mapCi,ni);return}
@@ -767,14 +802,14 @@ const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do
   case'highlight':return list(st.el).map(s).join(', ');case'keys':return'keys '+list(st.ms).join(', ');case'pads':return'pads '+list(st.is).join(', ');
   case'gesture':return`${st.g} on ${s(st.el||`${st.x}%, ${st.y}%`)}${st.to?' → '+s(st.to):''}`;case'transport':return st.play?'play':'stop';
   case'demand':return`tap ${list(st.el).map(s).join(', ')}${st.until?' · until done':''}`;case'listen':return st.seq.map(m=>s(m.key||m.m||m.i||m.t)).join(' → ')+(st.strict?' · in order':'');
-  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.items.length} exercise${st.items.length>1?'s':''} on the ${st.on||'keys'}: `+st.items.map(x=>x.k).join(', ');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
+  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.gen?st.n:st.items.length} exercise${(st.gen?st.n:st.items.length)>1?'s':''} on the ${st.on||'keys'}: `+st.items.map(x=>x.k).join(', ');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
 function toolHTML(){return`<div id="ltool">
   <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="reset">Reset progress</button></div>
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects.</p>
   ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div></div>`).join('')}
   <h4>Characters</h4><p class="note">Make lesson characters: one shared body, a head shaped by a wave, your colours and eyes.</p><button class="ld" data-lt="chars">Open character maker</button>
   <h4>Chapters</h4><button class="ld" data-lt="test">Run every lesson automatically</button><div id="ltres"></div>
-  ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
+  ${CH.map((c,ci)=>c.ex?'':`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
   <button class="ld" data-run="${ci}.${ni}.0">${I.play} Play lesson</button><ol>${n.steps.map((st,i)=>`<li><code>${st.do}</code><span>${stepTxt(st)}</span><button class="ld" data-run="${ci}.${ni}.${i}" aria-label="Start at step ${i+1}">From here</button></li>`).join('')}</ol></details>`).join('')}</details>`).join('')}</div>`}
 /* hidden screen: five quick taps on an invisible button at the right of the Settings top bar */
 const tsc=document.createElement('section');tsc.id='ltsc';tsc.hidden=true;tsc.setAttribute('aria-label','Teaching tool');

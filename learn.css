@@ -77,6 +77,17 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrs .llk{flex:none;width:52px;display:grid;place-items:center;color:var(--mute)}
 #lrs .lsoon{margin-top:16px}
 #lrs .bbar .lback{display:none;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:14px;color:var(--ink);background:#1a1d22;border:1px solid #2a2f36;font:inherit;flex:none}#lrs .bbar .lback.on{display:inline-flex}#lrs .bbar .lback:active{background:#262a30}
+#lrs .lxs{margin-top:28px}
+#lrs .lxh{margin:0;font:400 20px var(--px);text-transform:uppercase;color:var(--la)}
+#lrs .lxl{margin:6px 0 0;font:12px/1.5 var(--mono);color:var(--mute)}#lrs .lxl b{color:var(--ink);font-weight:600}
+#lrs .lxg{margin:18px 0 8px;font:400 14px var(--px);text-transform:uppercase;color:var(--ink)}
+#lrs .lxc{padding:14px;border-radius:18px;background:#101215;border:1px solid #2a2f36;display:grid;gap:10px}
+#lrs .lxc+.lxc{margin-top:10px}
+#lrs .lxt{display:grid;gap:3px}#lrs .lxt b{font:400 14px var(--px);text-transform:uppercase}#lrs .lxt p{margin:0;font:12px/1.4 var(--mono);color:var(--mute)}
+#lrs .lxv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#lrs .lxv button{display:grid;justify-items:center;gap:4px;padding:9px 4px;border-radius:12px;background:#1a1d22;border:1px solid #2a2f36;color:var(--ink);font:600 12px var(--mono)}
+#lrs .lxv button:active{background:#262a30}#lrs .lxv button.done{border-color:#5a4a1e}
+#lrs .lxst{display:flex;gap:2px;color:#3a3f47}#lrs .lxst i.on{color:var(--la)}#lrs .lxst svg{width:11px;height:11px;display:block}
 #lrs .lmt{margin:14px 0 0;text-align:center;font:400 20px var(--px);text-transform:uppercase;color:var(--la)}
 /* saga map */
 #lrs .lmap{position:relative;margin:8px auto 0;max-width:420px}

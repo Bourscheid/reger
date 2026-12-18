@@ -1003,8 +1003,11 @@ function mkFilt(type,n,t){const base=60*2**(n.cut*7.5),qv=.7+n.q*18,two=type==='
   const f1=F(ty,base,two?.5+n.q*12:qv),fs=[f1];let o=f1;if(two){const f2=F(ty,base,.7);f1.connect(f2);o=f2;fs.push(f2)}return{i:f1,o,fs,base}}
 function fEnvAD(fs,base,amt,dec,t,vn){if(!(amt>0))return;const pk=Math.min(18000,base*(1+amt*8*(.5+.5*vn)));fs.forEach(f=>{const p=f.frequency;p.setValueAtTime(pk,t);p.setTargetAtTime(base,t+.003,Math.max(.005,dec/3))})}
 function adsr(p,t,end,n,A){const at=Math.max(.001,n.a);p.setValueAtTime(0,t);p.linearRampToValueAtTime(A,t+at);p.setTargetAtTime(A*n.s,t+at,Math.max(.005,n.d/3));p.setTargetAtTime(0,end,Math.max(.005,n.r/3))}
-function outS(n,g,dest){let o2=g;if(ac.createStereoPanner){const pn=ac.createStereoPanner();pn.pan.value=n.pan||0;g.connect(pn);o2=pn}chain(o2,G(n.vol*n.vol),dest||out)}
-const runAll=(os,t,T)=>os.forEach(([o])=>{try{o.start(t)}catch(e){}try{o.stop(T)}catch(e){}});
+/* a note's nodes are cut loose once its last source has ended: voice() collects the sources it starts and its output nodes (VC), and when every source has ended
+   the outputs are disconnected, so finished notes stop being processed (Firefox otherwise keeps running them and the load climbs until the sound breaks up) */
+let VC=null;const vcSrc=o=>{if(VC)VC.src.push(o);return o};
+function outS(n,g,dest){let o2=g;if(ac.createStereoPanner){const pn=ac.createStereoPanner();pn.pan.value=n.pan||0;g.connect(pn);o2=pn}const v=G(n.vol*n.vol);chain(o2,v,dest||out);if(VC)VC.out.push(g,o2,v)}
+const runAll=(os,t,T)=>os.forEach(([o])=>{vcSrc(o);try{o.start(t)}catch(e){}try{o.stop(T)}catch(e){}});
 function finish(n,src,t,dur,vel,dest,A,os,f){const vn=vel/127,g=G(),end=t+Math.max(dur,Math.max(.001,n.a)+.005);adsr(g.gain,t,end,n,A*(.25+.75*vn));src.connect(g);outS(n,g,dest);
   runAll(os,t,end+n.r*2+.05);return{os:os.filter(([o])=>o.frequency),p:g.gain,end,f,t0:t}}
 const ALG=[['D›C›B›A',[[3,2],[2,1],[1,0]],[0]],['C+D›B›A',[[3,1],[2,1],[1,0]],[0]],['D›C›A · B›A',[[3,2],[2,0],[1,0]],[0]],['D›C + B›A',[[3,2],[1,0]],[0,2]],['D›A, B, C',[[3,0],[3,1],[3,2]],[0,1,2]],['A+B+C+D',[],[0,1,2,3]]];
@@ -1041,7 +1044,7 @@ function smpBuf(id){if(BI[id])return SB[id]||(SB[id]=genSmp(id));const u=USR[id]
 function playSmp(n,b,root,t,dur,f,vel,dest,mod){const s=ac.createBufferSource();s.buffer=b;const m=69+12*Math.log2(f/440),rate=2**((m-root+(n.tr||0))/12);s.playbackRate.setValueAtTime(rate,t);
   const D=b.duration,off=Math.min(D-.01,(n.st||0)*D),len=Math.max(.01,(n.ln??1)*(D-off));if(n.loop){s.loop=true;s.loopStart=off;s.loopEnd=off+len}
   let src=s,F_=null;if(n.cut<.99||n.fenv>0){F_=mkFilt(n.ft||'LP12',n,t);fEnvAD(F_.fs,F_.base,n.fenv,n.fdec,t,vel/127);s.connect(F_.i);src=F_.o}if(mod)mod(s,F_);
-  if(n.pmode==='One-Shot'){const g=G(),A=.8*(.25+.75*vel/127),end=t+len/rate;g.gain.setValueAtTime(A,t);g.gain.setTargetAtTime(0,Math.max(t,end-.02),.006);src.connect(g);outS(n,g,dest);s.start(t,off);s.stop(end+.05);return{os:[],p:g.gain,end,f,t0:t}}
+  vcSrc(s);if(n.pmode==='One-Shot'){const g=G(),A=.8*(.25+.75*vel/127),end=t+len/rate;g.gain.setValueAtTime(A,t);g.gain.setTargetAtTime(0,Math.max(t,end-.02),.006);src.connect(g);outS(n,g,dest);s.start(t,off);s.stop(end+.05);return{os:[],p:g.gain,end,f,t0:t}}
   const h=finish(n,src,t,dur,vel,dest,.8,[],f);s.start(t,off);s.stop(n.loop?h.end+n.r*2+.05:Math.min(h.end+n.r*2+.05,t+len/rate+.01));return h}
 const CRAT={Beam:[1,2.756,5.404,8.933,13.34,18.64],Marimba:[1,3.99,9.14,16.3,24.6],String:[1,2,3,4,5,6,7,8],Membrane:[1,1.594,2.136,2.296,2.653,2.918,3.156,3.501],Plate:[1,1.62,2.43,2.93,3.48,4.18,5.12,5.89],Pipe:[1,3,5,7,9,11],Tube:[1,2,3,4,5,6]};
 const KSC=new Map();
@@ -1084,7 +1087,7 @@ const ENG={
       const o=ac.createOscillator();o.frequency.setValueAtTime(f*r,t);const g=G(),p=g.gain;p.setValueAtTime(0,t);p.linearRampToValueAtTime(a*.5,t+(tube?.03:.002));p.setTargetAtTime(0,t+.003,dc/6.9);chain(o,g,mix);os.push([o,r])});
     const ns=mkOsc('noise'),mg=G(),mp=mg.gain,ml=n.mv*.5*(.3+.7*vn);mp.setValueAtTime(ml,t);mp.setTargetAtTime(0,t,.004+.03*n.mn);chain(ns,F('lowpass',500*2**(n.ms*5)),mg,mix);os.push([ns,1]);
     const g=G(),end=t+Math.max(dur,.02);g.gain.setValueAtTime(.9*(.3+.7*vn),t);g.gain.setTargetAtTime(0,end,Math.max(.005,n.r/3));mix.connect(g);outS(n,g,dest);runAll(os,t,T);return{os:[],p:g.gain,end,f,t0:t}},
-  tension(n,t,dur,f,vel,dest){const vn=vel/127,s=ac.createBufferSource();s.buffer=ksBuf(f,n,dur);let last=s;
+  tension(n,t,dur,f,vel,dest){const vn=vel/127,s=vcSrc(ac.createBufferSource());s.buffer=ksBuf(f,n,dur);let last=s;
     (BODY[n.body]||[]).forEach(([fr,gn])=>{const b=F('peaking',fr*2**((.5-n.bsz)*2),3);b.gain.value=8*gn;last.connect(b);last=b});
     const g=G(),end=t+Math.max(dur,.02);g.gain.setValueAtTime(1.5*(.3+.7*vn),t);g.gain.setTargetAtTime(0,end,Math.max(.005,n.r/3));last.connect(g);outS(n,g,dest);s.start(t);s.stop(Math.min(end+n.r*2,t+s.buffer.duration)+.05);return{os:[],p:g.gain,end,f,t0:t}},
   electric(n,t,dur,f,vel,dest){const vn=vel/127,force=n.mfor*(.4+.6*vn),mix=G(1),os=[],O=(m)=>{const o=ac.createOscillator();o.frequency.setValueAtTime(f*m,t);os.push([o,m]);return o};
@@ -1094,7 +1097,9 @@ const ENG={
     const tine=O(7+n.tcol*7),tg=G(),tp=tg.gain;tp.setValueAtTime(n.tlev*force*.35,t);tp.setTargetAtTime(0,t,.04+.12*n.tcol);chain(tine,tg,mix);
     const ws=ac.createWaveShaper();ws.curve=pickup(n.psym,n.pdist);const g=G(),end=t+Math.max(dur,.02);g.gain.setValueAtTime(.45,t);g.gain.setTargetAtTime(0,end,.02+(1-n.damp)*.45);
     chain(mix,ws,g);outS(n,g,dest);runAll(os,t,Math.min(end+1.2,t+n.tdec*1.6)+.05);return{os:[],p:g.gain,end,f,t0:t}}};
-function voice(n,t,dur,f,vel,dest){const E=ENG[n.snd];if(!E)return null;try{return E(n,t,dur,f,vel,dest)}catch(e){console.warn(e);return null}}
+function voice(n,t,dur,f,vel,dest){const E=ENG[n.snd];if(!E)return null;const prev=VC,c=VC={src:[],out:[]};let h=null;try{h=E(n,t,dur,f,vel,dest)}catch(e){console.warn(e)}finally{VC=prev}
+  if(c.src.length&&c.out.length){let left=c.src.length;const done=()=>{if(--left>0)return;c.out.forEach(x=>{try{x.disconnect()}catch(e){}})};c.src.forEach(o=>o.addEventListener('ended',done,{once:true}))}
+  return h}
 function legato(vh,n,t,dur,f){const gt=vh.t0===t?0:n.glide;
   vh.os.forEach(([o,m])=>{const fr=o.frequency;fr.cancelScheduledValues(t);fr.setValueAtTime(vh.f*m,t);if(gt>0)fr.exponentialRampToValueAtTime(f*m,t+gt);else fr.setValueAtTime(f*m,t)});
   vh.p.cancelScheduledValues(t);const end=Math.max(vh.end,t+dur);vh.p.setTargetAtTime(0,end,Math.max(.005,n.r/3));vh.os.forEach(([o])=>{try{o.stop(end+n.r*2+.05)}catch(e){}});vh.end=end;vh.f=f}

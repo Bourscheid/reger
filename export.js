@@ -92,18 +92,27 @@ window.__exp={expSong,toMidi,toAls,toDawproject};
 /* ---- export sheet ---- */
 const EXPF=[{k:'mid',t:'MIDI',ext:'.mid',mime:'audio/midi',d:'Works in every DAW, including Live. One track per instrument; each node’s drums share one track on General MIDI drum notes (kick on C1), ready for a Drum Rack. Scenes play one after another, with their tempo changes.',w:'Only notes, velocity and tempo travel. Left behind: sounds and presets, audio effects, filters, envelopes, modulators, MIDI effects (arpeggiator, chords), groove and swing, volume and pan. Notes with a chance below 100% are always written.'},
   {k:'als',t:'Ableton Live Set',ext:'.als',mime:'application/octet-stream',d:'Opens straight in Live: one MIDI track per instrument, our scenes as Session scenes with looping clips, and the whole song laid out in the Arrangement with its tempo changes.',w:'Needs Live 12.4 or later. Tracks arrive empty: add an instrument or Drum Rack to hear them. The same things as MIDI are left behind. Experimental: Ableton doesn’t publish this format.'},
+  {k:'json',t:'Reger project (JSON)',ext:'.json',mime:'application/json',d:'Everything in this project as plain JSON text: tempo, groups, sounds and their settings, clips, effects, modulators, macros and scenes. Download it as a file, or copy the text to paste anywhere.',w:'A backup and a readable record of the project, not a DAW format. Reger can’t open it again yet.'},
   {k:'dawp',t:'DAWproject',ext:'.dawproject',mime:'application/zip',d:'The open exchange format for Bitwig Studio, Studio One and Cubase 14 or later. Tracks, scenes with clips, and the arrangement.',w:'Ableton Live can’t open it. Tracks arrive without instruments, and the same things as MIDI are left behind.'}];
-let expBlobs={};
+EXPF.push(EXPF.splice(EXPF.findIndex(f=>f.k==='json'),1)[0]);
+let expBlobs={},expJson='';
 const expEl=document.createElement('div');expEl.id='exps';expEl.hidden=true;expEl.setAttribute('role','dialog');expEl.setAttribute('aria-label','Export');
-expEl.innerHTML=`<div class="exbg"></div><div class="expn"><div class="exh"><h3>Export</h3><small></small></div>${EXPF.map(f=>`<div class="exo"><div class="ext"><b>${f.t}</b><code>${f.ext}</code></div><p>${f.d}</p><p class="exw">${f.w}</p><button class="ld exdl" data-x="${f.k}">Download ${f.ext}</button></div>`).join('')}<button class="ld excl">Close</button></div>`;
+expEl.innerHTML=`<div class="exbg"></div><div class="expn"><div class="exh"><h3>Export</h3><small></small></div>${EXPF.map(f=>`<div class="exo"><div class="ext"><b>${f.t}</b><code>${f.ext}</code></div><p>${f.d}</p><p class="exw">${f.w}</p><div class="exbs"><button class="ld exdl" data-x="${f.k}">Download ${f.ext}</button>${f.k==='json'?'<button class="ld excp">Copy JSON</button>':''}</div>${f.k==='json'?'<textarea class="exjt" readonly hidden aria-label="Project JSON"></textarea>':''}</div>`).join('')}<button class="ld excl">Close</button></div>`;
 document.body.append(expEl);
 const expClose=()=>{expEl.hidden=true};expEl.querySelector('.exbg').onclick=expClose;expEl.querySelector('.excl').onclick=expClose;
 async function expOpen(){pjFlush&&pjFlush();const G=expSong();expEl.querySelector('.exh small').textContent=`${pjName()} · ${G.tracks.length} track${G.tracks.length===1?'':'s'} · ${G.sec.length} scene${G.sec.length===1?'':'s'}`;
   expEl.hidden=false;expBlobs={};const btn=[...expEl.querySelectorAll('.exdl')];
-  if(!G.tracks.length){btn.forEach(b=>{b.disabled=true;b.textContent='Nothing to export yet'});return}
-  btn.forEach(b=>{b.disabled=true;b.textContent='Preparing…'});
+  /* the project JSON is always ready, even with nothing to play */
+  expJson=JSON.stringify({app:'Reger',format:1,name:pjName(),saved:new Date().toISOString(),project:N.capturePreset()},null,2);expBlobs.json=new Blob([expJson],{type:'application/json'});
+  const jt=expEl.querySelector('.exjt');jt.hidden=true;jt.value='';const cp=expEl.querySelector('.excp');cp.textContent='Copy JSON';{const jb=btn.find(x=>x.dataset.x==='json');jb.disabled=false;jb.textContent='Download .json'}
+  if(!G.tracks.length){btn.forEach(b=>{if(b.dataset.x!=='json'){b.disabled=true;b.textContent='Nothing to export yet'}});return}
+  btn.forEach(b=>{if(b.dataset.x!=='json'){b.disabled=true;b.textContent='Preparing…'}});
   const mk={mid:async()=>new Blob([toMidi(G)],{type:'audio/midi'}),als:async()=>new Blob([await toAls(G)],{type:'application/octet-stream'}),dawp:async()=>toDawproject(G)};
-  for(const f of EXPF){const b=btn.find(x=>x.dataset.x===f.k);try{expBlobs[f.k]=await mk[f.k]();b.disabled=false;b.textContent='Download '+f.ext}catch(e){b.textContent='Not available on this device';console.error(e)}}}
+  for(const f of EXPF){if(f.k==='json')continue;const b=btn.find(x=>x.dataset.x===f.k);try{expBlobs[f.k]=await mk[f.k]();b.disabled=false;b.textContent='Download '+f.ext}catch(e){b.textContent='Not available on this device';console.error(e)}}}
+/* copy the JSON text; where the clipboard isn't allowed, show it selected in a box to copy by hand */
+expEl.addEventListener('click',async e=>{const c=e.target.closest('.excp');if(!c)return;const jt=expEl.querySelector('.exjt');
+  try{await navigator.clipboard.writeText(expJson);c.textContent='Copied';toast('Project JSON copied');setTimeout(()=>{c.textContent='Copy JSON'},1600)}
+  catch(_){jt.value=expJson;jt.hidden=false;jt.focus();jt.select();toast('Select all and copy the text below')}});
 expEl.addEventListener('click',e=>{const b=e.target.closest('.exdl');if(!b||b.disabled)return;const f=EXPF.find(x=>x.k===b.dataset.x),bl=expBlobs[f.k];if(!bl)return;
   const name=fileBase()+f.ext,file=new File([bl],name,{type:f.mime});
   if(navigator.canShare&&navigator.canShare({files:[file]})&&/iP(hone|ad|od)|Android/.test(navigator.userAgent)){navigator.share({files:[file]}).catch(()=>{});return}

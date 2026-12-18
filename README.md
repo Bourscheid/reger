@@ -65,7 +65,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
     - **Macros**: four knobs. Map each to up to 8 settings of the group's sounds, each with its own amount, to turn them all at once.
 - **Arrangement**: loops of 1 to 8 bars, swing grooves, quantized launching, and scenes with their own tempo.
 - **Projects**: work autosaves as you go, and you can keep several projects.
-- **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) or as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later).
+- **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later), or as the Reger project itself in JSON. The JSON option has **Download .json** and **Copy JSON** (copies the text; where the browser doesn't allow the clipboard, the text shows selected in a box to copy by hand). It holds everything in the project (tempo, groups, sounds and settings, clips, effects, modulators, macros, scenes) with the app name, a format number, the project name and when it was saved. It's a backup: Reger can't open it again yet.
 - **Beat bar**: a thin bar of four segments, one per beat of the bar, just under the top bar on the table, in a group and in the controller (in landscape, where the top bar is a side column, it runs down its edge). While playing, a tiny needle moves through it and the segment it's in lights up (beat 1 in amber), so you can see where each beat starts and ends.
 - **Controller**: an on-screen controller, opened from the toolbar button next to Play. It has three sections, and each one plays the sounds on a channel you pick.
   - **Pads**: on a drums channel, pads play the kit's voices, each showing its voice's icon, dimmed for voices that aren't on the table. On an instrument channel, they play the notes of its scale and show the instrument's icon. Two banks of 8 (A and B). Pads play at velocity 100, or 127 with Full level on.
@@ -129,7 +129,7 @@ Opening `index.html` straight from disk (`file://`) won't fully work, because th
 | File | What it does |
 |---|---|
 | `index.html` | The app: canvas, sequencers, sound engine, effects, scenes and projects |
-| `export.js` | Export to MIDI, Ableton Live Set and DAWproject |
+| `export.js` | Export to MIDI, Ableton Live Set, DAWproject and project JSON |
 | `alstpl.b64` | Gzipped Ableton Live Set template used by the `.als` export |
 | `controller.js`, `controller.css` | The on-screen controller: pads, keys, knobs, channels and recording |
 | `knobs.js`, `knobs.css` | Turns device sliders into knobs, matching the controls that are knobs in Live |

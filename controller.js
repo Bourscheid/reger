@@ -37,12 +37,26 @@ function rec(e){if(!recOn||!N.playing)return;const nd=e.src.nd;const bars=nd.bar
 function degOf(k,m){const L=sc(k),base=12*(k.oct+1)+k.key,max=L.length*2;let r=m-base,o=Math.floor(r/12),pc=((r%12)+12)%12;
   let i=L.indexOf(pc);if(i<0){let best=0;L.forEach((v,j)=>{if(Math.abs(v-pc)<Math.abs(L[best]-pc))best=j});i=best}
   let d=o*L.length+i;while(d<0)d+=L.length;while(d>max)d-=L.length;return d}
+/* ---------- key highlight: a root note (green) and a scale or chord built on it (amber) ---------- */
+const HLN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const HLS={'Scales':{'Major':[0,2,4,5,7,9,11],'Natural minor':[0,2,3,5,7,8,10],'Harmonic minor':[0,2,3,5,7,8,11],'Melodic minor':[0,2,3,5,7,9,11],'Major pentatonic':[0,2,4,7,9],'Minor pentatonic':[0,3,5,7,10],'Blues':[0,3,5,6,7,10]},
+  'Modes':{'Ionian':[0,2,4,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Aeolian':[0,2,3,5,7,8,10],'Locrian':[0,1,3,5,6,8,10]},
+  'Chords':{'Major chord':[0,4,7],'Minor chord':[0,3,7],'Diminished chord':[0,3,6],'Augmented chord':[0,4,8],'Sus2 chord':[0,2,7],'Sus4 chord':[0,5,7],'Dominant 7th chord':[0,4,7,10],'Major 7th chord':[0,4,7,11],'Minor 7th chord':[0,3,7,10],'Half-diminished chord':[0,3,6,10],'Add9 chord':[0,2,4,7],'Power chord':[0,7]}};
+const hlSet=n=>{for(const g in HLS)if(HLS[g][n])return HLS[g][n];return null};
+/* the pitch classes to light (none while a lesson drives the keyboard) */
+function hlNow(){const h=C().hl;if(!h||!hlSet(h.set)||LH.base!=null||LH.label)return null;return{root:h.root|0,pcs:new Set(hlSet(h.set).map(v=>(v+(h.root|0))%12))}}
+function hlSheet(){const h=C().hl||{root:0,set:''};
+  spn.innerHTML=`<h3>Highlight keys</h3><div class="chlf"><label><span>Note</span><select class="chlr" aria-label="Note">${HLN.map((n,i)=>`<option value="${i}"${i===(h.root|0)?' selected':''}>${n}</option>`).join('')}</select></label>
+  <label><span>Scale or chord</span><select class="chls" aria-label="Scale or chord"><option value=""${h.set?'':' selected'}>Off</option>${Object.entries(HLS).map(([g,L])=>`<optgroup label="${g}">${Object.keys(L).map(n=>`<option${n===h.set?' selected':''}>${n}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
+  <p class="cmt"><i class="chlk g"></i>the note <i class="chlk a"></i>the rest of the scale or chord, in every octave</p><button class="ld cdone">Done</button>`;
+  const upd=()=>{const set=spn.querySelector('.chls').value,root=+spn.querySelector('.chlr').value;C().hl=set?{root,set}:null;if(!set&&C().hl===null)delete C().hl;later();render()};
+  spn.querySelector('.chlr').onchange=upd;spn.querySelector('.chls').onchange=upd;spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false}
 /* ---------- UI ---------- */
 const el=document.createElement('section');el.id='ctl';el.hidden=true;el.setAttribute('aria-label','Controller');
 el.innerHTML=`<div class="ctop"><span class="ctsp"></span><h2 class="cttl">Controller</h2><button class="cgear clayt" aria-pressed="false"></button></div><div class="cbody">
 <div class="csec ck"><div class="chd"><b>Knobs</b><button class="cch" data-s="knobs"></button><div class="seg cbank ckpg" role="group" aria-label="Knob row"><button data-k="0" aria-label="Knobs 1 to 4">1–4</button><button data-k="1" aria-label="Knobs 5 to 8">5–8</button></div><span class="cnote"></span></div><div class="knobs"></div></div>
 <div class="csec cp"><div class="chd"><b>Pads</b><button class="cch" data-s="pads"></button><div class="seg cbank"><button data-b="0">A</button><button data-b="1">B</button></div><button class="cfull" aria-pressed="false">Full level</button></div><div class="pads"></div></div>
-<div class="csec cky"><div class="chd"><b>Keys</b><button class="cch" data-s="keys"></button><button class="clock" aria-pressed="false">Scale lock</button><div class="coctb"><button class="coD" aria-label="Octave down">−</button><button class="coU" aria-label="Octave up">+</button></div></div><div class="keysw"><div class="keys k2"></div><div class="keys k1"></div></div></div>
+<div class="csec cky"><div class="chd"><b>Keys</b><button class="cch" data-s="keys"></button><button class="chl" aria-pressed="false" aria-label="Highlight a scale or chord" title="Highlight a scale or chord"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h4v-4h4v-4h4V7h4"/><circle cx="6" cy="19" r="1.6" fill="currentColor"/></svg></button><button class="clock" aria-pressed="false">Scale lock</button><div class="coctb"><button class="coD" aria-label="Octave down">−</button><button class="coU" aria-label="Octave up">+</button></div></div><div class="keysw"><div class="keys k2"></div><div class="keys k1"></div></div></div>
 </div>
 <div class="bbar cbar" role="toolbar" aria-label="Controller"><button class="bcl cclose" aria-label="Close controller"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="bcl cplay" aria-label="Play"></button><button class="bcl crec" aria-label="Record" aria-pressed="false"><i></i></button><div class="seg ctabs" role="tablist"><button data-t="keys" role="tab" aria-label="Keys"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M12 4v16M16 4v16"/><rect x="6.5" y="4" width="3" height="9" rx=".5" fill="currentColor"/><rect x="14.5" y="4" width="3" height="9" rx=".5" fill="currentColor"/></svg></button><button data-t="pads" role="tab" aria-label="Pads"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button><button data-t="knobs" role="tab" aria-label="Knobs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13l3.5-3.5"/><path d="M5 20l1.5-1.5M19 20l-1.5-1.5"/></svg></button></div></div>
 <div class="csheet" hidden><div class="csbg"></div><div class="cspn"></div></div>`;
@@ -62,6 +76,7 @@ el.querySelector('.coU').onclick=()=>{const c=C();c.oct=Math.min(7,c.oct+1);late
 el.querySelectorAll('.cbank:not(.ckpg) button').forEach(b=>b.onclick=()=>{C().bank=+b.dataset.b;later();render()});
 el.querySelectorAll('.ckpg button').forEach(b=>b.onclick=()=>{C().kpg=+b.dataset.k;later();render()});
 el.querySelector('.cfull').onclick=e=>{const c=C();c.full=!c.full;later();render()};
+el.querySelector('.chl').onclick=()=>hlSheet();
 el.querySelector('.clock').onclick=()=>{const c=C();c.lock=!c.lock;later();render()};
 el.querySelectorAll('.cch').forEach(b=>b.onclick=()=>chSheet(b.dataset.s));
 const vel=()=>C().full?127:100;
@@ -107,7 +122,7 @@ function mapSheet(i){const K=knobParams();if(!K)return;spn.innerHTML=`<h3>Knob K
   spn.querySelector('.cdone').onclick=closeSheet;sheet.hidden=false}
 function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const b=el.querySelector(`.cch[data-s="${sx}"]`),ch=secCh(sx);b.innerHTML=`<i>${ch}</i>${chName(ch)}`});
   el.querySelectorAll('.cbank:not(.ckpg) button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===c.bank));el.querySelectorAll('.ckpg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===(c.kpg||0)));
-  el.querySelector('.cfull').setAttribute('aria-pressed',!!c.full);el.querySelector('.clock').setAttribute('aria-pressed',!!c.lock);
+  el.querySelector('.cfull').setAttribute('aria-pressed',!!c.full);el.querySelector('.clock').setAttribute('aria-pressed',!!c.lock);el.querySelector('.chl').setAttribute('aria-pressed',!!(c.hl&&hlSet(c.hl.set)));
   el.dataset.lay=one()?'one':'split';layUI();el.dataset.tab=tab();el.querySelectorAll('.ctabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab()));el.querySelector('.cttl').textContent=one()?{knobs:'Knobs',pads:'Pads',keys:'Keys'}[tab()]:'Controller';
   /* knobs */
   const K=knobParams(),kn=el.querySelector('.knobs');el.querySelector('.cnote').textContent=K?subDef(K.ks.key).n:'';
@@ -124,7 +139,7 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
   pe.querySelectorAll('.pad').forEach(b=>{const p=P[+b.dataset.i];b.onpointerdown=e=>{e.preventDefault();N.emit&&N.emit('pad',{i:+b.dataset.i});b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);if(p.go)p.go();else if(p.m!=null){held.set(e.pointerId,[startNote(p.src,p.m,vel())])}}});
   /* keys */
   const lane=(ke,KL)=>{const wh=KL.filter(k=>!k.bl).length;let wi=0;
-  ke.innerHTML=KL.map(k=>{const L=LH.label?LH.label(k.m):k.m%12===0?nn(k.m):NOTE[k.m%12];if(!k.bl){const h=`<button class="wk${k.out?' out':''}" data-m="${k.m}" style="left:${wi/wh*100}%;width:${100/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`;wi++;return h}return`<button class="bk${k.out?' out':''}" data-m="${k.m}" style="left:${(wi-.32)/wh*100}%;width:${64/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`}).join('');
+  const HL=hlNow(),hc=m=>!HL?'':((m%12)===HL.root?' hlr':HL.pcs.has(m%12)?' hls':'');ke.innerHTML=KL.map(k=>{const L=LH.label?LH.label(k.m):k.m%12===0?nn(k.m):NOTE[k.m%12];if(!k.bl){const h=`<button class="wk${k.out?' out':''}${hc(k.m)}" data-m="${k.m}" style="left:${wi/wh*100}%;width:${100/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`;wi++;return h}return`<button class="bk${k.out?' out':''}${hc(k.m)}" data-m="${k.m}" style="left:${(wi-.32)/wh*100}%;width:${64/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`}).join('');
   ke.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(b.classList.contains('out'))return;b.classList.add('dn');const pid=e.pointerId;noteDown(secCh('keys'),+b.dataset.m,pid);const up=ev=>{if(ev.pointerId!==pid)return;b.classList.remove('dn');window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}})};
   lane(el.querySelector('.keys.k1'),keyList(false));const k2=el.querySelector('.keys.k2');if(full('keys'))lane(k2,keyList(true));else k2.innerHTML='';
   uiT()}

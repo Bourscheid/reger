@@ -46,3 +46,12 @@
 @container (max-height:90px){#ctl .pad .pic{left:auto;right:10px;transform:translateY(-50%);width:min(56cqh,34cqw,40px)}}
 #ctl .keys,#ctl .keys *,#ctl .pads,#ctl .pads *,#ctl .knobs,#ctl .knobs *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #ctl .clayt[aria-pressed=true]{background:#e9e7e2;color:#000;border-color:#e9e7e2}
+
+/* key highlight: the chosen note green, the rest of its scale or chord amber */
+#ctl .chl{width:36px;height:32px;padding:0;border-radius:9px;border:1px solid #2a2f36;background:#1a1d22;color:var(--ink);display:grid;place-items:center}#ctl .chl[aria-pressed=true]{background:#ffb020;border-color:#ffb020;color:#000}
+#ctl .wk.hls:not(.dn){background:#ffcf6e}#ctl .bk.hls:not(.dn){background:#c97f00}
+#ctl .wk.hlr:not(.dn){background:#5fdc8f}#ctl .bk.hlr:not(.dn){background:#1e9e52}
+#ctl .wk.hls em,#ctl .wk.hlr em{color:#000}#ctl .bk.hls em,#ctl .bk.hlr em{color:#fff}
+#ctl .chlf{display:grid;grid-template-columns:1fr 2fr;gap:10px}#ctl .chlf label{display:flex;flex-direction:column;gap:6px;min-width:0}#ctl .chlf span{font:500 11px var(--mono);color:var(--mute)}
+#ctl .chlf select{height:44px;border-radius:12px;border:1px solid #2a2f36;background:#1a1d22;color:var(--ink);font:500 14px var(--mono);padding:0 10px;min-width:0}
+#ctl .chlk{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 6px 0 0}#ctl .chlk.g{background:#5fdc8f}#ctl .chlk.a{background:#ffcf6e;margin-left:12px}

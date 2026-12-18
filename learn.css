@@ -290,3 +290,9 @@ body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env
 #lrn .lflt [hidden]{display:none}
 #lrn .lflt .lfin{background:#1e242b;color:#f3f0ea;box-shadow:inset 0 0 0 1.5px #3a414a,0 6px 16px rgba(0,0,0,.4)}
 #lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}
+/* hidden teaching tool screen and its secret trigger in the Settings top bar */
+#mst .edh{position:relative}
+#mst .lsec{position:absolute;right:0;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;opacity:0;-webkit-tap-highlight-color:transparent}
+#ltsc{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}#ltsc[hidden]{display:none}
+#ltsc .sheet{max-width:560px;margin:0 auto}
+#ltsc .ltsh{margin:8px 0 16px;text-align:center;font:400 20px var(--px);text-transform:uppercase}

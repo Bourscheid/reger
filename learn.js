@@ -899,7 +899,7 @@ const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do
   case'gesture':return`${st.g} on ${s(st.el||`${st.x}%, ${st.y}%`)}${st.to?' → '+s(st.to):''}`;case'transport':return st.play?'play':'stop';
   case'demand':return`tap ${list(st.el).map(s).join(', ')}${st.until?' · until done':''}`;case'listen':return st.seq.map(m=>s(m.key||m.m||m.i||m.t)).join(' → ')+(st.strict?' · in order':'');
   case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.items.length} exercise${st.items.length>1?'s':''} on the ${st.on||'keys'}: `+st.items.map(x=>x.k).join(', ');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
-function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
+function toolHTML(){return`<div id="ltool">
   <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="reset">Reset progress</button></div>
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects.</p>
   ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div></div>`).join('')}
@@ -907,15 +907,19 @@ function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
   <h4>Chapters</h4><button class="ld" data-lt="test">Run every lesson automatically</button><div id="ltres"></div>
   ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
   <button class="ld" data-run="${ci}.${ni}.0">${I.play} Play lesson</button><ol>${n.steps.map((st,i)=>`<li><code>${st.do}</code><span>${stepTxt(st)}</span><button class="ld" data-run="${ci}.${ni}.${i}" aria-label="Start at step ${i+1}">From here</button></li>`).join('')}</ol></details>`).join('')}</details>`).join('')}</div>`}
-function mountTool(){const mb=$('#mbody');if(!mb||$('#ltool'))return;mb.insertAdjacentHTML('beforeend',toolHTML())}
-new MutationObserver(()=>{if(!$('#mst').hidden)setTimeout(mountTool,0)}).observe($('#mst'),{attributes:true,attributeFilter:['hidden']});
-$('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('#ltool'))return;
+/* hidden screen: five quick taps on an invisible button at the right of the Settings top bar */
+const tsc=document.createElement('section');tsc.id='ltsc';tsc.hidden=true;tsc.setAttribute('aria-label','Teaching tool');
+tsc.innerHTML=`<div class="sheet"><h2 class="ltsh">Teaching tool</h2><div class="ltsb"></div></div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="ltscClose" aria-label="Close">${I.x}</button></div>`;document.body.append(tsc);
+function openTool(){tsc.querySelector('.ltsb').innerHTML=toolHTML();tsc.hidden=false;tsc.scrollTop=0}
+{const h=$('#mst .edh'),sec=document.createElement('button');sec.className='lsec';sec.tabIndex=-1;sec.setAttribute('aria-hidden','true');h.append(sec);
+  let n=0,t=0;sec.addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n>=5){n=0;openTool()}})}
+tsc.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ltscClose'){tsc.hidden=true;return}if(!b.closest('#ltool'))return;
   if(b.dataset.lt==='all'){const k='all';P[k]=!P[k];saveP();b.setAttribute('aria-pressed',P[k]);return}
   if(b.dataset.lt==='chars'){openCM();return}
   if(b.dataset.lt==='reset'){if(b.dataset.sure){P.done={};P.last=null;saveP();b.textContent='Progress reset';delete b.dataset.sure;$('#ltool').outerHTML=toolHTML();return}b.dataset.sure=1;b.textContent='Tap again to reset';return}
-  if(b.dataset.run){const[ci,ni,i]=b.dataset.run.split('.').map(Number);$('#mst').hidden=true;runNode(ci,ni,i);return}
-  if(b.dataset.lt==='test'){$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
-    await leave();R.openMst();await sleep(50);mountTool();$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});
+  if(b.dataset.run){const[ci,ni,i]=b.dataset.run.split('.').map(Number);tsc.hidden=true;$('#mst').hidden=true;runNode(ci,ni,i);return}
+  if(b.dataset.lt==='test'){tsc.hidden=true;$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
+    await leave();openTool();await sleep(50);$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});
 
 /* ---------- character maker (teaching tool) ---------- */
 const CS=[['Name','text','n'],

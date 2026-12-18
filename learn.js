@@ -165,13 +165,13 @@ CH.push(
   {id:'c2.3',n:'On the beat',proj:'kick4',steps:[
     {do:'navigate',to:'controller:pads'},{do:'transport',play:true},{do:'wait',ms:300},
     {do:'pads',is:[1]},
-    {do:'talk',text:'The kick plays on every beat. Tap <b>Snare</b> on beats <b>2 and 4</b>, between the kicks: boom, <b>clap</b>, boom, <b>clap</b>.',at:{y:84}},
-    {do:'listen',seq:[{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12},{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12}],tol:1.6,hint:'Count along: 1, <b>2</b>, 3, <b>4</b>. Tap on 2 and 4.'},
+    {do:'talk',text:'The kick plays on every beat: <b>1, 2, 3, 4</b>. Tap <b>Snare</b> on beats <b>2</b> and <b>4</b>. It fills up as its beat comes, so tap when it’s full.',at:{y:84}},
+    {do:'listen',seq:[{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12},{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12}],tol:1.6,hint:'Watch the counter: tap on <b>2</b>, then on <b>4</b>.'},
     {do:'transport',play:false},{do:'talk',text:'Right in the pocket.',at:{y:84},next:true}]},
   {id:'c2.4',n:'Eighth notes',proj:'kick4',steps:[
     {do:'navigate',to:'controller:pads'},{do:'transport',play:true},{do:'wait',ms:300},
     {do:'pads',is:[4]},
-    {do:'talk',text:'Hi-hats often play twice per beat: <b>eighth notes</b>. Tap <b>CH</b> on every beat and halfway between: 8 taps in a bar.',at:{y:84}},
+    {do:'talk',text:'Hi-hats often play twice per beat: <b>eighth notes</b>. Tap <b>CH</b> on every beat and every “and”: 8 taps in a bar. It fills up as each one comes.',at:{y:84}},
     {do:'listen',seq:[0,2,4,6,8,10,12,14].map(a=>({t:'drum',key:'ch',at:a})),tol:.9,hint:'Say “1 and 2 and 3 and 4 and”, tapping on every word.'},
     {do:'transport',play:false},{do:'talk',text:'That steady 1-and-2-and is what drives most beats.',at:{y:84},next:true}]}]},
 {id:'c3',n:'Write a melody',d:'Open the piano roll, draw notes with the pencil and stack them into a chord.',ic:'roll',nodes:[
@@ -557,8 +557,12 @@ function cue(next){let raf=0;
     D.forEach(d=>{const el=padOf(d.id);if(!el)return;let c=false,b=false;
       if(p!=null){const W=want[d.id];if(W)c=[...W].some(a=>((p-a)%16+16)%16<1.2);
         const tr=K&&K[d.id];if(tr&&tr.steps&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=!!tr.steps[s]&&p-Math.floor(p)<.85}}
-      el.classList.toggle('lcue',c);el.classList.toggle('lbeat',b&&!c)})};
-  loop();return()=>{cancelAnimationFrame(raf);document.querySelectorAll('#ctl .lcue,#ctl .lbeat').forEach(e=>e.classList.remove('lcue','lbeat'))}}
+      let rd=0;if(p!=null&&want[d.id]&&!c)rd=Math.max(0,...[...want[d.id]].map(a=>{const t=((a-p)%16+16)%16;return t<=4?1-t/4:0}));
+      el.classList.toggle('lcue',c);el.classList.toggle('lbeat',b&&!c&&!rd);el.classList.toggle('lprep',rd>0);el.style.setProperty('--rdy',rd.toFixed(2))});
+    const bt=document.querySelector('#lrn .lbeats');if(bt){const st=+bt.dataset.st,n=bt.children.length,cur=p==null?-1:Math.floor(p/st)%n;[...bt.children].forEach((x,j)=>x.classList.toggle('now',j===cur))}};
+  loop();return()=>{cancelAnimationFrame(raf);document.querySelectorAll('#ctl .lcue,#ctl .lbeat,#ctl .lprep').forEach(e=>{e.classList.remove('lcue','lbeat','lprep');e.style.removeProperty('--rdy')})}}
+/* a count along the bar for timed tasks: 1 2 3 4 (or 1 & 2 & … for eighths), the beats to tap marked, the current one lit */
+function beatsHTML(seq){const at=seq.filter(m=>m.at!=null).map(m=>m.at);if(!at.length)return'';const st=at.every(a=>a%4===0)?4:2,n=16/st,T=new Set(at.map(a=>Math.round(a/st)));return`<span class="lbeats" data-st="${st}">${Array.from({length:n},(_,j)=>`<i class="${T.has(j)?'t':''}">${st===4?j+1:j%2?'&amp;':j/2+1}</i>`).join('')}</span>`}
 function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]===v))return false;if(m.at==null)return true;const p=pos16();if(p==null)return false;const x=Math.abs(p-m.at);return Math.min(x,16-x)<=tol}
 /* wait for a blocking step: resolves {skip} on success or skip; shows hints over time and after mistakes */
 function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0,idle=0,t0=Date.now();const cleanup=[],G={};
@@ -602,7 +606,7 @@ async function step(me,st,fast){live(me);
           if(!cond){const up=e=>{if(GATE&&GATE.els().some(x=>x&&x.contains(e.target)))setTimeout(()=>fin(false),0)};addEventListener('click',up,true);cleanup.push(()=>removeEventListener('click',up,true))}}
         if(st.do==='listen'){let k=0;const n=st.seq.length,types=new Set(st.seq.map(m=>m.t)),got=new Set(),tol=st.tol??1;
           if(st.seq.some(m=>m.at!=null))cleanup.push(cue(()=>st.order==='any'?st.seq.filter((m,j)=>!got.has(j)):[st.seq[k]].filter(Boolean)));
-          upd({cnt:`<span class="ldots">${st.seq.map(()=>'<i></i>').join('')}</span>`,rep:st.replay?()=>playNotes(st.replay):null});
+          upd({cnt:beatsHTML(st.seq)+`<span class="ldots">${st.seq.map(()=>'<i></i>').join('')}</span>`,rep:st.replay?()=>playNotes(st.replay):null});
           const dots=()=>ov.querySelectorAll('.ldots i').forEach((d,j)=>d.classList.toggle('on',j<k));
           const f=e=>{const d=e.detail;if(!types.has(d.t))return;
             if(st.order==='any'){const j=st.seq.findIndex((m,j)=>!got.has(j)&&evMatch(m,d,tol));if(j>=0){got.add(j);k=got.size;dots();if(k>=n)setTimeout(()=>fin(false),250)}else if(!st.seq.some(m=>evMatch(m,d,tol)))mistake();return}

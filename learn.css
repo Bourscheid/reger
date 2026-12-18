@@ -289,3 +289,5 @@ body #ctl .bk.lhold{background:linear-gradient(to top,#3ddc84 calc(var(--hp,0)*1
 /* during a drill the controller keeps its top clear for the lesson bubble, and hides its own settings row */
 body.ldrill #ctl .cbody{padding-top:calc(200px + env(safe-area-inset-top))}
 body.ldrill #ctl .chd{display:none}
+/* pad drills keep the bubble at the bottom instead, so the pads sit up top */
+body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env(safe-area-inset-bottom))}

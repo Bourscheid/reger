@@ -180,7 +180,7 @@ const labOf=(g,m)=>{const l=g('label'),d=g('doPc')||0;return l==='solf'?SOLF[pcO
 function exSetup(g){const only=g('only'),lab=g('label'),d=g('doPc')||0;
   ctl().lesson({base:g('base')!=null?g('base'):nm('C'),label:lab==='solf'?m=>[0,2,4,5,7,9,11].includes(pcOf(m-d))?SOLF[pcOf(m-d)]:'':lab==='deg'?m=>DEGS[pcOf(m-d)]:lab==='none'?()=>'':null,
     only:Array.isArray(only)?m=>only.includes(pcOf(m)):typeof only==='function'?only:null});drone(g('drone'))}
-function exReset(){document.body.classList.remove('ldrill');try{ctl().lesson(null)}catch(e){}droneOff();clrMarks()}
+function exReset(){document.body.classList.remove('ldrill','ldrillp');try{ctl().lesson(null)}catch(e){}droneOff();clrMarks()}
 const abortable=(me,f)=>new Promise((res,rej)=>{const ab=setInterval(()=>{if(RUN!==me){clearInterval(ab);rej(ABORT)}},200);f(v=>{clearInterval(ab);res(v)})});
 /* play an answer: keys or pads light amber while they sound (or stay dark when hidden) */
 function showUntimed(it,ctx,light=true,ms=it.play?ns(it.play):it.ms||[]){const gap=it.gap||.55;if(it.k==='chord'||(it.together&&ms!==it.ms)){ms.forEach(m=>ctl().demoKey(m,1.3,light));return 1400}
@@ -231,7 +231,7 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
   const stopAll=()=>{ctx.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});ctx.timers=[];ctx.nodes.forEach(o=>{try{o.stop()}catch(e){}});ctx.nodes=[];cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}};
   exSetup(g);await sleep(150);clrMarks();const tm=timed(it),demo=it.demo;
   const head=st2=>`<p class="lq">${it.q}</p>${tm?stripHTML(it):''}${it.k==='jam'?`<p class="ljam">0 / ${it.n}</p>`:''}<div class="lexb">${demo?'<button class="lhear">▶ Hear it</button>':''}<span class="lstat">${st2||''}</span></div>`;
-  FACE.base='squint';bub({text:head(demo?'Listen…':'Your turn'),at:{y:g('y')??17}});
+  FACE.base='squint';bub({text:head(demo?'Listen…':'Your turn'),at:{y:g('y')??(st.on==='pads'?77:17)}});
   let r;me.wait='task';
   try{for(;;){ctx.redo=false;
       me.hear=()=>{if(tm){if(ctx.finish)ctx.finish({redo:true})}else if(!ctx.busy){ctx.busy=true;const ms=showUntimed(it,ctx,demo!=='hide');ctx.timers.push(setTimeout(()=>{ctx.busy=false},ms))}};
@@ -242,11 +242,11 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
       r=tm?await timedPass(ctx,false):await untimedTry(ctx);stopAll();if(!r.redo)break}}
   finally{stopAll();me.wait=null;me.hear=null;me.skipNow=null;ctx.finish=null}
   live(me);if(r.skip)me.skips++;else if(!r.ok)me.miss++;chime(!!r.ok);flashFace(r.ok?'happy':'skeptical',1600);FACE.base=r.ok?'happy':null;
-  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div><p class="lq">${it.q}</p>${tm?stripHTML(it):''}<div class="lexb"><button class="lcont">Continue</button></div>`,at:{y:g('y')??17}});
+  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div><p class="lq">${it.q}</p>${tm?stripHTML(it):''}<div class="lexb"><button class="lcont">Continue</button></div>`,at:{y:g('y')??(st.on==='pads'?77:17)}});
   if(!r.ok){await sleep(250);if(tm)timedPass(ctx,true).catch(()=>{});else{showUntimed(it,ctx,true,it.ms);if(it.ms)marks('lans',it.ms.map(keyE))}}
   await new Promise((res,rej)=>{me.next=()=>{me.wait=null;res()};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});
   if(ctx.finish)ctx.finish({});stopAll();clrMarks();return!!r.ok}
-async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}await nav('controller:'+(st.on||'keys'));document.body.classList.add('ldrill');await sleep(200);me.ctlOK=true;
+async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}await nav('controller:'+(st.on||'keys'));document.body.classList.add('ldrill');document.body.classList.toggle('ldrillp',st.on==='pads');await sleep(200);me.ctlOK=true;
   const q=st.items.map(x=>({...x}));let done=0;
   try{while(q.length){const it=q.shift();ov.querySelector('.lbar i').style.width=Math.round((me.i+done/(done+q.length+1))/node.steps.length*100)+'%';
       const ok=await exRun(me,st,it);if(!ok&&!it.again)q.push({...it,again:1});done++}}
@@ -369,7 +369,7 @@ CH.push(
   topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
 /* ---------- Music theory: seven topics, all played on the controller ---------- */
 {const {notes:N,chord:C3,rhythm:RH,hold:HD,jam:JAM}=EX;
- const L=(id,n,tp,intro,dr,items)=>({id,n,tp,proj:'theory',steps:[{do:'navigate',to:'controller:'+(dr.on||'keys')},{do:'set',fn:()=>{document.body.classList.add('ldrill');exSetup(k=>dr[k])}},{do:'talk',text:intro,at:{y:dr.y??17},next:true},{do:'drill',...dr,items}]});
+ const L=(id,n,tp,intro,dr,items)=>({id,n,tp,proj:'theory',steps:[{do:'navigate',to:'controller:'+(dr.on||'keys')},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.toggle('ldrillp',dr.on==='pads');exSetup(k=>dr[k])}},{do:'talk',text:intro,at:{y:dr.y??(dr.on==='pads'?77:17)},next:true},{do:'drill',...dr,items}]});
  const PADS={on:'pads',bpm:80},KEYS={on:'keys',bpm:80,label:'name'},SO={on:'keys',label:'solf'},NM={on:'keys',label:'name'};
  const nodes=[
   /* 1 · Rhythm */

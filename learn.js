@@ -69,13 +69,14 @@ const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat
     {do:'wait',ms:400},{do:'set',fn:()=>closeLib()},{do:'wait',ms:300},
     {do:'transport',play:true},
     {do:'highlight',el:'beatbar'},
-    {do:'talk',text:'Watch the needle up top: <b>1, 2, 3, 4</b>… and again.',at:{y:22},next:true},
+    {do:'talk',text:'Watch the needle up top: <b>1, 2, 3, 4</b>… and again.',at:{y:22},next:true},{do:'clear',what:'highlight'},
     ...tap('one:kick','<b>Double-tap</b> the Kick.',R=>R.edId==='kick',R=>R.openOne(nodeOf('kick')),{g:'dtap',hint:'Tap twice, quickly, on the Kick node.'}),
     {do:'wait',ms:500},
-    {do:'highlight',el:['step:0','step:4','step:8','step:12','beatbar']},{do:'gesture',g:'tap',el:'step:0'},
+    {do:'highlight',el:['step:0','step:4','step:8','step:12']},{do:'gesture',g:'tap',el:'step:0'},
     {do:'talk',text:'Tap the <b>glowing steps</b>.',at:{y:24}},
     {do:'check',test:()=>trkOn('kick',[0,4,8,12]),solve:()=>trkSet('kick',[0,4,8,12]),hint:'One on every beat. A second tap turns a step off again.'},
     {do:'talk',text:'Feel it in your chest? That’s <b>four on the floor</b>.',face:'happy',next:true},
+    {do:'talk',text:'It gives me <b>goosebumps</b>.',face:'happy',next:true},
     ...tap('ed.close','<b>Close</b>.',R=>!R.edId,R=>R.back()),
     {do:'wait',ms:500},
     ...tap('tbar.lib','Something to answer it: open the <b>library</b>.',libOpen,()=>clk('#libb')),
@@ -654,7 +655,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
     /* highlighted areas stay uncovered: try other spots when the bubble or the character would overlap one */
     const obs=[];(LY.all||[]).forEach(o=>{const t=tEl(o.e);if(t&&shown(t)){const q=t.getBoundingClientRect();obs.push([q.left-8,q.top-8,q.right+8,q.bottom+8])}});
     const ovl=(r,q)=>Math.max(0,Math.min(r[2],q[2])-Math.max(r[0],q[0]))*Math.max(0,Math.min(r[3],q[3])-Math.max(r[1],q[1]));
-    const P0=fit(x,y,anc),cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142];let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)});return o*2+Math.hypot(x-P0[0],y-P0[1])};
+    const P0=fit(x,y,anc),FL=b.classList.contains('flt')?(b.querySelector('.lflt').offsetWidth||200):0,cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142],ff=FL?[x+bw-FL,y+bh+6,x+bw,y+bh+54]:null;let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)+(ff?ovl(ff,q):0)});return o*2+Math.hypot(x-P0[0],y-P0[1])};
     let best=P0,bc=cost(P0);
     if(bc>0&&obs.length){const xs=[P0[0],m,(vw-bw)/2,vw-bw-m];for(let yy=m;yy<=vh-bh-m;yy+=20)for(const xx of xs){const c=fit(xx,yy,null),k=cost(c);if(k<bc){bc=k;best=c}}}
     if(b._x!=null&&b._t===B0){const pc=fit(b._x,b._y,null);if(Math.abs(pc[0]-b._x)<1&&Math.abs(pc[1]-b._y)<1&&cost(pc)<=bc+40)best=pc}

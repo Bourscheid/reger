@@ -553,7 +553,7 @@ function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;co
   /* the voice LFO bends each note's pitch; its phase follows the clock, so it carries on from note to note */
   const L=C.vlfo;if(L&&L.shape&&L.shape!=='Off'&&L.depth){const N=64,cv=new Float32Array(N);for(let i=0;i<N;i++){const u=i/(N-1),tt=t+u*VD,b=u*VD<.06?f0*Math.pow(f1/f0,u*VD/.06):f1;cv[i]=b*Math.pow(2,L.depth*lfoV(L.shape,tt*L.rate)/12)}o.frequency.setValueCurveAtTime(cv,t,VD)}
   else{o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06)}
-  f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.015,t+.008);g.gain.setValueAtTime(.015,t+VD*.55);g.gain.exponentialRampToValueAtTime(.0008,t+VD);
+  f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);const pv=.03*(C.vol??.3);if(pv<.0012)return;/* volume at zero: silent */g.gain.linearRampToValueAtTime(pv,t+.008);g.gain.setValueAtTime(pv,t+VD*.55);g.gain.exponentialRampToValueAtTime(.0008,t+VD);
   o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+VD+.01);VN={o,g};o.onended=()=>{if(VN&&VN.o===o)VN=null};ENERGY=Math.min(1.1,ENERGY+.45)}
 /* emphasized words wave letter by letter */
 function wavy(root){root.querySelectorAll('b').forEach(e=>{if(e.dataset.wv||e.closest('button'))return;e.dataset.wv=1;let k=0;
@@ -931,7 +931,7 @@ const CS=[['Name','text','n'],
   ['Shape color','color','head'],['Body color','seg','bodySame',[[true,'Same as shape'],[false,'Own color']]],['','color','body',c=>!c.bodySame],['Leg spacing','range','legGap',.3,2.2,.05,c=>c.legs!==false],['Outline','toggle','outline'],
   ['Idle eyes','seg','eyes.style',EXN],
   ['Eye size','range','eyes.size',.6,1.6,.05],['Spacing','range','eyes.gap',.6,1.6,.05],['Height','range','eyes.y',-1,1,.05],['Pupils','range','eyes.pupil',.3,.8,.05],['Blush','toggle','blush']];
-const VS=[['Talk pitch','range','pitch',.5,2,.05],
+const VS=[['Volume','range','vol',0,1,.05],['Talk pitch','range','pitch',.5,2,.05],
   ['Voice LFO','seg','vlfo.shape',[['Off','Off'],['Sine','Sine'],['Triangle','Triangle'],['Saw Up','Saw up'],['Saw Down','Saw down'],['Square','Square'],['Random','Random'],['Wander','Wander']]],
   ['LFO rate','range','vlfo.rate',.1,20,.1,c=>c.vlfo.shape!=='Off'],['LFO depth','range','vlfo.depth',0,12,.1,c=>c.vlfo.shape!=='Off']];
 const SW=['#0d0b0f','#ff6a3d','#ffc23d','#a8d84a','#3aa860','#4fb3c9','#5b7cfa','#a46be8','#f07aa8','#e9e4da','#8fa3b8','#7a4b2a'];
@@ -946,7 +946,7 @@ cm.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></spa
 const ed=()=>CHS.list.find(c=>c.id===EDIT)||curChar();
 function cmList(){const L=cm.querySelector('.lcml');L.innerHTML=CHS.list.map(c=>`<button class="lchip${c.id===EDIT?' on':''}" data-ch="${c.id}"><svg></svg><span>${esc(c.n)}</span></button>`).join('');
   L.querySelectorAll('[data-ch]').forEach(b=>{const s=b.querySelector('svg'),c=CHS.list.find(x=>x.id===b.dataset.ch);mountChar(s,c);animChar(s,0,0,0,0)});}
-const CDEF={pitch:1,legGap:1,'wave.size':1,'wave.irr':0,'wave.speed':1,'wave.rot':0};
+const CDEF={vol:.3,pitch:1,legGap:1,'wave.size':1,'wave.irr':0,'wave.speed':1,'wave.rot':0};
 function cmCtl(){const c=ed(),rows=L=>L.map(([lab,t,p,a,b,s,w])=>{if(typeof a==='function'&&!a(c)||w&&!w(c))return'';const v=gp(c,p)??CDEF[p];
   const row=h=>`<div class="lcr${lab?'':' lcrs'}"><label>${lab}</label>${h}</div>`;
   if(t==='text')return row(`<input type="text" data-p="${p}" value="${esc(v)}" maxlength="24">`);

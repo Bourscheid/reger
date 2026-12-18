@@ -87,7 +87,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture. It floats below the bubble, next to Finish. Mistakes and skips lower the stars.
   - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
   - **Reger tutorial**: one path of 19 lessons, with a topic card at the start of each part showing its progress and stars:
-    1. **First beat**: First Beat (Sine introduces herself and rhythm; from an empty table at 90 BPM you add a Kick and a Snare from the library, program four on the floor and a backbeat, drag the Snare onto the Kick to make a group, and speed up to 110), Press play, Inside a group, Four on the floor, Backbeat, Tempo, Play the pads.
+    1. **First beat**: First Beat (show, don't tell: Sine says hi, and from an empty table at 90 BPM you add a Kick from the library while the beat bar's needle counts 1 to 4, light its steps on every beat as it loops, then answer it with a Snare on 2 and 4; each idea gets its name, four on the floor, backbeat, group, tempo, only after you've heard or seen it. You drag the Snare onto the Kick and open the node to find both inside, then push the tempo to 110), Press play, Inside a group, Four on the floor, Backbeat, Tempo, Play the pads.
     2. **Play it**: Meet the keys, Copy me, On the beat, Eighth notes.
     3. **Write a melody**: The piano roll, Draw notes, Build a chord.
     4. **Make it sound big**: Add an effect, Send to the reverb, Solo.

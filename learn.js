@@ -242,7 +242,7 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
       r=tm?await timedPass(ctx,false):await untimedTry(ctx);stopAll();if(!r.redo)break}}
   finally{stopAll();me.wait=null;me.hear=null;me.skipNow=null;ctx.finish=null}
   live(me);if(r.skip)me.skips++;else if(!r.ok)me.miss++;chime(!!r.ok);flashFace(r.ok?'happy':'skeptical',1600);FACE.base=r.ok?'happy':null;
-  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div><p class="lq">${it.q}</p>${tm?stripHTML(it):''}<div class="lexb"><button class="lcont">Continue</button></div>`,at:{y:g('y')??(st.on==='pads'?77:17)}});
+  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div><p class="lq">${it.q}</p>${tm?stripHTML(it):''}`,at:{y:g('y')??(st.on==='pads'?77:17)}});
   if(!r.ok){await sleep(250);if(tm)timedPass(ctx,true).catch(()=>{});else{showUntimed(it,ctx,true,it.ms);if(it.ms)marks('lans',it.ms.map(keyE))}}
   await new Promise((res,rej)=>{me.next=()=>{me.wait=null;res()};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});
   if(ctx.finish)ctx.finish({});stopAll();clrMarks();return!!r.ok}
@@ -532,7 +532,7 @@ const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
 <div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lfin">Finish</button><button class="lgon">Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null,self:new Set()};
@@ -596,7 +596,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
     const H=ov.querySelector('.lhud').getBoundingClientRect();
     /* the character sits outside the bubble: above it in the lower half of the screen, below it in the upper half */
     const fit=(x,y,anc)=>{let up=y+bh/2>vh/2;if(anc==='bottom'&&up){y+=AV}else if(anc==='top'&&!up){y-=AV}
-      const top0=up?m+AV:m,bot0=up?m:m+AV;x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
+      const BT=b.classList.contains('nxt')?54:0,top0=up?m+AV:m,bot0=up?m+BT:m+Math.max(AV,BT);x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
       if(H.height&&x<H.right&&x+bw>H.left&&y-(up?AV:0)<H.bottom+8&&y+bh+(up?0:AV)>H.top)y=Math.min(vh-bh-bot0,H.bottom+8+(up?AV:0));
       return[x,y,y+bh/2>vh/2]};
     /* highlighted areas stay uncovered: try other spots when the bubble or the character would overlap one */
@@ -851,14 +851,15 @@ function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni]
   runNode(me.ci,me.ni,S[k-1],{miss:me.miss,skips:me.skips}).catch(()=>{})}
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}else if(me.wait==='task'&&me.skipNow)me.skipNow()}
 function arrows(){const b=ov.querySelector('.lbub'),me=RUN,pv=b.querySelector('.lprev'),fw=b.querySelector('.lfwd');
-  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;fw.hidden=!me||!me.wait;fw.classList.toggle('skip',!!me&&me.wait==='task');ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
+  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;const nx=!!me&&me.wait==='next';fw.hidden=!me||!me.wait||nx;fw.classList.toggle('skip',!!me&&me.wait==='task');const fl=b.querySelector('.lflt');if(fl.hidden===nx)fl.hidden=!nx;b.classList.toggle('nxt',nx);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
 function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').style.width=Math.round((me.i)/n*100)+'%';const st=node.steps[me.i];
   ov.querySelector('.linfo').textContent=P.info?`${node.id} · step ${me.i+1}/${n} · ${st.do}`:'';ov.querySelector('.linfo').hidden=!P.info}
 function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
-ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr,.lcont,.lhear')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear'))TY.finish();const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
-  if(b.classList.contains('lfwd')||b.classList.contains('lcont')){stepFwd()}
+ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr,.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon'))TY.finish();const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
+  if(b.classList.contains('lfwd')||b.classList.contains('lcont')||b.classList.contains('lgon')){stepFwd()}
+  else if(b.classList.contains('lfin')){const c=RUN;await leave();if(c&&c.ci!=null)openLearn(c.ci)}
   else if(b.classList.contains('lhear')){RUN&&RUN.hear&&RUN.hear()}
   else if(b.classList.contains('lprev')){stepBack()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}

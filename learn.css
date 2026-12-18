@@ -291,3 +291,10 @@ body.ldrill #ctl .cbody{padding-top:calc(200px + env(safe-area-inset-top))}
 body.ldrill #ctl .chd{display:none}
 /* pad drills keep the bubble at the bottom instead, so the pads sit up top */
 body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env(safe-area-inset-bottom))}
+/* floating Continue / Finish under the bubble's bottom-right, in place of the next arrow */
+#lrn .lflt{position:absolute;right:0;top:calc(100% + 10px);z-index:3;display:flex;gap:8px;pointer-events:auto;animation:lpop .3s cubic-bezier(.2,1.4,.4,1)}
+#lrn .lflt[hidden]{display:none}
+#lrn .lflt button{height:40px;padding:0 18px;border-radius:999px;font:700 14px var(--lfont);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#lrn .lflt .lgon{background:var(--la);color:#111;min-width:120px}
+#lrn .lflt .lfin{background:#1e242b;color:#f3f0ea;box-shadow:inset 0 0 0 1.5px #3a414a,0 6px 16px rgba(0,0,0,.4)}
+#lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}

@@ -937,11 +937,15 @@ const save=()=>{if(LEARN)return;clearTimeout(saveT);saveT=setTimeout(()=>{if(LEA
 let ac,out,an,nb,abuf,mpan;const choke={};
 function audio(){
   if(ac){if(ac.state!=='running')ac.resume();return ac}
-  ac=new (window.AudioContext||window.webkitAudioContext)();
+  /* balanced: a slightly larger audio buffer than the minimum, so a busy moment on a phone doesn't become a click */
+  try{ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'})}catch(e){ac=new (window.AudioContext||window.webkitAudioContext)()}
   out=ac.createGain();out.gain.value=.8;
   const cp=ac.createDynamicsCompressor();cp.threshold.value=-12;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.15;
   an=ac.createAnalyser();an.fftSize=512;abuf=new Float32Array(an.fftSize);
-  mslot=mkSlot();if(ac.createStereoPanner){mpan=ac.createStereoPanner();out.connect(mpan);mpan.connect(mslot.i)}else out.connect(mslot.i);mslot.o.connect(cp);cp.connect(an);an.connect(ac.destination);initReturns();
+  mslot=mkSlot();if(ac.createStereoPanner){mpan=ac.createStereoPanner();out.connect(mpan);mpan.connect(mslot.i)}else out.connect(mslot.i);/* safety at the very end: a fast limiter just under full scale, then a soft clip that only bends the last few peaks, so the mix never hard-clips */
+  const lim=ac.createDynamicsCompressor();lim.threshold.value=-2;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.1;
+  const sc=ac.createWaveShaper(),scN=2049,scC=new Float32Array(scN);for(let i=0;i<scN;i++){const x=i/(scN-1)*2-1,a=Math.abs(x),k=.9;scC[i]=Math.sign(x)*(a<=k?a:k+(1-k)*Math.tanh((a-k)/(1-k)))}sc.curve=scC;
+  mslot.o.connect(cp);cp.connect(lim);lim.connect(sc);sc.connect(an);an.connect(ac.destination);initReturns();
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   setTimeout(()=>{Object.keys(USR).forEach(smpBuf);const used=new Set();S.nodes.forEach(n=>Object.values(n.kit||{}).forEach(k=>{const o=k.ip||k;if(o.smp)used.add(o.smp);(o.zones||[]).forEach(z=>used.add(z.s))}));used.forEach(smpBuf)},30);
   return ac}
@@ -1584,7 +1588,9 @@ const DEV={
       return{i,o,stop:()=>lfo.stop(),set:p=>{lfo.frequency.value=p.rate;lg.gain.value=.004*p.amt;wet.gain.value=p.wet;dry.gain.value=1-p.wet*.5}}}}};
 const newFx2=t=>{const f={t,on:true};DEV[t].p.forEach(p=>f[p[0]]=Array.isArray(p[2])?p[2][0]:p[5]);return f};
 let rvIn,conv,rvOut,dlIn,dl,dlFb,dlOut;const buses={};
-function mkIR(){if(!ac)return;const sr=ac.sampleRate,len=Math.max(.3,S.ret.rvDecay),n=Math.floor(sr*len),b=ac.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2.5}conv.buffer=b}
+/* reverb impulse responses: noise fading as (1-t)^2.5 over the decay time, cut where the fade passes -40 dB (84% of it), which is inaudible and saves that much convolution */
+const IRCUT=.84;
+function mkIR(){if(!ac)return;const sr=ac.sampleRate,len=Math.max(.3,S.ret.rvDecay),n=Math.floor(sr*len),m=Math.floor(n*IRCUT),b=ac.createBuffer(2,m,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<m;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2.5}conv.buffer=b}
 function retUpd(){if(!ac)return;const R=S.ret,n=ac.currentTime;out.gain.value=R.mv;if(mpan)mpan.pan.value=R.mp||0;
   if(rvOut){rvOut.gain.setTargetAtTime(R.rvVol,n,.02);dlOut.gain.setTargetAtTime(R.dlVol,n,.02);dlFb.gain.setTargetAtTime(R.dlFb,n,.02);dl.delayTime.setTargetAtTime(R.dlSync*60/S.bpm/4,n,.05)}}
 function initReturns(){rvIn=G(1);conv=ac.createConvolver();rvOut=G(.7);chain(rvIn,conv,rvOut,out);dlIn=G(1);dl=ac.createDelay(2);dlFb=G(.4);dlOut=G(.6);chain(dlIn,dl,dlOut,out);chain(dl,F('lowpass',4500),dlFb,dl);mkIR();retUpd()}
@@ -1654,9 +1660,9 @@ function pitchShift(){const w=.06,i=G(1),o=G(1),P=Math.PI,mkW=(ph)=>{const re=ne
   const br=[0,1].map(ph=>{const d=ac.createDelay(1),saw=ac.createOscillator(),win=ac.createOscillator(),sg=G(0),wg=G(.5),c=G(.5);saw.setPeriodicWave(mkS(ph));win.setPeriodicWave(mkW(ph));d.delayTime.value=w/2+.005;
     saw.connect(sg);sg.connect(d.delayTime);win.connect(wg.gain);chain(i,d,wg,o);saw.frequency.value=0;win.frequency.value=0;saw.start();win.start();return{saw,win,sg}});
   return{i,o,stop:()=>br.forEach(b=>{b.saw.stop();b.win.stop()}),set(r){const f=Math.abs(r-1)/w,n=ac.currentTime;br.forEach(b=>{b.saw.frequency.setTargetAtTime(f,n,.02);b.win.frequency.setTargetAtTime(f,n,.02);b.sg.gain.setTargetAtTime((r>=1?1:-1)*w/2,n,.02)})}}}
-const IRC={};function irK(type,dec){const key=type+'|'+(+dec).toFixed(1);if(IRC[key])return IRC[key];const sr=ac.sampleRate,n=Math.floor(sr*Math.max(.2,dec)),b=ac.createBuffer(2,n,sr);
+const IRC={};function irK(type,dec){const key=type+'|'+(+dec).toFixed(1);if(IRC[key])return IRC[key];const sr=ac.sampleRate,n=Math.floor(sr*Math.max(.2,dec)),pw=type==='Blur'?1.4:type==='Room'?4:2.2,m=Math.max(1,Math.floor(n*(1-.01**(1/pw)))),b=ac.createBuffer(2,m,sr);/* cut where the fade passes -40 dB */
   for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;const k=type==='Dark Hall'||type==='Hall'?.25:type==='Room'?.5:type==='Plate'?.85:type==='Blur'?.3:.6;
-    for(let i=0;i<n;i++){const t=i/n,env=type==='Blur'?Math.min(1,t/.25)*(1-t)**1.4:(1-t)**(type==='Room'?4:2.2);let x=(Math.random()*2-1);lp+=k*(x-lp);x=lp;if(type==='Spring')x*=1+.8*Math.sin(i*.02*(1+t*3));d[i]=x*env*(type==='Room'&&i<sr*.004?0:1)}}
+    for(let i=0;i<m;i++){const t=i/n,env=type==='Blur'?Math.min(1,t/.25)*(1-t)**1.4:(1-t)**(type==='Room'?4:2.2);let x=(Math.random()*2-1);lp+=k*(x-lp);x=lp;if(type==='Spring')x*=1+.8*Math.sin(i*.02*(1+t*3));d[i]=x*env*(type==='Room'&&i<sr*.004?0:1)}}
   return IRC[key]=b}
 const CRK={};function crackle(den){const q=Math.round(den*10)/10;if(CRK[q])return CRK[q];const sr=ac.sampleRate,n=sr*2,b=ac.createBuffer(1,n,sr),d=b.getChannelData(0),cnt=Math.floor(5+q*400);
   for(let c=0;c<cnt;c++){const p=Math.floor(Math.random()*(n-60)),a=(Math.random()*.9+.1)*(Math.random()<.5?-1:1),L=4+Math.floor(Math.random()*30);for(let j=0;j<L;j++)d[p+j]+=a*Math.exp(-j/6)*(j%2?-.6:1)}return CRK[q]=b}
@@ -1845,7 +1851,7 @@ const fmtX=(u,v)=>u==='s2'?(+v).toFixed(1)+' s':u==='b'?v+' bit':u==='st'?(v>0?'
 function pRow([k,l,a,b,c,d,u],f){if(Array.isArray(a)&&(a.length>4||a.some(v=>String(v).length>9)))return`<div class="row"><span class="lab">${l}</span><select data-p="${k}" aria-label="${l}">${a.map(v=>`<option${v==f[k]?' selected':''}>${v}</option>`).join('')}</select></div>`;return Array.isArray(a)?`<div class="row"><span class="lab">${l}</span><div class="seg" data-p="${k}">${a.map(v=>`<button data-v="${v}" aria-pressed="${f[k]==v}">${OPTL[v]||v}</button>`).join('')}</div></div>`
   :`<div class="row"><label>${l}</label><input type="range" data-p="${k}" min="${a}" max="${b}" step="${c}" value="${f[k]}"><output>${fmtX(u,f[k])}</output></div>`}
 function newFxNode(t,x,y){const f={id:uid(),t,x,y,r:.25,mix:.8,on:true};FXP(t).forEach(p=>f[p[0]]=Array.isArray(p[2])?(p[0]==='sync'?3:(p[3]??p[2][0])):p[5]);return f}
-const irBuf=dec=>{const sr=ac.sampleRate,n=Math.floor(sr*Math.max(.3,dec)),b=ac.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2.5}return b};
+const irBuf=dec=>{const sr=ac.sampleRate,n=Math.floor(sr*Math.max(.3,dec)),m=Math.floor(n*IRCUT),b=ac.createBuffer(2,m,sr);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<m;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2.5}return b};
 function mkUnit(f){if(f.t==='grp'){const i=G(1);let last=i;const subs=f.items.filter(x=>x.on!==false).map(it=>{const u=mkUnit(it);last.connect(u.i);last=u.o;return[it,u]});
   return{t:'grp',i,o:last,stop:()=>subs.forEach(([,u])=>u.stop&&u.stop()),upd(w,g){subs.forEach(([it,u])=>u.upd(w*(g.mix??1),it))}}}
   const t=f.t,i=G(1),o=G(1),dry=G(1),wet=G(0),send=t==='rev'||t==='dly';i.connect(dry);dry.connect(o);let d;

@@ -553,7 +553,7 @@ function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;co
   /* the voice LFO bends each note's pitch; its phase follows the clock, so it carries on from note to note */
   const L=C.vlfo;if(L&&L.shape&&L.shape!=='Off'&&L.depth){const N=64,cv=new Float32Array(N);for(let i=0;i<N;i++){const u=i/(N-1),tt=t+u*VD,b=u*VD<.06?f0*Math.pow(f1/f0,u*VD/.06):f1;cv[i]=b*Math.pow(2,L.depth*lfoV(L.shape,tt*L.rate)/12)}o.frequency.setValueCurveAtTime(cv,t,VD)}
   else{o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+.06)}
-  f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.008);g.gain.setValueAtTime(.035,t+VD*.55);g.gain.exponentialRampToValueAtTime(.0008,t+VD);
+  f.type='lowpass';f.frequency.value=1800;f.Q.value=4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.015,t+.008);g.gain.setValueAtTime(.015,t+VD*.55);g.gain.exponentialRampToValueAtTime(.0008,t+VD);
   o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+VD+.01);VN={o,g};o.onended=()=>{if(VN&&VN.o===o)VN=null};ENERGY=Math.min(1.1,ENERGY+.45)}
 /* emphasized words wave letter by letter */
 function wavy(root){root.querySelectorAll('b').forEach(e=>{if(e.dataset.wv||e.closest('button'))return;e.dataset.wv=1;let k=0;

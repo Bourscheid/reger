@@ -33,6 +33,7 @@ const MEL=[[0,2,7],[2,2,4],[4,2,2],[6,2,4],[8,4,0],[12,2,2],[14,2,4]];
 const KIT=['kick','snare','ch'],BACK={kick:[0,4,8,12],snare:[4,12]};
 const PROJ={
   empty:{n:'Empty canvas',d:'Nothing on the table. 120 BPM.',make:()=>proj(120,[])},
+  empty90:{n:'Empty canvas at 90',d:'Nothing on the table. 90 BPM.',make:()=>proj(90,[])},
   groove:{n:'First groove',d:'A Drums group playing a simple beat on Kick, Snare and Closed hi-hat. 100 BPM.',make:()=>proj(100,[drums(KIT,{kick:[0,8],snare:[4,12],ch:[0,2,4,6,8,10,12,14]},{y:-110})])},
   beat:{n:'Empty drum group',d:'A Drums group with Kick, Snare and Closed hi-hat placed and every step off. 100 BPM.',make:()=>proj(100,[drums(KIT,{},{y:-110})])},
   kick4:{n:'Kick on every beat',d:'The Drums group with Kick on all four beats. Snare and Closed hi-hat are off. 100 BPM.',make:()=>proj(100,[drums(KIT,{kick:[0,4,8,12]},{y:-110})])},
@@ -47,7 +48,58 @@ const drumsN=()=>R.S.nodes.find(n=>n.type==='drums');
 const stepsOn=(key,L)=>{const n=drumsN(),t=n&&n.kit[key];return!!t&&L.every(i=>t.steps[i]>0)};
 const setSteps=(key,L)=>{const n=drumsN();if(!n)return;if(R.edId===key)L.forEach(i=>R.setStep(i,true));else L.forEach(i=>n.kit[key].steps[i]=100)};
 const ctl=()=>window.__ctl;
+const libOpen=()=>document.body.classList.contains('libo'),drumsPal=()=>document.body.classList.contains('pal2')&&!!$('#ptok .stok[data-d="kick"]');
+/* single sounds on the table: the node holding a sound, its track, and its steps */
+const nodeOf=k=>R.S.nodes.find(n=>n.kit&&n.kit[k]&&n.placed&&n.placed[k]);
+const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>t.steps[i]>0)};
+const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;if(R.edId===k)L.forEach(i=>{if(!(n.kit[k].steps[i]>0))R.setStep(i,true)});else L.forEach(i=>n.kit[k].steps[i]=100)};
+const ptap=sel=>{const e=$(sel);if(!e)return;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))};
+const openDrums=()=>{if(!libOpen())clk('#libb');ptap('#tokens .tok[data-t="drums"]')};
+const addSnd=k=>{if(!drumsPal())openDrums();ptap(`#ptok .stok[data-d="${k}"]`)};
+const grouped=()=>{const n=nodeOf('kick');return!!n&&!!n.placed.snare};
+const tap=(el,text,until,solve,o={})=>[{do:'highlight',el},{do:'gesture',g:o.g||'tap',el},{do:'talk',text,at:o.at||{el}},{do:'demand',el,until,solve,hint:o.hint}];
+const clk=sel=>{const b=$(sel);if(b)b.click()};
 const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat, set the tempo and play the pads.',ic:'drums',nodes:[
+  {id:'c1.0',n:'First Beat',proj:'empty90',char:'sine',steps:[
+    {do:'talk',text:'Hi, I’m <b>Sine</b>! I’m a <b>Waveling</b>: a little creature made of waves. Grooves pull me in, good vibes keep me there, and I get goosebumps whenever music plays.',face:'happy',next:true},
+    {do:'talk',text:'Today we make your <b>first beat</b>. <b>Rhythm</b> is sound placed in time: beats that repeat, four to a <b>bar</b>, like a steady heartbeat.',next:true},
+    {do:'talk',text:'Drums keep that time. The <b>kick</b> is the low thump you feel in your chest, and the <b>snare</b> is the sharp crack that makes heads nod. Together they’re the backbone of a groove.',next:true},
+    ...tap('tbar.lib','Let’s grab a kick. Open the <b>library</b>.',libOpen,()=>clk('#libb')),
+    ...tap('lib.tok:drums','Tap <b>Drums</b>.',drumsPal,openDrums),
+    ...tap('lib.snd:kick','Tap <b>Kick</b> to put it on the table.',()=>!!nodeOf('kick'),()=>addSnd('kick'),{hint:'Kick is the first drum in the list.'}),
+    {do:'wait',ms:400},{do:'set',fn:()=>{if(libOpen())clk('#libb')}},{do:'wait',ms:300},
+    ...tap('one:kick','There it is. <b>Double-tap</b> the Kick to open its steps.',R=>R.edId==='kick',R=>R.openOne(nodeOf('kick')),{g:'dtap',hint:'Tap twice, quickly, on the Kick node.'}),
+    {do:'wait',ms:500},
+    {do:'highlight',el:['step:0','step:4','step:8','step:12']},{do:'gesture',g:'tap',el:'step:0'},
+    {do:'talk',text:'Each column is a 16th note; 16 make a bar. Turn on the <b>4 highlighted steps</b>, one on every beat.',at:{y:24}},
+    {do:'check',test:()=>trkOn('kick',[0,4,8,12]),solve:()=>trkSet('kick',[0,4,8,12]),hint:'Tap each highlighted column once. A second tap turns it off again.'},
+    {do:'transport',play:true},
+    {do:'talk',text:'Boom, boom, boom, boom. A kick on every beat is called <b>four on the floor</b>: pure dance-floor energy.',next:true},
+    ...tap('ed.close','Tap <b>Close</b> to go back to the table.',R=>!R.edId,R=>R.back()),
+    {do:'wait',ms:500},
+    ...tap('tbar.lib','Now the snare. Open the <b>library</b> again.',libOpen,()=>clk('#libb')),
+    {do:'set',fn:()=>{if(!drumsPal())openDrums()}},{do:'wait',ms:300},
+    ...tap('lib.snd:snare','Tap <b>Snare</b>.',()=>!!nodeOf('snare'),()=>addSnd('snare')),
+    {do:'wait',ms:400},{do:'set',fn:()=>{if(libOpen())clk('#libb')}},{do:'wait',ms:300},
+    ...tap('one:snare','<b>Double-tap</b> the Snare to open its steps.',R=>R.edId==='snare',R=>R.openOne(nodeOf('snare')),{g:'dtap',hint:'Tap twice, quickly, on the Snare node.'}),
+    {do:'wait',ms:500},
+    {do:'highlight',el:['step:4','step:12']},
+    {do:'talk',text:'Put the snare on beats <b>2 and 4</b>: the 2 highlighted steps. That’s the <b>backbeat</b>.',at:{y:24}},
+    {do:'check',test:()=>trkOn('snare',[4,12]),solve:()=>trkSet('snare',[4,12]),hint:'Beat 2 is step 5, beat 4 is step 13.'},
+    {do:'talk',text:'Hear that? Kick and snare locked together. Now <i>that’s</i> a groove.',next:true},
+    ...tap('ed.close','Tap <b>Close</b>.',R=>!R.edId,R=>R.back()),
+    {do:'wait',ms:500},
+    {do:'highlight',el:['one:snare','one:kick']},{do:'gesture',g:'drag',el:'one:snare',to:'one:kick'},
+    {do:'talk',text:'Two sounds, two nodes. Let’s keep them together in a <b>group</b>: drag the <b>Snare</b> onto the <b>Kick</b>.',at:{y:24}},
+    {do:'check',test:grouped,solve:R=>{const a=nodeOf('snare'),b=nodeOf('kick');if(a&&b&&a!==b)R.mergeNodes(a,b)},hint:'Hold the Snare node, drag it right on top of the Kick and let go.'},
+    {do:'talk',text:'One node, two sounds: that’s a <b>group</b>. Double-tap it any time to see what’s inside.',next:true},
+    {do:'highlight',el:'bpm'},
+    {do:'talk',text:'Last thing: <b>tempo</b>, how fast the music goes in beats per minute (BPM). We’re cruising at 90.',at:{el:'bpm'},next:true},
+    {do:'highlight',el:'bpm.up'},{do:'gesture',g:'tap',el:'bpm.up'},
+    {do:'talk',text:'Speed it up to <b>110</b>. Tap <b>+</b>, or tap the number and type it.',at:{el:'bpm'}},
+    {do:'check',test:R=>R.S.bpm>=110,solve:R=>R.setBpm(110),hint:'Each tap on + adds 1 BPM.'},
+    {do:'talk',text:'Feel the extra bounce? Same beat, more energy.',next:true},
+    {do:'transport',play:false}]},
   {id:'c1.1',n:'Press play',proj:'groove',steps:[
     {do:'talk',text:'<b>Welcome to Reger!</b> Each circle on the table is a sound source, wired to the master in the middle. Let’s hear one.',next:true},
     {do:'highlight',el:'tbar.play'},{do:'gesture',g:'tap',el:'tbar.play'},
@@ -135,10 +187,8 @@ const N_=(s,len,deg)=>({id:R.uid(),s,len,deg,vel:100,chance:1});
 const instTr=t=>R.S.nodes.find(n=>n.type==='inst')?.kit[t];
 const pcs=(tr,st)=>[...new Set(tr.notes.filter(o=>o.s===st).map(o=>((R.midiOf(tr,o.deg)%12)+12)%12))].sort((a,b)=>a-b);
 const inp=(sel,v)=>{const i=$(sel);if(!i)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
-const clk=sel=>{const b=$(sel);if(b)b.click()};
 const grp=()=>(drumsN()||{}).grp||{};
 const ear=(k,n)=>Array.from({length:n},()=>({do:'quiz',ear:k}));
-const tap=(el,text,until,solve,o={})=>[{do:'highlight',el},{do:'gesture',g:o.g||'tap',el},{do:'talk',text,at:o.at||{el}},{do:'demand',el,until,solve,hint:o.hint}];
 /* ---------- theory drills: Duolingo-style exercises played on the controller ----------
    A drill step runs a list of exercises. Each one asks something, can show it first (keys and pads light amber as they sound),
    then takes one try: right gives a cheer, wrong shows and plays the answer. Either way Continue moves on, and a missed exercise
@@ -520,6 +570,7 @@ function tEl(name){if(!name)return null;if(/^[#.\[]/.test(name))return one(name)
   if(k==='gst.mac')return $(`#gst [data-mv="${a}"]`);
   if(k==='node'){const n=R.S.nodes.find(n=>n.id===a)||R.S.nodes.find(n=>n.type===a);return n&&$(`#nodes .node[data-id="${n.id}"]`)}
   if(k==='sub')return $(`#subs .sub[data-d="${a}"]`);
+  if(k==='one'){const n=nodeOf(a);return n&&$(`#nodes .node[data-id="${n.id}"]`)}
   if(k==='step'){const c=$('#drow');return c&&c.children[+a]}
   if(k==='ctl.key')return one(`#ctl [data-m="${a}"]`);
   if(k==='ctl.pad')return one(`#ctl .pad[data-i="${a}"]`);
@@ -637,7 +688,18 @@ const CPRE=[
   {"id":"random","n":"Random","wave":{"type":"random","lobes":13,"amp":0.15,"rot":0,"irr":0,"speed":-1.4,"size":0.95},"head":"#a46be8","body":"#ffc23d","bodySame":false,"outline":true,"eyes":{"style":"sad","size":1,"gap":1,"y":-0.1,"pupil":0.55},"blush":false,"legs":true,"parts":{"eyes":{"x":0.6,"y":14.7},"blush":{"x":0.8,"y":15.1},"body":{"x":0.7,"y":1.5,"s":1.3,"r":-1},"legs":{"x":0.4,"y":-1.5,"s":1.1,"r":-1},"shape":{"x":0.3,"y":13.7}},"legGap":1.7,"pitch":0.75,"vlfo":{"shape":"Random","rate":5,"depth":3}}];
 const CKEY='reger.chars';let CHS={list:clone(CPRE.slice(0,1)),active:'sine',v:2};try{const x=JSON.parse(localStorage.getItem(CKEY));if(x&&x.list&&x.list.length)CHS=x}catch(e){}
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CHS))}catch(e){}};
-const curChar=()=>CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
+let LCH=null;/* a lesson can name its waveling */
+const curChar=()=>(LCH&&CHS.list.find(c=>c.id===LCH))||CHS.list.find(c=>c.id===CHS.active)||CHS.list[0]||CPRE[0];
+/* Wavelings: creatures made of waves, drawn in by grooves and vibes, with goosebumps whenever music plays.
+   Each closes a lesson with a comment in their own voice */
+const OUTRO={
+  sine:['Smooth as a sine wave. You found the pocket and stayed right in it. I’m proud of you.','Mmm, that groove gave me goosebumps. Take a breath, you’ve earned it.','Nice and steady. Good music never rushes, and neither did you.','That was a whole vibe. Same time next lesson?','See? You’ve got rhythm in you. I could feel it from here.'],
+  triangle:['Um… that was really good. I think? Sorry, grooves make me nervous.','You did it! I’d have missed a beat or two… maybe three.','That gave me goosebumps. Is it okay to say that? Okay. Good job.','I practise that one at night when nobody’s listening. You made it look easy.','W-well done! I’ll just… bop quietly over here.'],
+  sawup:['Yes! That was a banger! I’m literally glowing right now!','Look at you, right in the pocket! Shine on, superstar!','Goosebumps everywhere! From here it’s straight up!','That groove? Chef’s kiss. The next one’s gonna be even brighter!','Woo! Turn it up, the whole table is sparkling!'],
+  sawdown:['Yeah, that was… fine. Okay, it was good. Whatever. Don’t tell anyone I bopped.','Cool beat. I’m gonna lie down for one bar. Wake me at the drop.','Ugh, goosebumps. So annoying. Nice work though.','Whatever… you’re getting good at this. I mean it. Kinda.','Not bad. That tempo’s a lot for me, but I’ll allow it.'],
+  square:['Knock knock. Who’s there? Four on the floor. Four on the floor who? Exactly. Great job!','I made a silly face on every beat you hit. You didn’t see? Totally on purpose.','My corners got goosebumps. Do you know how weird that feels? Very. Nice groove!','You’re so on beat my pixels lined up. Beep boop, well done.','I tried to dance, but I’m a square. Still counts! Great lesson.'],
+  random:['Was that me or you? Doesn’t matter, it sounded amazing. Did I break anything? Phew.','I was a kick, then a snare, then confetti. Today I’m just proud of you.','Careful, careful… okay, nothing broke! And that groove was huge.','Who am I? Not sure. But I know a good beat when I hear one, and that was one.','I could shake the whole table if I wanted to. I won’t. But your beat almost did!']};
+const outro=()=>{const L=OUTRO[curChar().id]||OUTRO.sine;return L[Math.floor(Math.random()*L.length)]};
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(Math.max(0,Math.min(255,v*f))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
@@ -833,13 +895,14 @@ async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d
 function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full','hl'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
 function enter(){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+async function leave(){RUN=null;if(LCH){LCH=null;lessonChar()}lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();if(LCH!==(node.char||null)){LCH=node.char||null;lessonChar()}
   ov.querySelector('.lend').hidden=true;clearL();P.last=node.id;saveP();
   try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;lg();throw e}
-  RUN=null;lg();clearL();const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
+  const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();clearL();try{await step(me,{do:'talk',text:outro(),next:true},false)}catch(e){if(e===ABORT)return{abort:1};throw e}}
+  RUN=null;lg();clearL();if(!opt.fast)endCard(ci,ni,stars,me);return{stars,miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
 const pageStarts=node=>{const S=[0];node.steps.forEach((st,i)=>{if(BLOCK(st)&&i<node.steps.length-1)S.push(i+1)});return S};
 function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni],S=pageStarts(node);let k=S.filter(x=>x<=me.i).length-1;if(k<=0)return;

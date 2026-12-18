@@ -529,11 +529,19 @@ async function nav(to){const i=to.indexOf(':'),k=i<0?to:to.slice(0,i),a=i<0?'':t
 let GATE=null;
 /* during a lesson only what it asks for can be touched: the highlighted targets (and controller keys or pads), the task's own targets and the lesson's bubble and bar. Clicks the lesson makes itself are not trusted events and pass. A blocked tap during a task counts as a mistake */
 const has=(x,t)=>x&&typeof x.contains==='function'&&x.contains(t);
-function gate(e){if(!GATE&&!RUN)return;if(!e.isTrusted)return;const t=e.target;if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend'))return;
-  if(GATE&&GATE.els().some(x=>has(x,t))){if(e.type==='pointerdown')GATE.hit=true;return}
-  if((LY.all||[]).some(x=>has(tEl(x.e),t)))return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(GATE&&e.type==='pointerdown')GATE.miss()}
-['pointerdown','pointerup','click','dblclick','touchstart','touchend','mousedown','mouseup','wheel','contextmenu'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
+/* a press that was allowed keeps its own lift and cancel (they can be aimed at whatever captured the pointer, not the target) */
+const OKP=new Set();let okMouse=false;
+function gate(e){if(!GATE&&!RUN){OKP.clear();okMouse=false;return}if(!e.isTrusted)return;const t=e.target,ty=e.type;
+  if(ty==='pointercancel'){OKP.delete(e.pointerId);return}
+  if(ty==='pointerup'&&OKP.has(e.pointerId)){OKP.delete(e.pointerId);return}
+  if(ty==='mouseup'&&okMouse){okMouse=false;return}
+  const ok=()=>{if(ty==='pointerdown')OKP.add(e.pointerId);if(ty==='mousedown')okMouse=true};
+  if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend')){ok();return}
+  if(GATE&&GATE.els().some(x=>has(x,t))){if(ty==='pointerdown')GATE.hit=true;ok();return}
+  /* highlights only take taps while a task waits for them (not while the lesson is just explaining); a drum-step task opens the whole step row, so a near miss still lands */
+  if(RUN&&RUN.wait==='task'&&(LY.all||[]).some(x=>has(/^step:/.test(x.e)?document.getElementById('drow'):tEl(x.e),t))){ok();return}
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(GATE&&ty==='pointerdown')GATE.miss()}
+['pointerdown','pointerup','pointercancel','click','dblclick','touchstart','touchend','mousedown','mouseup','wheel','contextmenu'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
 /* where the player is in the bar, in 16ths, as heard (output latency taken off) */
 const pos16=()=>{const ac=R.ac;if(!R.playing||!ac||R.songT0==null)return null;const t=ac.currentTime-(ac.outputLatency||0)-R.songT0;return((t*R.S.bpm/15)%16+16)%16};
 function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]===v))return false;if(m.at==null)return true;const p=pos16();if(p==null)return false;const x=Math.abs(p-m.at);return Math.min(x,16-x)<=tol}

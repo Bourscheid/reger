@@ -86,13 +86,8 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
   - **Moving between steps**: when the guide waits for you to read on, an amber **Continue** button floats just below the speech bubble's bottom-right corner, with a **Finish** button on its left that ends the lesson and goes back to the lesson map. There's no bar at the top during a lesson: Finish stays in that row while a task waits, so you can always leave. While a task waits, a right arrow on the bubble skips it. The left arrow goes back to the previous step: the lesson quickly replays up to there so the app is in the right state.
   - **Help**: after a mistake or a pause, a hint appears, then a Show me button that plays the gesture. It floats below the bubble, next to Finish. Mistakes and skips lower the stars.
   - **Lesson projects**: every lesson starts from a built-in project that's never listed with your projects. Nothing a lesson does is saved, and your own canvas comes back when you leave, even after a reload.
-  - **Reger tutorial**: one path of 19 lessons, with a topic card at the start of each part showing its progress and stars:
-    1. **First beat**: First Beat (show, don't tell: Sine says hi, and from an empty table at 90 BPM you add a Kick from the library while the beat bar's needle counts 1 to 4, light its steps on every beat as it loops, then answer it with a Snare on 2 and 4; each idea gets its name, four on the floor ("It gives me goosebumps"), backbeat, group, tempo, only after you've heard or seen it. You drag the Snare onto the Kick and open the node to find both inside, then push the tempo to 110), Press play, Inside a group, Four on the floor, Backbeat, Tempo, Play the pads.
-    2. **Play it**: Meet the keys, Copy me, On the beat, Eighth notes.
-    3. **Write a melody**: The piano roll, Draw notes, Build a chord.
-    4. **Make it sound big**: Add an effect, Send to the reverb, Solo.
-    5. **Bring it alive**: An LFO, Macros.
-    6. **Song form**: Scenes.
+  - **Reger tutorial**: one lesson for now, under a topic card showing its progress and stars:
+    1. **First beat**: First Beat (show, don't tell: Sine says hi, and from an empty table at 90 BPM you add a Kick from the library while the beat bar's needle counts 1 to 4, light its steps on every beat as it loops, then answer it with a Snare on 2 and 4; each idea gets its name, four on the floor ("It gives me goosebumps"), backbeat, group, tempo, only after you've heard or seen it. You drag the Snare onto the Kick and open the node to find both inside, then push the tempo to 110).
   - **Music theory**: 31 lessons played on the controller, in seven topics:
     1. **Rhythm** (pads): Feel the pulse, The backbeat, Eighths and sixteenths, Off-beats, Call and response.
     2. **Note length & rests** (keys): Hold it, Rests, Short and long (legato and staccato), Read and play.

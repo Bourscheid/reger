@@ -29,24 +29,12 @@ function drums(sounds,pat,o={}){const n={id:R.uid(),type:'drums',x:o.x||0,y:o.y|
 const proj=(bpm,nodes)=>({...clone(R.PJBLANK),bpm,nodes});
 function inst(snd,notes,o={}){const n={id:R.uid(),type:'inst',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('inst'),placed:{}};n.placed[snd]={auto:1};const t=n.kit[snd];Object.assign(t,{key:0,scale:'Major',oct:3,mode:'poly'});
   t.notes=(notes||[]).map(([s,len,deg])=>({id:R.uid(),s,len,deg,vel:100,chance:1}));return n}
-const MEL=[[0,2,7],[2,2,4],[4,2,2],[6,2,4],[8,4,0],[12,2,2],[14,2,4]];
-const KIT=['kick','snare','ch'],BACK={kick:[0,4,8,12],snare:[4,12]};
 const PROJ={
   empty:{n:'Empty canvas',d:'Nothing on the table. 120 BPM.',make:()=>proj(120,[])},
   empty90:{n:'Empty canvas at 90',d:'Nothing on the table. 90 BPM.',make:()=>proj(90,[])},
-  groove:{n:'First groove',d:'A Drums group playing a simple beat on Kick, Snare and Closed hi-hat. 100 BPM.',make:()=>proj(100,[drums(KIT,{kick:[0,8],snare:[4,12],ch:[0,2,4,6,8,10,12,14]},{y:-110})])},
-  beat:{n:'Empty drum group',d:'A Drums group with Kick, Snare and Closed hi-hat placed and every step off. 100 BPM.',make:()=>proj(100,[drums(KIT,{},{y:-110})])},
-  kick4:{n:'Kick on every beat',d:'The Drums group with Kick on all four beats. Snare and Closed hi-hat are off. 100 BPM.',make:()=>proj(100,[drums(KIT,{kick:[0,4,8,12]},{y:-110})])},
-  backbeat:{n:'Backbeat',d:'The Drums group with Kick on every beat and Snare on 2 and 4. 100 BPM.',make:()=>proj(100,[drums(KIT,BACK,{y:-110})])},
-  keys:{n:'Electric piano',d:'An Instruments group with Electric, in C major, ready for the controller\u2019s keys. 100 BPM.',make:()=>proj(100,[inst('electric',[],{y:-110})])},
-  melody:{n:'Empty piano roll',d:'An Instruments group with Electric in C major and an empty 1-bar clip. 100 BPM.',make:()=>proj(100,[inst('electric',[],{y:-110})])},
-  theory:{n:'Theory',d:'Drums (Kick, Snare, Closed hi-hat and Clap, every step off) and Electric in C major, for the theory drills on the controller. 90 BPM.',make:()=>proj(90,[drums(['kick','snare','ch','clap'],{},{x:-90,y:-100}),inst('electric',[],{x:90,y:100})])},
-  band:{n:'Little band',d:'Drums (kick, backbeat snare, eighth-note hi-hats) and Electric playing a short C major melody. 100 BPM.',make:()=>proj(100,[drums(KIT,{...BACK,ch:[0,2,4,6,8,10,12,14]},{x:-90,y:-100}),inst('electric',MEL,{x:90,y:100})])}};
+  theory:{n:'Theory',d:'Drums (Kick, Snare, Closed hi-hat and Clap, every step off) and Electric in C major, for the theory drills on the controller. 90 BPM.',make:()=>proj(90,[drums(['kick','snare','ch','clap'],{},{x:-90,y:-100}),inst('electric',[],{x:90,y:100})])}};
 
 /* ---------- chapters ---------- */
-const drumsN=()=>R.S.nodes.find(n=>n.type==='drums');
-const stepsOn=(key,L)=>{const n=drumsN(),t=n&&n.kit[key];return!!t&&L.every(i=>t.steps[i]>0)};
-const setSteps=(key,L)=>{const n=drumsN();if(!n)return;if(R.edId===key)L.forEach(i=>R.setStep(i,true));else L.forEach(i=>n.kit[key].steps[i]=100)};
 const ctl=()=>window.__ctl;
 const libOpen=()=>document.body.classList.contains('libo'),drumsPal=()=>document.body.classList.contains('pal2')&&!!$('#ptok .stok[data-d="kick"]');
 /* single sounds on the table: the node holding a sound, its track, and its steps */
@@ -59,7 +47,7 @@ const addSnd=k=>{if(!drumsPal())openDrums();ptap(`#ptok .stok[data-d="${k}"]`)};
 const grouped=()=>{const n=nodeOf('kick');return!!n&&!!n.placed.snare};
 const tap=(el,text,until,solve,o={})=>[{do:'highlight',el},{do:'gesture',g:o.g||'tap',el},{do:'talk',text,at:o.at||{el}},{do:'demand',el,until,solve,hint:o.hint}];
 const clk=sel=>{const b=$(sel);if(b)b.click()};
-const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat, set the tempo and play the pads.',ic:'drums',nodes:[
+const CH=[{id:'c1',n:'First beat',d:'Add a kick and a snare, program a beat, group them and set the tempo.',ic:'drums',nodes:[
   {id:'c1.0',n:'First Beat',proj:'empty90',char:'sine',steps:[
     /* show, don't tell: the learner hears each idea first; it only gets its name afterwards */
     {do:'talk',text:'Hi, I’m <b>Sine</b>! Let’s make a beat.',face:'happy',next:true},
@@ -105,95 +93,7 @@ const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat
     {do:'talk',text:'Push it to <b>110</b>.',at:{el:'bpm'}},
     {do:'check',test:R=>R.S.bpm>=110,solve:R=>R.setBpm(110),hint:'Tap +, or tap the number and type 110.'},
     {do:'talk',text:'Same beat. More energy. That’s <b>tempo</b>.',face:'happy',next:true},
-    {do:'transport',play:false}]},
-  {id:'c1.1',n:'Press play',proj:'groove',steps:[
-    {do:'talk',text:'<b>Welcome to Reger!</b> Each circle on the table is a sound source, wired to the master in the middle. Let’s hear one.',next:true},
-    {do:'highlight',el:'tbar.play'},{do:'gesture',g:'tap',el:'tbar.play'},
-    {do:'talk',text:'Tap <b>Play</b>.',at:{el:'tbar.play'}},
-    {do:'demand',el:'tbar.play',until:R=>R.playing,solve:R=>R.start(),hint:'Play is the big round button in the toolbar.'},
-    {do:'highlight',el:'node:drums'},{do:'gesture',g:'tap',el:'node:drums'},
-    {do:'talk',text:'That’s the Drums group playing. Tap its node <b>once</b> to pause it.',at:{el:'node:drums'}},
-    {do:'demand',el:'node:drums',until:()=>drumsN().paused,solve:()=>R.toggleNode(drumsN()),hint:'One tap pauses. It stops at the end of the bar, so give it a moment.'},
-    {do:'highlight',el:'node:drums'},
-    {do:'talk',text:'Paused! Tap it again to bring it back.',at:{el:'node:drums'}},
-    {do:'demand',el:'node:drums',until:()=>!drumsN().paused,solve:()=>R.toggleNode(drumsN())},
-    {do:'highlight',el:'tbar.play'},
-    {do:'talk',text:'Now tap <b>Stop</b> to stop everything.',at:{el:'tbar.play'}},
-    {do:'demand',el:'tbar.play',until:R=>!R.playing,solve:R=>R.stop()},
-    {do:'talk',text:'That’s it: Play starts everything, and a tap on a node pauses just that one.',next:true}]},
-  {id:'c1.2',n:'Inside a group',proj:'groove',steps:[
-    {do:'talk',text:'A node that holds several sounds is a <b>group</b>. <b>Double-tap</b> Drums to open it.',at:{el:'node:drums'}},
-    {do:'highlight',el:'node:drums'},{do:'gesture',g:'dtap',el:'node:drums'},
-    {do:'demand',el:'node:drums',until:R=>R.view==='kit',solve:R=>R.openKit0(drumsN()),hint:'Tap twice, quickly, on the Drums node.'},
-    {do:'wait',ms:500},
-    {do:'highlight',el:['sub:kick','sub:snare','sub:ch']},
-    {do:'talk',text:'Each circle around the center is one sound: <b>Kick</b>, <b>Snare</b> and <b>Closed hi-hat</b>.',next:true},
-    {do:'highlight',el:'gbb.mix'},
-    {do:'talk',text:'The knob opens the group’s mixer and macros, and the sliders at the top open its settings.',at:{el:'gbb.mix'},next:true},
-    {do:'highlight',el:'gbb.close'},{do:'gesture',g:'tap',el:'gbb.close'},
-    {do:'talk',text:'Tap <b>Close</b> to go back to the table.',at:{el:'gbb.close'}},
-    {do:'demand',el:'gbb.close',until:R=>R.view==='main',solve:R=>R.back()}]},
-  {id:'c1.3',n:'Four on the floor',proj:'beat',steps:[
-    {do:'navigate',to:'group:drums'},
-    {do:'highlight',el:'sub:kick'},{do:'gesture',g:'tap',el:'sub:kick'},
-    {do:'talk',text:'This group has no steps yet. <b>Double-tap</b> Kick to open its steps.',at:{el:'sub:kick'}},
-    {do:'demand',el:'sub:kick',until:R=>R.edId==='kick',solve:R=>R.openEd('kick'),hint:'Tap twice, quickly, on Kick.'},
-    {do:'wait',ms:450},
-    {do:'highlight',el:['step:0','step:4','step:8','step:12']},{do:'gesture',g:'tap',el:'step:0'},
-    {do:'talk',text:'Each column is a 16th note, and a bar has 16. Turn on the <b>4 highlighted steps</b>: one on every beat.',at:{y:24}},
-    {do:'check',test:()=>stepsOn('kick',[0,4,8,12]),solve:()=>setSteps('kick',[0,4,8,12]),hint:'Tap each highlighted column once. A second tap turns it off again.'},
-    {do:'transport',play:true},
-    {do:'talk',text:'A kick on every beat is called <b>four on the floor</b>. It’s the heartbeat of house and techno.',next:true},
-    {do:'highlight',el:'ed.close'},
-    {do:'talk',text:'Tap <b>Close</b> to leave the steps.',at:{el:'ed.close'}},
-    {do:'demand',el:'ed.close',until:R=>!R.edId,solve:R=>R.back()},
-    {do:'transport',play:false}]},
-  {id:'c1.4',n:'Backbeat',proj:'kick4',steps:[
-    {do:'navigate',to:'group:drums'},
-    {do:'highlight',el:'sub:snare'},{do:'gesture',g:'tap',el:'sub:snare'},
-    {do:'talk',text:'The kick is in. Now the <b>snare</b>. <b>Double-tap</b> Snare to open it.',at:{el:'sub:snare'}},
-    {do:'demand',el:'sub:snare',until:R=>R.edId==='snare',solve:R=>R.openEd('snare'),hint:'Tap twice, quickly, on Snare.'},
-    {do:'wait',ms:450},
-    {do:'highlight',el:['step:4','step:12']},
-    {do:'talk',text:'Put the snare on beats <b>2 and 4</b>: the 2 highlighted steps. That’s the <b>backbeat</b>.',at:{y:24}},
-    {do:'check',test:()=>stepsOn('snare',[4,12]),solve:()=>setSteps('snare',[4,12]),hint:'Beat 2 is step 5, beat 4 is step 13.'},
-    {do:'transport',play:true},
-    {do:'talk',text:'Kick and snare together: the backbone of most pop, rock and hip-hop.',next:true},
-    {do:'transport',play:false},{do:'navigate',to:'main'}]},
-  {id:'c1.5',n:'Tempo',proj:'backbeat',steps:[
-    {do:'transport',play:true},
-    {do:'highlight',el:'bpm'},
-    {do:'talk',text:'<b>Tempo</b> is how fast the music goes, in beats per minute (BPM). This beat is at 100.',at:{el:'bpm'},next:true},
-    {do:'highlight',el:'bpm.up'},{do:'gesture',g:'tap',el:'bpm.up'},
-    {do:'talk',text:'Tap <b>+</b> until the tempo reaches <b>110</b>.',at:{el:'bpm'}},
-    {do:'check',test:R=>R.S.bpm>=110,solve:R=>R.setBpm(110),hint:'Each tap adds 1 BPM. You can also type the number.'},
-    {do:'talk',text:'Faster and more urgent. Most dance music sits between 120 and 130.',next:true},
-    {do:'highlight',el:'tbar.play'},
-    {do:'talk',text:'Tap <b>Stop</b>.',at:{el:'tbar.play'}},
-    {do:'demand',el:'tbar.play',until:R=>!R.playing,solve:R=>R.stop()}]},
-  {id:'c1.6',n:'Play the pads',proj:'backbeat',steps:[
-    {do:'highlight',el:'tbar.ctl'},{do:'gesture',g:'tap',el:'tbar.ctl'},
-    {do:'talk',text:'You can also play sounds yourself. Tap the <b>controller</b> button.',at:{el:'tbar.ctl'}},
-    {do:'demand',el:'tbar.ctl',until:()=>ctl()&&ctl().isOpen(),solve:()=>ctl().openCtl()},
-    {do:'set',fn:()=>ctl().setTab('pads')},{do:'wait',ms:300},
-    {do:'pads',is:[0]},
-    {do:'talk',text:'These pads play the Drums group. The first pad is <b>Kick</b>. Tap it <b>4 times</b>.',at:{y:84}},
-    {do:'listen',seq:[{t:'drum',key:'kick'},{t:'drum',key:'kick'},{t:'drum',key:'kick'},{t:'drum',key:'kick'}],hint:'The Kick pad has the kick drum icon.'},
-    {do:'pads',is:[1]},
-    {do:'talk',text:'Now the <b>Snare</b> pad, twice.',at:{y:84}},
-    {do:'listen',seq:[{t:'drum',key:'snare'},{t:'drum',key:'snare'}]},
-    {do:'talk',text:'Kick, snare, kick, snare. Play them <b>in that order</b>.',at:{y:84}},
-    {do:'pads',is:[0,1]},
-    {do:'listen',seq:[{t:'drum',key:'kick'},{t:'drum',key:'snare'},{t:'drum',key:'kick'},{t:'drum',key:'snare'}],strict:true,hint:'Start again from Kick if you miss one.'},
-    {do:'highlight',el:'ctl.close'},
-    {do:'talk',text:'You played your first beat by hand! Close the controller.',at:{el:'ctl.close'}},
-    {do:'demand',el:'ctl.close',until:()=>!ctl().isOpen(),solve:()=>ctl().closeCtl()}]}]}];
-/* chapters 2 to 7 */
-const N_=(s,len,deg)=>({id:R.uid(),s,len,deg,vel:100,chance:1});
-const instTr=t=>R.S.nodes.find(n=>n.type==='inst')?.kit[t];
-const pcs=(tr,st)=>[...new Set(tr.notes.filter(o=>o.s===st).map(o=>((R.midiOf(tr,o.deg)%12)+12)%12))].sort((a,b)=>a-b);
-const inp=(sel,v)=>{const i=$(sel);if(!i)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
-const grp=()=>(drumsN()||{}).grp||{};
+    {do:'transport',play:false}]}]}];
 const ear=(k,n)=>Array.from({length:n},()=>({do:'quiz',ear:k}));
 /* ---------- theory drills: Duolingo-style exercises played on the controller ----------
    A drill step runs a list of exercises. Each one asks something, can show it first (keys and pads light amber as they sound),
@@ -307,121 +207,7 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
   try{while(q.length){const it=q.shift();
       const ok=await exRun(me,st,it);if(!ok&&!it.again)q.push({...it,again:1});done++}}
   finally{me.ctlOK=false;exReset()}}
-CH.push(
-{id:'c2',n:'Play it',d:'Play the keys, copy a melody by ear and tap pads in time with the beat.',ic:'keys',nodes:[
-  {id:'c2.1',n:'Meet the keys',proj:'keys',steps:[
-    ...tap('tbar.ctl','Open the <b>controller</b>.',()=>ctl().isOpen(),()=>ctl().openCtl()),
-    {do:'set',fn:()=>{ctl().setTab('keys');ctl().setOct(4)}},{do:'wait',ms:300},
-    {do:'keys',ms:[60]},{do:'talk',text:'This white key is <b>C</b>, the home of the C major scale. Play it.',at:{y:22}},
-    {do:'listen',seq:[{t:'note',m:60}],hint:'C is the highlighted key, just left of the two black keys.'},
-    {do:'clear',what:'highlight'},{do:'keys',ms:[64]},{do:'talk',text:'Now <b>E</b>, two white keys up.',at:{y:22}},{do:'listen',seq:[{t:'note',m:64}]},
-    {do:'clear',what:'highlight'},{do:'keys',ms:[67]},{do:'talk',text:'And <b>G</b>.',at:{y:22}},{do:'listen',seq:[{t:'note',m:67}]},
-    {do:'clear',what:'highlight'},{do:'keys',ms:[60,64,67]},
-    {do:'talk',text:'C, E and G are the notes of a <b>C major chord</b>. Play all three, in any order.',at:{y:22}},
-    {do:'listen',seq:[{t:'note',m:60},{t:'note',m:64},{t:'note',m:67}],order:'any'},
-    {do:'talk',text:'Press them together and you hear the chord. Bright and happy: that’s major.',at:{y:22},next:true}]},
-  {id:'c2.2',n:'Copy me',proj:'keys',steps:[
-    {do:'navigate',to:'controller:keys'},{do:'set',fn:()=>ctl().setOct(4)},{do:'wait',ms:300},
-    {do:'talk',text:'Listen to three notes, then play them back. Tap <b>Next</b> to hear them.',at:{y:22},next:true},
-    {do:'sound',notes:[60,62,64],dur:.45},{do:'keys',ms:[60,62,64]},
-    {do:'talk',text:'Your turn: play them <b>in the same order</b>.',at:{y:22}},
-    {do:'listen',seq:[{t:'note',m:60},{t:'note',m:62},{t:'note',m:64}],strict:true,replay:{notes:[60,62,64],dur:.45},hint:'Up three white keys from C: C, D, E.'},
-    {do:'clear'},{do:'talk',text:'Nice ear! A longer one now.',at:{y:22},next:true},
-    {do:'sound',notes:[60,64,67,72],dur:.4},{do:'keys',ms:[60,64,67,72]},
-    {do:'talk',text:'Play it back: it climbs through the chord to the next C.',at:{y:22}},
-    {do:'listen',seq:[{t:'note',m:60},{t:'note',m:64},{t:'note',m:67},{t:'note',m:72}],strict:true,replay:{notes:[60,64,67,72],dur:.4},hint:'C, E, G, then the high C on the right.'},
-    {do:'talk',text:'That was an <b>arpeggio</b>: a chord played one note at a time.',at:{y:22},next:true}]},
-  {id:'c2.3',n:'On the beat',proj:'kick4',steps:[
-    {do:'navigate',to:'controller:pads'},{do:'transport',play:true},{do:'wait',ms:300},
-    {do:'pads',is:[1]},
-    {do:'talk',text:'The kick plays on every beat: <b>1, 2, 3, 4</b>. Tap <b>Snare</b> on beats <b>2</b> and <b>4</b>. It fills up as its beat comes, so tap when it’s full.',at:{y:84}},
-    {do:'listen',seq:[{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12},{t:'drum',key:'snare',at:4},{t:'drum',key:'snare',at:12}],tol:1.6,hint:'Watch the counter: tap on <b>2</b>, then on <b>4</b>.'},
-    {do:'transport',play:false},{do:'talk',text:'Right in the pocket.',at:{y:84},next:true}]},
-  {id:'c2.4',n:'Eighth notes',proj:'kick4',steps:[
-    {do:'navigate',to:'controller:pads'},{do:'transport',play:true},{do:'wait',ms:300},
-    {do:'pads',is:[4]},
-    {do:'talk',text:'Hi-hats often play twice per beat: <b>eighth notes</b>. Tap <b>CH</b> on every beat and every “and”: 8 taps in a bar. It fills up as each one comes.',at:{y:84}},
-    {do:'listen',seq:[0,2,4,6,8,10,12,14].map(a=>({t:'drum',key:'ch',at:a})),tol:.9,hint:'Say “1 and 2 and 3 and 4 and”, tapping on every word.'},
-    {do:'transport',play:false},{do:'talk',text:'That steady 1-and-2-and is what drives most beats.',at:{y:84},next:true}]}]},
-{id:'c3',n:'Write a melody',d:'Open the piano roll, draw notes with the pencil and stack them into a chord.',ic:'roll',nodes:[
-  {id:'c3.1',n:'The piano roll',proj:'melody',steps:[
-    ...tap('node:inst','This is an <b>Instruments</b> group. <b>Double-tap</b> it to open it.',R=>R.view==='kit',R=>R.openKit0(R.S.nodes.find(n=>n.type==='inst')),{g:'dtap'}),
-    {do:'wait',ms:500},
-    ...tap('sub:electric','<b>Double-tap</b> Electric, an electric piano, to open it.',R=>!$('#bed').hidden,R=>R.openBass(R.S.nodes.find(n=>n.type==='inst'),'electric'),{hint:'Tap twice, quickly, on Electric.'}),
-    {do:'wait',ms:500},
-    {do:'highlight',el:'roll'},
-    {do:'talk',text:'This is the <b>piano roll</b>. Time runs left to right; higher rows are higher notes. Only notes of the scale (C major) get a row, so every note fits.',at:{y:24},next:true},
-    {do:'highlight',el:'bed.close'},{do:'talk',text:'Tap <b>Close</b> for now.',at:{el:'bed.close'}},
-    {do:'demand',el:'bed.close',until:()=>$('#bed').hidden,solve:R=>R.back()}]},
-  {id:'c3.2',n:'Draw notes',proj:'melody',steps:[
-    {do:'navigate',to:'clip:electric'},{do:'set',fn:()=>penOn()},
-    {do:'highlight',el:'bed.pen'},{do:'talk',text:'The <b>pencil</b> is on, so taps on the grid add notes. Turn it off to drag the clip around instead.',at:{el:'bed.pen'},next:true},{do:'clear',what:'highlight'},
-    {do:'highlight',el:'roll'},{do:'gesture',g:'tap',el:'roll',dx:-60,dy:30},
-    {do:'talk',text:'Tap the grid to add <b>4 notes</b>, anywhere you like.',at:{y:20}},
-    {do:'check',test:R=>R.bN&&R.bN.notes.length>=4,solve:R=>{[0,4,8,12].forEach((s,i)=>R.bN.notes.push(N_(s,2,[0,2,4,2][i])))},hint:'With the pencil on, each tap on an empty spot adds a note. Tap a note again to remove it.'},
-    {do:'transport',play:true},{do:'talk',text:'Your first melody! Drag a note’s end to make it longer.',at:{y:20},next:true},{do:'transport',play:false}]},
-  {id:'c3.3',n:'Build a chord',proj:'melody',steps:[
-    {do:'navigate',to:'clip:electric'},
-    {do:'highlight',el:'roll'},
-    {do:'talk',text:'Stack notes on one step to play a chord. On the <b>first step</b>, add <b>C, E and G</b>: the 1st, 3rd and 5th rows from the bottom C.',at:{y:20}},
-    {do:'check',test:R=>R.bN&&[0,4,7].every(p=>pcs(R.bN,0).includes(p))&&pcs(R.bN,0).length===3,solve:R=>{[0,2,4].forEach(d=>R.bN.notes.push(N_(0,4,d)))},hint:'Rows are named on the left. Skip one row between each note: C, (D), E, (F), G.'},
-    {do:'transport',play:true},{do:'talk',text:'That’s <b>C major</b>, built by stacking every other note of the scale.',at:{y:20},next:true},{do:'transport',play:false}]}]},
-{id:'c4',n:'Make it sound big',d:'Add an effect to a wire, send to the reverb return and solo a group.',ic:'fx',nodes:[
-  {id:'c4.1',n:'Add an effect',proj:'band',steps:[
-    {do:'transport',play:true},
-    ...tap('tbar.lib','Effects live in the <b>library</b>. Open it.',()=>document.body.classList.contains('libo'),()=>clk('#libb')),
-    ...tap('lib.tok:afx','Tap <b>Audio Effects</b>.',()=>document.body.classList.contains('pal'),R=>R.openPal('a')),
-    {do:'highlight',el:['lib.fx:rev','wire:drums']},{do:'gesture',g:'drag',el:'lib.fx:rev',to:'wire:drums'},
-    {do:'talk',text:'Drag <b>Reverb</b> onto the wire between Drums and the master.',at:{y:30}},
-    {do:'check',test:R=>R.S.fx.some(f=>f.cap===drumsN().id),solve:R=>{const n=drumsN();R.addFx('rev',n.x/2,n.y/2)},hint:'Hold Reverb, drag it up and let go right on the Drums wire.'},
-    {do:'talk',text:'Everything Drums plays now flows through the reverb. Double-tap an effect to change its settings.',at:{y:30},next:true},{do:'transport',play:false}]},
-  {id:'c4.2',n:'Send to the reverb',proj:'band',steps:[
-    {do:'transport',play:true},{do:'navigate',to:'group:drums'},
-    ...tap('gbb.mix','Open the group’s <b>mixer</b> with the knob button.',()=>!$('#gst').hidden&&$('#gMix').getAttribute('aria-pressed')==='true',()=>clk('#gMix')),
-    {do:'highlight',el:'gst.sa'},
-    {do:'talk',text:'<b>Send A</b> feeds the reverb return, shared by every sound. Turn it up past <b>30%</b>.',at:{y:20}},
-    {do:'check',test:()=>(grp().sa||0)>=.3,solve:()=>inp('#gst [data-g=sa]',.4)},
-    {do:'talk',text:'Hear the space around the drums? Sends add the same reverb to many sounds without copying the effect.',at:{y:20},next:true},{do:'transport',play:false}]},
-  {id:'c4.3',n:'Solo',proj:'band',steps:[
-    {do:'transport',play:true},{do:'navigate',to:'group:drums'},{do:'set',fn:()=>{if($('#gst').hidden)clk('#gMix')}},{do:'wait',ms:300},
-    ...tap('gst.solo','Tap <b>Solo</b> to hear only this group.',()=>!!grp().solo,()=>clk('#gst [data-tg=solo]'),{at:{y:20}}),
-    {do:'talk',text:'Only the drums now. Solo is great for fixing one part.',at:{y:20},next:true},
-    ...tap('gst.solo','Tap <b>Solo</b> again to bring everything back.',()=>!grp().solo,()=>clk('#gst [data-tg=solo]'),{at:{y:20}}),
-    {do:'transport',play:false}]}]},
-{id:'c5',n:'Bring it alive',d:'Make settings move on their own with an LFO, and turn many at once with a macro.',ic:'mod',nodes:[
-  {id:'c5.1',n:'An LFO',proj:'band',steps:[
-    {do:'transport',play:true},
-    ...tap('tbar.lib','Open the <b>library</b>.',()=>document.body.classList.contains('libo'),()=>clk('#libb')),
-    ...tap('lib.tok:mod','Tap <b>Modulators</b>.',()=>document.body.classList.contains('pal'),R=>R.openPal('d')),
-    ...tap('lib.fx:lfo','Tap <b>LFO</b> to add one.',R=>R.S.mods.length>0,R=>R.addMod('lfo')),
-    {do:'wait',ms:400},{do:'set',fn:()=>{if(document.body.classList.contains('libo'))clk('#libb')}},
-    ...tap('mod:0','An <b>LFO</b> moves a setting up and down by itself. <b>Double-tap</b> it to open it.',()=>!$('#mded').hidden,R=>R.openMod(R.S.mods[0]),{g:'dtap'}),
-    ...tap('mded.map','Tap <b>Map</b> to choose what it moves.',()=>document.body.classList.contains('mapping'),R=>R.startMap(R.S.mods[0])),
-    ...tap('node:drums','Now tap the <b>Drums</b> node.',()=>!!$('#mdbody [data-pk]'),R=>R.openPick('n',drumsN())),
-    {do:'highlight',el:'#mdbody .pk'},
-    {do:'talk',text:'Pick any setting: try <b>Filter</b> or <b>Volume</b>.',at:{y:20}},
-    {do:'check',test:R=>R.S.mods[0]&&R.S.mods[0].maps.length>0,solve:()=>clk('#mdbody [data-pk]')},
-    {do:'talk',text:'Mapped! The LFO now sweeps that setting in a loop. Close the settings and listen.',at:{y:20},next:true},{do:'transport',play:false}]},
-  {id:'c5.2',n:'Macros',proj:'band',steps:[
-    {do:'transport',play:true},{do:'navigate',to:'group:drums'},
-    ...tap('gbb.mix','Open the <b>mixer</b>.',()=>!$('#gst').hidden&&$('#gMix').getAttribute('aria-pressed')==='true',()=>clk('#gMix')),
-    ...tap('gst.map:0','A <b>macro</b> turns many settings at once. Tap <b>Map a setting</b> under Macro 1.',()=>!$('#gpk').closest('.csx').hidden,()=>clk('#gst [data-map="0"]'),{at:{y:20}}),
-    {do:'talk',text:'Pick a setting, like <b>Kick · Mixer Volume</b>.',at:{y:12}},
-    {do:'check',test:()=>((grp().mac||[])[0]||{maps:[]}).maps.length>0,solve:()=>clk('#gpk [data-pi]')},
-    {do:'highlight',el:'gst.mac:0'},
-    {do:'talk',text:'Now slide <b>Macro 1</b> past halfway.',at:{y:20}},
-    {do:'check',test:()=>((grp().mac||[])[0]||{}).v>=.5,solve:()=>inp('#gst [data-mv="0"]',.7)},
-    {do:'talk',text:'Map more settings to the same macro and one slider shapes the whole group.',at:{y:20},next:true},{do:'transport',play:false}]}]},
-{id:'c6',n:'Song form',d:'Save scenes and switch between them to build a song.',ic:'scenes',nodes:[
-  {id:'c6.1',n:'Scenes',proj:'band',steps:[
-    {do:'transport',play:true},
-    ...tap('node:inst','Tap the <b>Instruments</b> node once to pause it: drums only.',()=>!!R.S.nodes.find(n=>n.type==='inst').paused,()=>R.toggleNode(R.S.nodes.find(n=>n.type==='inst')),{hint:'It pauses at the end of the bar.'}),
-    ...tap('scene.add','Tap <b>+</b> to save what’s playing as a <b>scene</b>.',R=>R.S.scenes.length>=1,R=>R.newScene()),
-    ...tap('node:inst','Tap Instruments again to bring it back.',()=>!R.S.nodes.find(n=>n.type==='inst').paused,()=>R.toggleNode(R.S.nodes.find(n=>n.type==='inst'))),
-    ...tap('scene.add','Save this as scene 2.',R=>R.S.scenes.length>=2,R=>R.newScene()),
-    ...tap('scene:0','Tap scene <b>1</b> to jump back to drums only.',R=>R.S.scenes[0]&&R.sceneOn===R.S.scenes[0].id,R=>R.launchScene(R.S.scenes[0]),{hint:'Scenes switch at the end of the bar.'}),
-    {do:'talk',text:'Switch scenes to move from verse to chorus. Long-press a scene for its options.',next:true},{do:'transport',play:false}]}]});
-{const T=CH.splice(0,6);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step: beats, keys, the piano roll, effects, modulators and scenes.',ic:'book',
+{const T=CH.splice(0,1);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step, starting with your first beat.',ic:'book',
   topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
 /* ---------- Music theory: seven topics, all played on the controller ---------- */
 {const {notes:N,chord:C3,rhythm:RH,hold:HD,jam:JAM}=EX;

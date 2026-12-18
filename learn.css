@@ -237,3 +237,10 @@ body #ctl .wk.lself.dn,body #ctl .bk.lself.dn{animation:none}
 @keyframes lrw{0%,100%{background-color:rgba(255,176,32,.16)}50%{background-color:rgba(255,176,32,.34)}}
 #lcm .lvoice{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:4px 0 6px;border-bottom:1px solid #22262c}
 #lcm .lvoice h4{margin:6px 0}#lcm .lvoice .lvox{grid-column:1/-1}#lcm .lvoice .lcr:last-child{border-bottom:0}
+
+/* lessons take no browser gestures: no page scroll, pinch or double-tap zoom, text selection or callouts */
+body.lgate,body.lgate *{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+/* tempo cue on controller pads: the pad to tap fills amber on its beats; other pads flash softly with their sound */
+body #ctl .pad.lcue{background:#ffb020!important;border-color:#ffb020!important;color:#000!important;transition:none}
+body #ctl .pad.lcue *{color:#000!important}
+body #ctl .pad.lbeat{background:rgba(255,176,32,.28)!important;border-color:rgba(255,176,32,.6)!important;transition:none}

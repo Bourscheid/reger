@@ -513,6 +513,8 @@ const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);dra
 
 /* ---------- engine ---------- */
 let RUN=null,SNAP=null,SANDBOX=null;const ABORT={};
+/* while a lesson runs the page takes no browser gestures (scroll, pinch, double-tap zoom, selection, callouts) */
+const lg=()=>document.body.classList.toggle('lgate',!!RUN);
 const live=me=>{if(RUN!==me)throw ABORT};
 async function waitFor(f,ms=4000){const t=Date.now();while(Date.now()-t<ms){try{if(f())return true}catch(e){}await sleep(60)}return false}
 const closeLib=async()=>{const x=$('#libp .libx');if(document.body.classList.contains('libo')&&x){x.click();await waitFor(()=>!document.body.classList.contains('libo'),800)}};
@@ -535,15 +537,28 @@ function gate(e){if(!GATE&&!RUN){OKP.clear();okMouse=false;return}if(!e.isTruste
   if(ty==='pointercancel'){OKP.delete(e.pointerId);return}
   if(ty==='pointerup'&&OKP.has(e.pointerId)){OKP.delete(e.pointerId);return}
   if(ty==='mouseup'&&okMouse){okMouse=false;return}
+  if(RUN&&/^(wheel|keydown|keyup|gesturestart|gesturechange|gestureend)$/.test(ty)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
+  /* one finger at a time: a second finger (pinch or two-finger zoom) is never allowed */
+  if(RUN&&(ty==='pointerdown'&&OKP.size||ty==='touchstart'&&e.touches&&e.touches.length>1)){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
   const ok=()=>{if(ty==='pointerdown')OKP.add(e.pointerId);if(ty==='mousedown')okMouse=true};
   if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend')){ok();return}
   if(GATE&&GATE.els().some(x=>has(x,t))){if(ty==='pointerdown')GATE.hit=true;ok();return}
   /* highlights only take taps while a task waits for them (not while the lesson is just explaining); a drum-step task opens the whole step row, so a near miss still lands */
   if(RUN&&RUN.wait==='task'&&(LY.all||[]).some(x=>has(/^step:/.test(x.e)?document.getElementById('drow'):tEl(x.e),t))){ok();return}
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(GATE&&ty==='pointerdown')GATE.miss()}
-['pointerdown','pointerup','pointercancel','click','dblclick','touchstart','touchend','mousedown','mouseup','wheel','contextmenu'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
+['pointerdown','pointerup','pointercancel','click','dblclick','touchstart','touchend','mousedown','mouseup','wheel','contextmenu','keydown','keyup','gesturestart','gesturechange','gestureend'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
 /* where the player is in the bar, in 16ths, as heard (output latency taken off) */
 const pos16=()=>{const ac=R.ac;if(!R.playing||!ac||R.songT0==null)return null;const t=ac.currentTime-(ac.outputLatency||0)-R.songT0;return((t*R.S.bpm/15)%16+16)%16};
+/* tempo cue: in a timed tapping task the pad to tap fills amber on the beat it is expected next (every remaining beat when the order is free), and the other pads flash softly whenever their sound plays */
+function cue(next){let raf=0;
+  const D=R.DRUMS||[],padOf=key=>{const d=D.find(x=>x.id===key);if(!d)return null;const ic=[...document.querySelectorAll('#ctl .pad .pic')].find(x=>x.title===d.n);return ic&&ic.closest('.pad')};
+  const kit=()=>{const n=R.S.nodes.find(n=>n.type==='drums'&&n.kit);return n&&n.kit};
+  const loop=()=>{raf=requestAnimationFrame(loop);const p=pos16(),K=kit(),want={};next().filter(m=>m.t==='drum'&&m.at!=null).forEach(m=>(want[m.key]=want[m.key]||new Set()).add(m.at));
+    D.forEach(d=>{const el=padOf(d.id);if(!el)return;let c=false,b=false;
+      if(p!=null){const W=want[d.id];if(W)c=[...W].some(a=>((p-a)%16+16)%16<1.2);
+        const tr=K&&K[d.id];if(tr&&tr.steps&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=!!tr.steps[s]&&p-Math.floor(p)<.85}}
+      el.classList.toggle('lcue',c);el.classList.toggle('lbeat',b&&!c)})};
+  loop();return()=>{cancelAnimationFrame(raf);document.querySelectorAll('#ctl .lcue,#ctl .lbeat').forEach(e=>e.classList.remove('lcue','lbeat'))}}
 function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]===v))return false;if(m.at==null)return true;const p=pos16();if(p==null)return false;const x=Math.abs(p-m.at);return Math.min(x,16-x)<=tol}
 /* wait for a blocking step: resolves {skip} on success or skip; shows hints over time and after mistakes */
 function block(me,st,setup){return new Promise((res,rej)=>{let done=false,miss=0,idle=0,t0=Date.now();const cleanup=[],G={};
@@ -586,6 +601,7 @@ async function step(me,st,fast){live(me);
         if(st.do==='demand'){GATE={own:G,els:()=>list(st.el).map(tEl).concat(list(st.allow).map(tEl)),miss:mistake,hit:false};
           if(!cond){const up=e=>{if(GATE&&GATE.els().some(x=>x&&x.contains(e.target)))setTimeout(()=>fin(false),0)};addEventListener('click',up,true);cleanup.push(()=>removeEventListener('click',up,true))}}
         if(st.do==='listen'){let k=0;const n=st.seq.length,types=new Set(st.seq.map(m=>m.t)),got=new Set(),tol=st.tol??1;
+          if(st.seq.some(m=>m.at!=null))cleanup.push(cue(()=>st.order==='any'?st.seq.filter((m,j)=>!got.has(j)):[st.seq[k]].filter(Boolean)));
           upd({cnt:`<span class="ldots">${st.seq.map(()=>'<i></i>').join('')}</span>`,rep:st.replay?()=>playNotes(st.replay):null});
           const dots=()=>ov.querySelectorAll('.ldots i').forEach((d,j)=>d.classList.toggle('on',j<k));
           const f=e=>{const d=e.detail;if(!types.has(d.t))return;
@@ -600,13 +616,13 @@ async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d
 function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
 function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+async function leave(){RUN=null;lg();GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;SANDBOX=null;
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();SANDBOX=null;
   ov.querySelector('.lend').hidden=true;ov.classList.remove('sandbox');clearL();ov.querySelector('.lht b').textContent=`${ni+1} · ${node.n}`;P.last=node.id;saveP();
   try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;hud(me,node);await step(me,node.steps[i],opt.fast||i<from)}}
-  catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;throw e}
-  RUN=null;clearL();const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
+  catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;lg();throw e}
+  RUN=null;lg();clearL();const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
 const pageStarts=node=>{const S=[0];node.steps.forEach((st,i)=>{if(BLOCK(st)&&i<node.steps.length-1)S.push(i+1)});return S};
 function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni],S=pageStarts(node);let k=S.filter(x=>x<=me.i).length-1;if(k<=0)return;
@@ -680,7 +696,7 @@ $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');
   if(b.dataset.lt==='all'||b.dataset.lt==='info'){const k=b.dataset.lt;P[k]=!P[k];saveP();b.setAttribute('aria-pressed',P[k]);return}
   if(b.dataset.lt==='chars'){openCM();return}
   if(b.dataset.lt==='reset'){if(b.dataset.sure){P.done={};P.last=null;saveP();b.textContent='Progress reset';delete b.dataset.sure;$('#ltool').outerHTML=toolHTML();return}b.dataset.sure=1;b.textContent='Tap again to reset';return}
-  if(b.dataset.lp){$('#mst').hidden=true;enter();RUN=null;SANDBOX={tool:1};clearL();ov.classList.add('sandbox');ov.querySelector('.lht b').textContent='Project · '+PROJ[b.dataset.lp].n;ov.querySelector('.lbar i').style.width='0';ov.querySelector('.linfo').textContent='';await loadProj(b.dataset.lp);return}
+  if(b.dataset.lp){$('#mst').hidden=true;enter();RUN=null;lg();SANDBOX={tool:1};clearL();ov.classList.add('sandbox');ov.querySelector('.lht b').textContent='Project · '+PROJ[b.dataset.lp].n;ov.querySelector('.lbar i').style.width='0';ov.querySelector('.linfo').textContent='';await loadProj(b.dataset.lp);return}
   if(b.dataset.run){const[ci,ni,i]=b.dataset.run.split('.').map(Number);$('#mst').hidden=true;runNode(ci,ni,i);return}
   if(b.dataset.lt==='test'){$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
     await leave();R.openMst();await sleep(50);mountTool();$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});

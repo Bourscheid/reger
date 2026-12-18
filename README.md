@@ -66,6 +66,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
 - **Arrangement**: loops of 1 to 8 bars, swing grooves, quantized launching, and scenes with their own tempo.
 - **Projects**: work autosaves as you go, and you can keep several projects.
 - **Export**: download a project as MIDI, as an Ableton Live Set (`.als`, Live 12.4 or later) or as a DAWproject file (Bitwig Studio, Studio One, Cubase 14 or later).
+- **Beat bar**: a thin bar of four segments, one per beat of the bar, along the bottom of the top bar on the table, in a group and in the controller (in landscape, where the top bar is a side column, it runs down its edge). While playing, a tiny needle moves through it and the segment it's in lights up (beat 1 in amber), so you can see where each beat starts and ends.
 - **Controller**: an on-screen controller, opened from the toolbar button next to Play. It has three sections, and each one plays the sounds on a channel you pick.
   - **Pads**: on a drums channel, pads play the kit's voices, each showing its voice's icon, dimmed for voices that aren't on the table. On an instrument channel, they play the notes of its scale and show the instrument's icon. Two banks of 8 (A and B). Pads play at velocity 100, or 127 with Full level on.
   - **Keys**: a piano keyboard of 13 keys in portrait and 25 in landscape, with octave − and +. Scale lock disables the keys outside the instrument's scale.

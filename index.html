@@ -15,13 +15,26 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'IBM Plex Mono
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--dr);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* beat bar: four thin segments, one per beat of the bar, under the top bars. A tiny needle runs through them while playing and the beat it's in lights up */
+#top,#ctl .ctop{position:relative}
+.bbt{position:absolute;left:14px;right:14px;bottom:3px;height:3px;display:flex;gap:4px;pointer-events:none;z-index:6}
+.bbt i{flex:1;border-radius:2px;background:#2a2f36;transition:background .12s}
+.bbt i.on{background:#e9e7e2;transition:none}.bbt i.on.b1{background:#ffb020}
+.bbt b{position:absolute;top:-3px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:#e9e7e2;left:0;opacity:0}
+.bbt.run b{opacity:1}
+#ctl .ctop .bbt{left:12px;right:12px}
+@media (orientation:landscape) and (max-height:700px){
+  #top .bbt{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));left:auto;right:2px;width:3px;height:auto;margin:0;flex-direction:column}
+  #top .bbt b{top:0;left:-3px!important;width:9px;height:2px;margin:-1px 0 0}
+  #ctl .ctop .bbt{right:calc(84px + env(safe-area-inset-right))}}
 </style>
 <style>
 /* group: top bar shows the group; bottom bar with Close and Instruments / Settings tabs; toolbar sits above it */
 #gbar{display:none;align-items:center;justify-content:center;flex:1 1 100%;min-height:44px}
 #gbar h2{flex:1;margin:0;text-align:center;font:400 20px var(--px);text-transform:uppercase;line-height:1.1}
 #gbar h2 small{display:block;margin-top:3px;font:11px var(--mono);color:var(--mute);text-transform:none;letter-spacing:.02em}
-body[data-view=kit] #top>:not(#gbar){display:none!important}
+body[data-view=kit] #top>:not(#gbar):not(.bbt){display:none!important}
 body[data-view=kit] #top>#gbar{display:flex!important}
 body[data-view=kit] #stage>#scn{display:none!important}
 #gbb{display:none;z-index:19}
@@ -2641,13 +2654,21 @@ function draw0(prog,KC){
   else if(view==='kit'&&curNode){const b=cb(curNode);placedList(curNode).forEach(d=>{const k=curNode.kit[d.id],p=subXY(d),on=hasC(k)&&!k.mute,o=soundOff(curNode,d.id)||{x:0,y:0};path(p,curNode.fx,d.id,o,on,kc(d.id),lvl[curNode.id+':'+d.id],curNode.id+':'+d.id);segRing(c,p,37*Z,curNode.bars||4,on?b:-1,kc(d.id),on&&now-(hitT[curNode.id+':'+d.id]||0)<110)})}
   pulses.length=0;for(const k in lvl){lvl[k]*=.9;if(lvl[k]<.01)delete lvl[k]}for(const k in lvlT){lvlT[k]*=.975;if(lvlT[k]<.01)delete lvlT[k]}
   if(an){an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];const rms=Math.sqrt(s/abuf.length);lv+=(Math.min(1,rms*3)-lv)*.3;master.style.setProperty('--lv',RM?0:lv.toFixed(3))}}
+/* beat bar: one per top bar (table and group, controller), updated every frame from the transport */
+const BBT='<i class="b1"></i><i></i><i></i><i></i><b></b>';let bbL=[];
+function bbMount(){for(const host of [document.getElementById('top'),document.querySelector('#ctl .ctop')]){if(host&&!host.querySelector(':scope>.bbt')){const d=document.createElement('div');d.className='bbt';d.setAttribute('aria-hidden','true');d.innerHTML=BBT;host.append(d);bbL=[]}}
+  if(!bbL.length)bbL=[...document.querySelectorAll('.bbt')].map(e=>({e,seg:[...e.children].slice(0,4),nd:e.lastChild,k:-2}))}
+function bbUpd(bp){bbMount();for(const B of bbL){if(B.vert==null)B.vert=getComputedStyle(B.e).flexDirection==='column';
+    const k=bp<0?-1:Math.min(3,Math.floor(bp));if(k!==B.k){B.seg.forEach((x,j)=>x.classList.toggle('on',j===k));B.e.classList.toggle('run',k>=0);B.k=k}
+    if(k>=0){const v=(bp/4*100).toFixed(2)+'%';if(B.vert){B.nd.style.top=v;B.nd.style.left=''}else{B.nd.style.left=v;B.nd.style.top=''}}}}
+addEventListener('resize',()=>{bbL=[]});
 function frame(){
   const now=ac?ac.currentTime:0;
   while(vq.length&&vq[0].t<=now){const v=vq.shift();cur=v.k;curT=v.t}
   if(uq.length&&uq[0]<=now){while(uq.length&&uq[0]<=now)uq.shift();refreshUI()}
   if(hq.length>1)hq.sort((a,b)=>a.t-b.t);while(hq.length&&hq[0].t<=now)flash(hq.shift());
   fr=playing&&cur>=0?Math.min(1,(now-curT)/td()):0;const prog=playing&&cur>=0?((cur%TPL)+fr)/TPL:0;
-  modFrame();if(typeof scProg==='function')scProg();draw(prog);edFrame(nodeProg(curNode));bFrame(nodeProg(bNode));hudUpd();requestAnimationFrame(frame)}
+  bbUpd(playing&&cur>=0?((cur%32)+fr)/8:-1);modFrame();if(typeof scProg==='function')scProg();draw(prog);edFrame(nodeProg(curNode));bFrame(nodeProg(bNode));hudUpd();requestAnimationFrame(frame)}
 let fr=0;function nodeProg(n){if(!n||!playing||cur<0)return 0;const L=(n.bars||4)*32;return((cur%L)+fr)/L}
 let hudK='';const pad2=n=>String(n).padStart(2,'0');
 function hudUpd(){const k=playing&&cur>=0?cur:-1,q=(QOPT.find(o=>o[0]===S.quant)||[0,'—'])[1],vn=view==='main'?'CANVAS':view==='fxg'?'FX CHAIN':nodeT(curNode).n.toUpperCase(),

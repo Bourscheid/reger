@@ -79,7 +79,7 @@ const CH=[{id:'c1',n:'First beat',d:'Play and stop, open a group, program a beat
     ...tap('ed.close','<b>Close</b>.',R=>!R.edId,R=>R.back()),
     {do:'wait',ms:500},
     ...tap('tbar.lib','Something to answer it: open the <b>library</b>.',libOpen,()=>clk('#libb')),
-    {do:'set',fn:()=>{if(!drumsPal())openDrums()}},{do:'wait',ms:300},
+    ...tap('lib.tok:drums','<b>Drums</b>.',drumsPal,openDrums),
     ...tap('lib.snd:snare','<b>Snare</b>.',()=>!!nodeOf('snare'),()=>addSnd('snare')),
     {do:'wait',ms:400},{do:'set',fn:()=>closeLib()},{do:'wait',ms:300},
     ...tap('one:snare','<b>Double-tap</b> the Snare.',R=>R.edId==='snare',R=>R.openOne(nodeOf('snare')),{g:'dtap',hint:'Tap twice, quickly, on the Snare node.'}),

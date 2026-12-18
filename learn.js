@@ -92,8 +92,7 @@ const CH=[{id:'c1',n:'First beat',d:'Add a kick and a snare, program a beat, gro
     {do:'highlight',el:'bpm.up'},{do:'gesture',g:'tap',el:'bpm.up'},
     {do:'talk',text:'Push it to <b>110</b>.',at:{el:'bpm'}},
     {do:'check',test:R=>R.S.bpm>=110,solve:R=>R.setBpm(110),hint:'Tap +, or tap the number and type 110.'},
-    {do:'talk',text:'Same beat. More energy. That’s <b>tempo</b>.',face:'happy',next:true},
-    {do:'transport',play:false}]}]}];
+    {do:'talk',text:'Same beat. More energy. That’s <b>tempo</b>.',face:'happy',next:true}]}]}];
 const ear=(k,n)=>Array.from({length:n},()=>({do:'quiz',ear:k}));
 /* ---------- theory drills: Duolingo-style exercises played on the controller ----------
    A drill step runs a list of exercises. Each one asks something, can show it first (keys and pads light amber as they sound),
@@ -685,20 +684,32 @@ const toast=t=>R.toast&&R.toast(t);
 async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d]);R.earPlay(seq);await sleep(seq.length*d*1000+250)}
 /* a lesson starts from the app's own view: zoom, tabs and other remembered view choices go back to their defaults (leave() restores the user's) */
 function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full','hl'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
+/* lessons in one topic build on each other: a lesson starts from the setup the previous one ended with, and the music keeps playing.
+   Right after the previous lesson the table is simply kept; otherwise its saved end state is loaded */
+const prevIn=(c,ni)=>{const n=c.nodes[ni],p=ni>0&&c.nodes[ni-1];return p&&(c.topics?p.tp===n.tp:true)?p:null};
+const nextIn=(c,ni)=>{const n=c.nodes[ni],x=c.nodes[ni+1];return x&&(c.topics?x.tp===n.tp:true)?x:null};
+let LIVE=null;/* id of the lesson whose end state is on the table right now */
+async function loadData(d,play){await toMain();R.loadPreset(clone(d));freshView();await sleep(200);if(play&&!R.playing)R.start()}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
 function enter(){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;if(LCH){LCH=null;lessonChar()}lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+async function leave(){RUN=null;LIVE=null;if(SNAP&&R.playing)R.stop();if(LCH){LCH=null;lessonChar()}lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
 async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();if(LCH!==(node.char||null)){LCH=node.char||null;lessonChar()}
   ov.querySelector('.lend').hidden=true;clearL();P.last=node.id;saveP();
-  try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;await step(me,node.steps[i],opt.fast||i<from)}}
+  try{const pv=prevIn(c,ni),saved=pv&&P.setup&&P.setup[pv.id];
+    if(opt.base)await loadData(opt.base.d,opt.base.play);
+    else if(pv&&LIVE===pv.id&&SNAP){await toMain();await sleep(150)}
+    else if(saved)await loadData(saved.d,saved.play);
+    else await loadProj(node.proj);
+    LIVE=null;if(!opt.base)me.base={d:R.capturePreset(),play:!!R.playing};else me.base=opt.base;
+    for(let i=0;i<node.steps.length;i++){me.i=i;await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;lg();throw e}
-  const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();clearL();try{await step(me,{do:'talk',text:outro(),next:true},false)}catch(e){if(e===ABORT)return{abort:1};throw e}}
-  RUN=null;lg();clearL();if(!opt.fast)endCard(ci,ni,stars,me);return{stars,miss:me.miss,skips:me.skips}}
+  const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);if(nextIn(c,ni)){P.setup=P.setup||{};P.setup[node.id]={d:R.capturePreset(),play:!!R.playing}}saveP();clearL();try{await step(me,{do:'talk',text:outro(),next:true},false)}catch(e){if(e===ABORT)return{abort:1};throw e}}
+  RUN=null;lg();clearL();if(!opt.fast){LIVE=node.id;endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
 const pageStarts=node=>{const S=[0];node.steps.forEach((st,i)=>{if(BLOCK(st)&&i<node.steps.length-1)S.push(i+1)});return S};
 function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni],S=pageStarts(node);let k=S.filter(x=>x<=me.i).length-1;if(k<=0)return;
-  runNode(me.ci,me.ni,S[k-1],{miss:me.miss,skips:me.skips}).catch(()=>{})}
+  runNode(me.ci,me.ni,S[k-1],{miss:me.miss,skips:me.skips,base:me.base}).catch(()=>{})}
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}else if(me.wait==='task'&&me.skipNow)me.skipNow()}
 function arrows(){const b=ov.querySelector('.lbub'),me=RUN,pv=b.querySelector('.lprev'),fw=b.querySelector('.lfwd');
   const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;const nx=!!me&&me.wait==='next';fw.hidden=!me||!me.wait||nx;fw.classList.toggle('skip',!!me&&me.wait==='task');const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden,on=!!me&&(!!me.wait||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}

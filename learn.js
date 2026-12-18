@@ -248,7 +248,7 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
   if(ctx.finish)ctx.finish({});stopAll();clrMarks();return!!r.ok}
 async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}await nav('controller:'+(st.on||'keys'));document.body.classList.add('ldrill');document.body.classList.toggle('ldrillp',st.on==='pads');await sleep(200);me.ctlOK=true;
   const q=st.items.map(x=>({...x}));let done=0;
-  try{while(q.length){const it=q.shift();ov.querySelector('.lbar i').style.width=Math.round((me.i+done/(done+q.length+1))/node.steps.length*100)+'%';
+  try{while(q.length){const it=q.shift();
       const ok=await exRun(me,st,it);if(!ok&&!it.again)q.push({...it,again:1});done++}}
   finally{me.ctlOK=false;exReset()}}
 CH.push(
@@ -494,7 +494,7 @@ const BLOCK=st=>['demand','listen','check','quiz','sound','drill'].includes(st.d
 /* ---------- progress ---------- */
 const PKEY='reger.learn';let P={done:{},last:null,all:false,info:false};try{Object.assign(P,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
-if(/[?&]learn=dev\b/.test(location.search)){P.all=true;P.info=true}
+if(/[?&]learn=dev\b/.test(location.search)){P.all=true}
 const chDone=c=>c.nodes.every(n=>P.done[n.id]);
 const chOpen=ci=>P.all||ci===0||!!CH[ci].free||chDone(CH[ci-1]);
 /* a free chapter opens the first lesson of every topic */
@@ -531,15 +531,13 @@ const list=x=>x==null?[]:Array.isArray(x)?x:[x];
 const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
-<div class="lhud"><button class="lxb" aria-label="Leave lesson">${I.x}</button><div class="lht"><b></b><i class="lbar"><i></i></i></div><span class="linfo"></span><button class="lvo" aria-label="Character voice"></button></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lfin">Finish</button><button class="lgon">Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button><button class="lshow" hidden>Show me</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><button class="larr lprev" aria-label="Previous step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 3.5L5 10l9 6.5z"/></svg></button><button class="larr lfwd" aria-label="Next step" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5L15 10l-9 6.5z"/></svg></button><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lfin">Finish</button><button class="lshow" hidden>Show me</button><button class="lgon" hidden>Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button></div></div></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null,self:new Set()};
 function clearL(what='all'){if(what==='all'||what==='highlight'){LY.hl=[];LY.keys=[]}if(what==='all'||what==='gesture')LY.ges=[];if(what==='all'||what==='talk')LY.bub=null;drawL()}
 /* ---------- old-game text reveal, with a blippy synthesized voice ---------- */
-let VAC=null,TY=null,ENERGY=0;const VOICE={get on(){return P.voice!==false}};
-const voiceBtn=()=>{const v=ov.querySelector('.lvo');if(v){v.innerHTML=VOICE.on?I.vol:I.mute;v.setAttribute('aria-pressed',VOICE.on)}};
+let VAC=null,TY=null,ENERGY=0;
 const actx=()=>R.ac||VAC;
 /* LFO shapes, as in the app's LFO modulator; x counts cycles */
 const lfoV=(sh,x)=>{const c=Math.floor(x),p=x-c,hs=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
@@ -547,7 +545,7 @@ const lfoV=(sh,x)=>{const c=Math.floor(x),p=x-c,hs=i=>{const v=Math.sin(i*127.1+
     case'Wander':{const a=hs(c)*2-1,b=hs(c+1)*2-1,s=(1-Math.cos(p*Math.PI))/2;return a+(b-a)*s}default:return Math.sin(p*Math.PI*2)}};
 /* the voice is one note at a time: each blip is long enough to hear the voice LFO and cuts the one before it */
 let VN=null;const VD=.24;
-function blip(ch){const a=actx();if(!VOICE.on||!a||a.state!=='running')return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),c=ch.toLowerCase().charCodeAt(0);
+function blip(ch){const a=actx();if(!a||a.state!=='running')return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),c=ch.toLowerCase().charCodeAt(0);
   if(VN){try{VN.g.gain.cancelScheduledValues(t);VN.g.gain.setValueAtTime(VN.g.gain.value,t);VN.g.gain.linearRampToValueAtTime(0,t+.012);VN.o.stop(t+.02)}catch(e){}}
   const vow='aeiou'.includes(ch.toLowerCase()),C=curChar(),pk=(C.pitch??1),f0=(330+(c*37%9)*22+(vow?40:0))*pk,f1=(260+(c*13%7)*18)*pk;o.type='square';
   /* the voice LFO bends each note's pitch; its phase follows the clock, so it carries on from note to note */
@@ -593,16 +591,14 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
       if(side==='left'||side==='right'){x=side==='left'?q.left-14-bw:q.right+14;y=q.top+q.height/2-bh/2}else{x=q.left+q.width/2-bw/2;y=side==='bottom'?below:above;anc=side}}
     else{x=vw*(A.x??50)/100-bw/2;y=vh*(A.y??30)/100-bh/2}
     x+=A.dx||0;y+=A.dy||0;
-    const H=ov.querySelector('.lhud').getBoundingClientRect();
-    /* the character sits outside the bubble: above it in the lower half of the screen, below it in the upper half */
+        /* the character sits outside the bubble: above it in the lower half of the screen, below it in the upper half */
     const fit=(x,y,anc)=>{let up=y+bh/2>vh/2;if(anc==='bottom'&&up){y+=AV}else if(anc==='top'&&!up){y-=AV}
-      const BT=b.classList.contains('nxt')?54:0,top0=up?m+AV:m,bot0=up?m+BT:m+Math.max(AV,BT);x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
-      if(H.height&&x<H.right&&x+bw>H.left&&y-(up?AV:0)<H.bottom+8&&y+bh+(up?0:AV)>H.top)y=Math.min(vh-bh-bot0,H.bottom+8+(up?AV:0));
+      const BT=b.classList.contains('flt')?54:0,top0=up?m+AV:m,bot0=up?m+BT:m+Math.max(AV,BT);x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
       return[x,y,y+bh/2>vh/2]};
     /* highlighted areas stay uncovered: try other spots when the bubble or the character would overlap one */
     const obs=[];(LY.all||[]).forEach(o=>{const t=tEl(o.e);if(t&&shown(t)){const q=t.getBoundingClientRect();obs.push([q.left-8,q.top-8,q.right+8,q.bottom+8])}});
     const ovl=(r,q)=>Math.max(0,Math.min(r[2],q[2])-Math.max(r[0],q[0]))*Math.max(0,Math.min(r[3],q[3])-Math.max(r[1],q[1]));
-    const P0=fit(x,y,anc),cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142];let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)});if(H.height){const hh=[H.left,H.top,H.right,H.bottom];o+=(ovl(bb,hh)+ovl(aa,hh))*4}return o*2+Math.hypot(x-P0[0],y-P0[1])};
+    const P0=fit(x,y,anc),cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142];let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)});return o*2+Math.hypot(x-P0[0],y-P0[1])};
     let best=P0,bc=cost(P0);
     if(bc>0&&obs.length){const xs=[P0[0],m,(vw-bw)/2,vw-bw-m];for(let yy=m;yy<=vh-bh-m;yy+=20)for(const xx of xs){const c=fit(xx,yy,null),k=cost(c);if(k<bc){bc=k;best=c}}}
     if(b._x!=null&&b._t===B0){const pc=fit(b._x,b._y,null);if(Math.abs(pc[0]-b._x)<1&&Math.abs(pc[1]-b._y)<1&&cost(pc)<=bc+40)best=pc}
@@ -728,7 +724,7 @@ function lessonChar(){const v=ov.querySelector('.lsoot');if(v)mountChar(v,curCha
 const bub=(o)=>{LY.bub=o;drawL()},upd=o=>{if(LY.bub){Object.assign(LY.bub,o);drawL()}};
 
 /* ---------- engine ---------- */
-let RUN=null,SNAP=null,SANDBOX=null;const ABORT={};
+let RUN=null,SNAP=null;const ABORT={};
 /* while a lesson runs the page takes no browser gestures (scroll, pinch, double-tap zoom, selection, callouts) */
 const lg=()=>document.body.classList.toggle('lgate',!!RUN);
 const live=me=>{if(RUN!==me)throw ABORT};
@@ -758,7 +754,7 @@ function gate(e){if(!GATE&&!RUN){OKP.clear();okMouse=false;return}if(!e.isTruste
   /* one finger at a time: a second finger (pinch or two-finger zoom) is never allowed */
   if(RUN&&(ty==='pointerdown'&&OKP.size||ty==='touchstart'&&e.touches&&e.touches.length>1&&!(RUN.ctlOK&&t.closest&&t.closest('#ctl')))){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
   const ok=()=>{if(ty==='pointerdown')OKP.add(e.pointerId);if(ty==='mousedown')okMouse=true};
-  if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend')){ok();return}
+  if(t.closest&&t.closest('#lrn .lbub,#lrn .lend')){ok();return}
   if(GATE&&GATE.els().some(x=>has(x,t))){if(ty==='pointerdown')GATE.hit=true;ok();return}
   /* highlights only take taps while a task waits for them (not while the lesson is just explaining); a drum-step task opens the whole step row, so a near miss still lands */
   if(RUN&&RUN.wait==='task'&&(LY.all||[]).some(x=>has(/^step:/.test(x.e)?document.getElementById('drow'):tEl(x.e),t))){ok();return}
@@ -837,12 +833,12 @@ async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d
 /* a lesson starts from the app's own view: zoom, tabs and other remembered view choices go back to their defaults (leave() restores the user's) */
 function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full','hl'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
-function enter(){voiceBtn();try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;lg();exReset();GATE=null;SANDBOX=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+function enter(){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
+async function leave(){RUN=null;lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();SANDBOX=null;
-  ov.querySelector('.lend').hidden=true;ov.classList.remove('sandbox');clearL();ov.querySelector('.lht b').textContent=`${ni+1} · ${node.n}`;P.last=node.id;saveP();
-  try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;hud(me,node);await step(me,node.steps[i],opt.fast||i<from)}}
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();
+  ov.querySelector('.lend').hidden=true;clearL();P.last=node.id;saveP();
+  try{await loadProj(node.proj);for(let i=0;i<node.steps.length;i++){me.i=i;await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;lg();throw e}
   RUN=null;lg();clearL();const stars=me.skips?1:me.miss===0?3:me.miss<=3?2:1;if(!opt.fast){P.done[node.id]=Math.max(P.done[node.id]||0,stars);saveP();endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
@@ -851,20 +847,17 @@ function stepBack(){const me=RUN;if(!me)return;const node=CH[me.ci].nodes[me.ni]
   runNode(me.ci,me.ni,S[k-1],{miss:me.miss,skips:me.skips}).catch(()=>{})}
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}else if(me.wait==='task'&&me.skipNow)me.skipNow()}
 function arrows(){const b=ov.querySelector('.lbub'),me=RUN,pv=b.querySelector('.lprev'),fw=b.querySelector('.lfwd');
-  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;const nx=!!me&&me.wait==='next';fw.hidden=!me||!me.wait||nx;fw.classList.toggle('skip',!!me&&me.wait==='task');const fl=b.querySelector('.lflt');if(fl.hidden===nx)fl.hidden=!nx;b.classList.toggle('nxt',nx);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
-function hud(me,node){const n=node.steps.length;ov.querySelector('.lbar i').style.width=Math.round((me.i)/n*100)+'%';const st=node.steps[me.i];
-  ov.querySelector('.linfo').textContent=P.info?`${node.id} · step ${me.i+1}/${n} · ${st.do}`:'';ov.querySelector('.linfo').hidden=!P.info}
-function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;ov.querySelector('.lbar i').style.width='100%';
+  const node=me&&CH[me.ci].nodes[me.ni],k=me?pageStarts(node).filter(x=>x<=me.i).length-1:0;pv.hidden=!me||k<=0;const nx=!!me&&me.wait==='next';fw.hidden=!me||!me.wait||nx;fw.classList.toggle('skip',!!me&&me.wait==='task');const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden,on=!!me&&(!!me.wait||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
+function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
-ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr,.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon'))TY.finish();const b=e.target.closest('button');if(!b)return;if(b.classList.contains('lvo')){P.voice=!VOICE.on;saveP();voiceBtn();return}
+ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.larr,.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon'))TY.finish();const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('lfwd')||b.classList.contains('lcont')||b.classList.contains('lgon')){stepFwd()}
   else if(b.classList.contains('lfin')){const c=RUN;await leave();if(c&&c.ci!=null)openLearn(c.ci)}
   else if(b.classList.contains('lhear')){RUN&&RUN.hear&&RUN.hear()}
   else if(b.classList.contains('lprev')){stepBack()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
-    else if(b.classList.contains('lxb')){const c=RUN||SANDBOX;await leave();if(c&&c.ci!=null)openLearn(c.ci);else if(c&&c.tool)R.openMst()}
   else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
   else if(b.classList.contains('lgo')){const x=ALLN.find(x=>x.n.id===P.last),y=ALLN[ALLN.indexOf(x)+1];if(y)runNode(y.ci,y.ni)}});
 
@@ -907,9 +900,9 @@ const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do
   case'demand':return`tap ${list(st.el).map(s).join(', ')}${st.until?' · until done':''}`;case'listen':return st.seq.map(m=>s(m.key||m.m||m.i||m.t)).join(' → ')+(st.strict?' · in order':'');
   case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.items.length} exercise${st.items.length>1?'s':''} on the ${st.on||'keys'}: `+st.items.map(x=>x.k).join(', ');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
 function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
-  <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="info" aria-pressed="${!!P.info}">Show step info</button><button class="ld" data-lt="reset">Reset progress</button></div>
-  <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects. Opening one keeps your canvas safe: it comes back when you leave.</p>
-  ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div><button class="ld" data-lp="${k}">Open</button></div>`).join('')}
+  <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="reset">Reset progress</button></div>
+  <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects.</p>
+  ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div></div>`).join('')}
   <h4>Characters</h4><p class="note">Make lesson characters: one shared body, a head shaped by a wave, your colours and eyes.</p><button class="ld" data-lt="chars">Open character maker</button>
   <h4>Chapters</h4><button class="ld" data-lt="test">Run every lesson automatically</button><div id="ltres"></div>
   ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
@@ -917,10 +910,9 @@ function toolHTML(){return`<h3 class="sh">Teaching tool</h3><div id="ltool">
 function mountTool(){const mb=$('#mbody');if(!mb||$('#ltool'))return;mb.insertAdjacentHTML('beforeend',toolHTML())}
 new MutationObserver(()=>{if(!$('#mst').hidden)setTimeout(mountTool,0)}).observe($('#mst'),{attributes:true,attributeFilter:['hidden']});
 $('#mst').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('#ltool'))return;
-  if(b.dataset.lt==='all'||b.dataset.lt==='info'){const k=b.dataset.lt;P[k]=!P[k];saveP();b.setAttribute('aria-pressed',P[k]);return}
+  if(b.dataset.lt==='all'){const k='all';P[k]=!P[k];saveP();b.setAttribute('aria-pressed',P[k]);return}
   if(b.dataset.lt==='chars'){openCM();return}
   if(b.dataset.lt==='reset'){if(b.dataset.sure){P.done={};P.last=null;saveP();b.textContent='Progress reset';delete b.dataset.sure;$('#ltool').outerHTML=toolHTML();return}b.dataset.sure=1;b.textContent='Tap again to reset';return}
-  if(b.dataset.lp){$('#mst').hidden=true;enter();RUN=null;lg();SANDBOX={tool:1};clearL();ov.classList.add('sandbox');ov.querySelector('.lht b').textContent='Project · '+PROJ[b.dataset.lp].n;ov.querySelector('.lbar i').style.width='0';ov.querySelector('.linfo').textContent='';await loadProj(b.dataset.lp);return}
   if(b.dataset.run){const[ci,ni,i]=b.dataset.run.split('.').map(Number);$('#mst').hidden=true;runNode(ci,ni,i);return}
   if(b.dataset.lt==='test'){$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
     await leave();R.openMst();await sleep(50);mountTool();$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});

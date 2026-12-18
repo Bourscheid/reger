@@ -43,13 +43,6 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrn .lbb button{height:34px;padding:0 14px;border-radius:17px;font:600 12px var(--mono);background:#e2ddd3;color:#111}
 #lrn .lcnt[hidden]{display:none}
 #lrn .ldots{display:flex;gap:6px}#lrn .ldots i{width:12px;height:12px;border-radius:50%;background:#d5cfc4;transition:background .15s,transform .15s}#lrn .ldots i.on{background:#ff6a3d;transform:scale(1.15)}
-/* top pill: leave, lesson name, progress */
-#lrn .lhud{position:absolute;left:50%;top:calc(68px + env(safe-area-inset-top));transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:24px;background:rgba(18,20,23,.96);border:1px solid #2a2f36;box-shadow:0 10px 28px rgba(0,0,0,.5);max-width:calc(100vw - 20px)}
-#lrn .lxb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:#1e242b;flex:none}
-#lrn .lht{display:grid;gap:4px;min-width:120px}
-#lrn .lht b{font:600 12px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lrn .linfo{font:11px var(--mono);color:var(--mute);white-space:nowrap}
-#lrn.sandbox .lbar{display:none}
 .lbar{display:block;height:4px;border-radius:2px;background:#2a2f36;overflow:hidden}.lbar>i{display:block;height:100%;width:0;background:var(--la);transition:width .3s}
 /* end of lesson */
 #lrn .lend{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.6);pointer-events:auto}
@@ -64,8 +57,6 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrn .lebtn{display:flex;gap:8px;justify-content:center;margin-top:18px}
 #lrn .lebtn button{height:44px;padding:0 18px;border-radius:22px;font:600 13px var(--mono);background:#1e242b;color:var(--ink)}
 #lrn .lebtn .lgo{background:#e9e7e2;color:#000}
-body.ctlo #lrn .lhud{top:calc(8px + env(safe-area-inset-top))}
-@media (orientation:landscape) and (max-height:700px){#lrn .lhud{top:calc(8px + env(safe-area-inset-top))}}
 @media (prefers-reduced-motion:reduce){#lrn .lhand>i,#lrn .lhand::before,#lrn .lhand::after{animation:none!important}#lrn .lhand::before{opacity:.8;transform:scale(1.6)}}
 
 /* Learn screen */
@@ -150,7 +141,6 @@ body.learning #hint{visibility:hidden}
 #lrn .lbub.typing .lbb,#lrn .lbub.typing .ltx button,#lrn .lbub.typing .lopts{opacity:0;pointer-events:none}
 #lrn .lbub.typing{cursor:pointer}
 #lrn .lav{scale:calc(1 + var(--lsq,0)) calc(1 - var(--lsq,0))}
-#lrn .lvo{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:#1e242b;flex:none}#lrn .lvo[aria-pressed=false]{color:var(--mute)}#lrn .lvo svg{width:20px;height:20px}
 /* step arrows on the bubble's sides */
 #lrn .larr{position:absolute;top:50%;z-index:2;width:36px;height:36px;margin-top:-18px;border-radius:50%;display:grid;place-items:center;background:#111;color:#f3f0ea;border:2px solid #f3f0ea;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 #lrn .larr[hidden]{display:none}#lrn .larr svg{width:18px;height:18px}
@@ -296,5 +286,7 @@ body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env
 #lrn .lflt[hidden]{display:none}
 #lrn .lflt button{height:40px;padding:0 18px;border-radius:999px;font:700 14px var(--lfont);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 #lrn .lflt .lgon{background:var(--la);color:#111;min-width:120px}
+#lrn .lflt .lshow{background:#fffdf7;color:#2b2433}
+#lrn .lflt [hidden]{display:none}
 #lrn .lflt .lfin{background:#1e242b;color:#f3f0ea;box-shadow:inset 0 0 0 1.5px #3a414a,0 6px 16px rgba(0,0,0,.4)}
 #lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}

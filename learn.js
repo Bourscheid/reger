@@ -527,9 +527,13 @@ async function nav(to){const i=to.indexOf(':'),k=i<0?to:to.slice(0,i),a=i<0?'':t
     R.openKit0(n);await waitFor(()=>R.view==='kit');await sleep(350);if(k==='clip'){if(R.kindOf(a)==='drums')R.openEd(a);else R.openBass(n,a);await sleep(350)}}}
 /* block taps outside the demanded element while a demand waits */
 let GATE=null;
-function gate(e){if(!GATE)return;const t=e.target;if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend'))return;if(GATE.els().some(x=>x&&x.contains(t))){if(e.type==='pointerdown')GATE.hit=true;return}
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(e.type==='pointerdown')GATE.miss()}
-['pointerdown','pointerup','click','dblclick','touchstart','touchend','mousedown','mouseup'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
+/* during a lesson only what it asks for can be touched: the highlighted targets (and controller keys or pads), the task's own targets and the lesson's bubble and bar. Clicks the lesson makes itself are not trusted events and pass. A blocked tap during a task counts as a mistake */
+const has=(x,t)=>x&&typeof x.contains==='function'&&x.contains(t);
+function gate(e){if(!GATE&&!RUN)return;if(!e.isTrusted)return;const t=e.target;if(t.closest&&t.closest('#lrn .lbub,#lrn .lhud,#lrn .lend'))return;
+  if(GATE&&GATE.els().some(x=>has(x,t))){if(e.type==='pointerdown')GATE.hit=true;return}
+  if((LY.all||[]).some(x=>has(tEl(x.e),t)))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(GATE&&e.type==='pointerdown')GATE.miss()}
+['pointerdown','pointerup','click','dblclick','touchstart','touchend','mousedown','mouseup','wheel','contextmenu'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
 /* where the player is in the bar, in 16ths, as heard (output latency taken off) */
 const pos16=()=>{const ac=R.ac;if(!R.playing||!ac||R.songT0==null)return null;const t=ac.currentTime-(ac.outputLatency||0)-R.songT0;return((t*R.S.bpm/15)%16+16)%16};
 function evMatch(m,d,tol=1){if(!Object.entries(m).every(([k,v])=>k==='at'||d[k]===v))return false;if(m.at==null)return true;const p=pos16();if(p==null)return false;const x=Math.abs(p-m.at);return Math.min(x,16-x)<=tol}

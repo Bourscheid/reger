@@ -314,3 +314,14 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 #lrn .lskd .lebtn{display:flex;gap:8px;justify-content:center;margin-top:18px}
 #lrn .lskd .lebtn button{height:44px;padding:0 18px;border-radius:22px;font:600 13px var(--mono);background:#1e242b;color:var(--ink)}
 #lrn .lskd .lskno{background:#e9e7e2;color:#000}
+
+/* ---------- safe areas, everywhere: landscape keeps every control clear of the notch side and the home indicator.
+   "html body" outranks the page's own inline styles, which come later in the document than this file ---------- */
+@media (orientation:landscape) and (max-height:700px){
+ html body .bbar{padding-top:max(12px,var(--sit))!important;padding-bottom:max(12px,var(--sib))!important}
+ html body #ed:not([hidden]),html body #bed:not([hidden]){padding-left:var(--sil)!important}
+ html body.libo #libp{padding-left:var(--sil)!important;padding-right:var(--sir)!important}
+ html body .csp{padding-right:max(16px,var(--sir))!important}
+ html body #lrs,html body #lcm,html body #ltsc{padding-left:max(16px,var(--sil));padding-right:calc(130px + var(--sir))}
+ html body #lrn .lskip{right:calc(12px + var(--sir))}
+}

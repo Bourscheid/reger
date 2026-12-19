@@ -223,11 +223,21 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
  const IV={'Major chord':[0,4,7],'Minor chord':[0,3,7],'Diminished chord':[0,3,6],'Augmented chord':[0,4,8],'Sus2 chord':[0,2,7],'Sus4 chord':[0,5,7],'Dominant 7th chord':[0,4,7,10],'Major 7th chord':[0,4,7,11],'Minor 7th chord':[0,3,7,10],'Half-diminished chord':[0,3,6,10],'Add9 chord':[0,2,4,7],'Power chord':[0,7],
    'Major':[0,2,4,5,7,9,11],'Natural minor':[0,2,3,5,7,8,10],'Harmonic minor':[0,2,3,5,7,8,11],'Melodic minor':[0,2,3,5,7,9,11],'Major pentatonic':[0,2,4,7,9],'Minor pentatonic':[0,3,5,7,10],'Blues':[0,3,5,6,7,10],
    'Ionian':[0,2,4,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Aeolian':[0,2,3,5,7,8,10],'Locrian':[0,1,3,5,6,8,10]};
- const M='Major chord',m='Minor chord',/* each entry: root, chord, and its notes spelled the way the key wants (D♭ F A♭, not C♯ F A♭) */
+ const M='Major chord',m='Minor chord',P5='Major pentatonic',p5='Minor pentatonic',/* each entry: root, chord, and its notes spelled the way the key wants (D♭ F A♭, not C♯ F A♭) */
  PL={'Chords 1':[[0,M,'C E G'],[5,M,'F A C'],[7,M,'G B D'],[2,m,'D F A'],[4,m,'E G B'],[9,m,'A C E']],'Chords 2':[[2,M,'D F♯ A'],[4,M,'E G♯ B'],[9,M,'A C♯ E'],[0,m,'C E♭ G'],[5,m,'F A♭ C'],[7,m,'G B♭ D']],
-   'Chords 3':[[1,M,'D♭ F A♭'],[3,M,'E♭ G B♭'],[8,M,'A♭ C E♭'],[1,m,'C♯ E G♯'],[6,m,'F♯ A C♯'],[8,m,'G♯ B D♯']],'Chords 4':[[10,M,'B♭ D F'],[11,M,'B D♯ F♯'],[10,m,'B♭ D♭ F'],[11,m,'B D F♯']]};
- const PD={'Chords 1':'All white keys: C, F, G major; D, E, A minor.','Chords 2':'White, black, white: D, E, A major; C, F, G minor.','Chords 3':'Black, white, black: D♭, E♭, A♭ major; C♯, F♯, G♯ minor.','Chords 4':'B♭ major, B major, B♭ minor, B minor.'};
- const GR=[{id:'c',n:'Chords',sets:[...Object.keys(PL),...Object.keys(XC).filter(k=>k!==M&&k!==m)]},{id:'s',n:'Scales',sets:['Major','Natural minor','Harmonic minor','Melodic minor','Major pentatonic','Minor pentatonic','Blues']},{id:'m',n:'Modes',sets:['Ionian','Dorian','Phrygian','Lydian','Mixolydian','Aeolian','Locrian']}];
+   'Chords 3':[[1,M,'D♭ F A♭'],[3,M,'E♭ G B♭'],[8,M,'A♭ C E♭'],[1,m,'C♯ E G♯'],[6,m,'F♯ A C♯'],[8,m,'G♯ B D♯']],'Chords 4':[[10,M,'B♭ D F'],[11,M,'B D♯ F♯'],[10,m,'B♭ D♭ F'],[11,m,'B D F♯']],
+   /* pentatonics by how many black keys they use; each major shares its five keys with a minor */
+   'Pentatonic 1':[[0,P5,'C D E G A'],[5,P5,'F G A C D'],[7,P5,'G A B D E'],[9,p5,'A C D E G'],[2,p5,'D F G A C'],[4,p5,'E G A B D']],
+   'Pentatonic 2':[[6,P5,'G♭ A♭ B♭ D♭ E♭'],[3,p5,'E♭ G♭ A♭ B♭ D♭']],
+   'Pentatonic 3':[[2,P5,'D E F♯ A B'],[10,P5,'B♭ C D F G'],[11,p5,'B D E F♯ A'],[7,p5,'G B♭ C D F']],
+   'Pentatonic 4':[[9,P5,'A B C♯ E F♯'],[3,P5,'E♭ F G B♭ C'],[6,p5,'F♯ A B C♯ E'],[0,p5,'C E♭ F G B♭']],
+   'Pentatonic 5':[[4,P5,'E F♯ G♯ B C♯'],[8,P5,'A♭ B♭ C E♭ F'],[1,p5,'C♯ E F♯ G♯ B'],[5,p5,'F A♭ B♭ C E♭']],
+   'Pentatonic 6':[[11,P5,'B C♯ D♯ F♯ G♯'],[1,P5,'D♭ E♭ F A♭ B♭'],[8,p5,'G♯ B C♯ D♯ F♯'],[10,p5,'B♭ D♭ E♭ F A♭']]};
+ const PD={'Chords 1':'All white keys: C, F, G major; D, E, A minor.','Chords 2':'White, black, white: D, E, A major; C, F, G minor.','Chords 3':'Black, white, black: D♭, E♭, A♭ major; C♯, F♯, G♯ minor.','Chords 4':'B♭ major, B major, B♭ minor, B minor.',
+   'Pentatonic 1':'All white keys: C, F, G major; A, D, E minor.','Pentatonic 2':'All black keys: G♭ major; E♭ minor.','Pentatonic 3':'One black key: D, B♭ major; B, G minor.',
+   'Pentatonic 4':'Two black keys: A, E♭ major; F♯, C minor.','Pentatonic 5':'Three black keys: E, A♭ major; C♯, F minor.','Pentatonic 6':'Four black keys: B, D♭ major; G♯, B♭ minor.'};
+ const PEN=['Pentatonic 1','Pentatonic 2','Pentatonic 3','Pentatonic 4','Pentatonic 5','Pentatonic 6'];
+ const GR=[{id:'c',n:'Chords',sets:['Chords 1','Chords 2','Chords 3','Chords 4',...Object.keys(XC).filter(k=>k!==M&&k!==m)]},{id:'s',n:'Scales',sets:['Major','Natural minor','Harmonic minor','Melodic minor',...PEN,'Blues']},{id:'m',n:'Modes',sets:['Ionian','Dorian','Phrygian','Lydian','Mixolydian','Aeolian','Locrian']}];
  const LV=['Super easy','Easy','Normal'],slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'');
  const what=(g,set)=>PL[set]?set:g==='c'?XC[set][1]:g==='s'?set+' scales':set+' modes';
  const nameOf=(g,set,r,R=NAMES[r])=>{if(g!=='c')return g==='s'?`${R} ${set==='Major'?'major':set.toLowerCase()}`:`${R} ${set}`;const sy=XC[set][0];return/^(major|minor|dim|aug)$/.test(sy)?`${R} ${{major:'major',minor:'minor',dim:'diminished',aug:'augmented'}[sy]}`:R+sy};
@@ -235,15 +245,18 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
    :'Steps: '+IV[set].map((v,i,a)=>{const d=(a[i+1]??12)-v;return d===1?'H':d===2?'W':d===3?'W+H':d+''}).join(' ');
  function gen(g,s0,lv){const pool=PL[s0]||Array.from({length:12},(_,r)=>[r,s0]);return()=>{const out=[];let last=-1;for(let i=0;i<10;i++){let j;do j=Math.floor(Math.random()*pool.length);while(j===last);last=j;const [r,set,sp]=pool[j],iv=IV[set],nm2=nameOf(g,set,r,sp&&sp.split(' ')[0]);
      const play=g==='c'?iv.map(v=>48+r+v):[...iv.map(v=>48+r+v),60+r],ms=g==='c'?iv.map(v=>48+(r+v)%12):[...iv.map(v=>48+(r+v)%12),r?48+r:60];
-     const q=g==='c'?`Play <b>${nm2}</b>.`:`Play <b>${nm2}</b>, from ${NAMES[r]} up to ${NAMES[r]}.`;
-     out.push({k:g==='c'?'chord':'notes',q,ms,pcm:1,play:lv<2?play:undefined,demo:lv<2?'hide':undefined,hl:lv===0?{root:r,set}:null,again:1,ok:(sp||ms.map(m=>NAMES[pcOf(m)]).join(' '))+'.'})}return out}}
- const intro=(g,set,lv)=>{const w=PL[set]?`chords from ${set}`:what(g,set).toLowerCase(),how=g==='c'?'Press its notes in any order, in any octave.':'Play it from the root up to the root again, in any octave.';
+     const R0=sp?sp.split(' ')[0]:NAMES[r],q=g==='c'?`Play <b>${nm2}</b>.`:`Play <b>${nm2}</b>, from ${R0} up to ${R0}.`;
+     out.push({k:g==='c'?'chord':'notes',q,ms,pcm:1,play:lv<2?play:undefined,demo:lv<2?'hide':undefined,hl:lv===0?{root:r,set}:null,again:1,ok:(sp?(g==='c'?sp:sp+' '+R0):ms.map(m=>NAMES[pcOf(m)]).join(' '))+'.'})}return out}}
+ /* Jam: three free plays, each on one scale from the topic. Only its five keys sound, a hum marks home, the keys are lit */
+ function jam(s0){const pool=PL[s0];return()=>{const ix=[...pool.keys()].sort(()=>Math.random()-.5);while(ix.length<3)ix.push(...ix);return ix.slice(0,3).map(j=>{const [r,set,sp]=pool[j],R0=sp.split(' ')[0];
+     return{k:'jam',q:`Jam on <b>${nameOf('s',set,r,R0)}</b>: ${sp}. Only these keys play.`,n:16,only:IV[set].map(v=>(r+v)%12),drone:48+r,hl:{root:r,set},again:1,ok:'Five notes, no wrong ones.'}})}}
+ const intro=(g,set,lv)=>{if(lv===3)return`Three jams on <b>${set}</b>. Only the scale’s five keys play and a hum marks home: play anything you like until the counter fills.`;const w=PL[set]?`${g==='c'?'chords':'scales'} from ${set}`:what(g,set).toLowerCase(),how=g==='c'?'Press its notes in any order, in any octave.':'Play it from the root up to the root again, in any octave.';
    return[`Ten random <b>${w}</b>. I’ll name each one, play it and light its keys: the root green, the rest amber. ${how}`,`Ten random <b>${w}</b>. I’ll name each one and play it. No lights: trust your ears. ${how}`,`Ten random <b>${w}</b>. I’ll only say the name. ${how}`][lv]};
  const dr={on:'keys',label:'name'},CD={c:'Name a chord and play it: major and minor by key colour, then diminished, augmented, sus, sevenths and more.',s:'Major, minor, pentatonic and blues scales from any root.',m:'The seven modes, Ionian to Locrian, from any root.'};
  GR.forEach(G=>{const topics=[],nodes=[];G.sets.forEach((set,ti)=>{topics.push({id:slug(set),n:what(G.id,set),d:sub(G.id,set),ic:G.id==='c'?'keys':'theory'});
-   LV.forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;
+   (PEN.includes(set)?[...LV,'Jam']:LV).forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;
      nodes.push({id,n:lvn,tp:ti,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k]);xProg(0)}},
-       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:10,gen:gen(G.id,set,lv)}]})})});
+       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:lv===3?3:10,gen:lv===3?jam(set):gen(G.id,set,lv)}]})})});
    CH.push({id:'x'+G.id,n:G.n,d:CD[G.id],ic:G.id==='c'?'keys':'theory',free:true,ex:true,topics,nodes})})}
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
 const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));

@@ -267,9 +267,13 @@ body #ctl .bk.lhold{background:linear-gradient(to top,#3ddc84 calc(var(--hp,0)*1
 #lrn .lexb .lstat{font:700 12px var(--mono,monospace);color:#8a8378}
 #lrn .lhear,#lrn .lcont{height:38px;padding:0 18px;border-radius:999px;font:700 14px var(--lfont);background:#111;color:#f3f0ea}
 #lrn .lcont{background:#ffb020;color:#000;min-width:140px}
-#lrn .lres{border-radius:12px;padding:8px 12px;margin:0 0 8px;font-weight:600}
+#lrn .lres{font-weight:600}
 #lrn .lres b{font-weight:800}
-#lrn .lres.ok{background:#d6f7e3;color:#05411d}#lrn .lres.no{background:#ffe1d1;color:#7a2a0b}
+/* a result tints the whole bubble: green when right, warm red when not */
+#lrn .lbub.rok .lbg path{fill:#d6f7e3}#lrn .lbub.rok{color:#05411d}
+#lrn .lbub.rno .lbg path{fill:#ffe1d1}#lrn .lbub.rno{color:#7a2a0b}
+#lrn .lbub.rok .lres b{color:#0a7a35}#lrn .lbub.rno .lres b{color:#b8380f}
+#lrn .lbub .lbg path{transition:fill .25s}
 /* during a drill the controller keeps its top clear for the lesson bubble, and hides its own settings row */
 body.ldrill #ctl .cbody{padding-top:calc(200px + env(safe-area-inset-top))}
 body.ldrill #ctl .chd{display:none}
@@ -281,6 +285,14 @@ body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env
 #lrn .lflt button{height:40px;padding:0 18px;border-radius:999px;font:700 14px var(--lfont);white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 #lrn .lflt .lgon{background:var(--la);color:#111;min-width:120px}
 #lrn .lflt .lshow{background:#fffdf7;color:#2b2433}
+#lrn .lflt .lhear{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fffdf7;color:#2b2433;margin-top:-2px}
+#lrn .lflt .lhear svg{display:block}
+/* exercises: a progress bar at the top and a bare keyboard, without the controller's top bar, beat bar and bottom bar */
+#lrn .lxpb{position:fixed;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));height:14px;border-radius:999px;background:#22262c;overflow:hidden;pointer-events:none}
+#lrn .lxpb[hidden]{display:none}
+#lrn .lxpb i{display:block;height:100%;width:0;border-radius:inherit;background:var(--la);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+body.lxsim #ctl .ctop,body.lxsim #ctl .cbar,body.lxsim #ctl .bbt{display:none}
+body.lxsim #ctl .cbody{padding-bottom:max(16px,env(safe-area-inset-bottom))}
 #lrn .lflt [hidden]{display:none}
 #lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}
 /* hidden teaching tool screen and its secret trigger in the Settings top bar */

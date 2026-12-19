@@ -185,8 +185,8 @@ function untimedTry(ctx){const {it,me,g}=ctx,want=it.ms||[],match=(a,b)=>it.pcm?
 async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,it,g,timers:[],nodes:[],raf:0,listen:null,busy:false};
   const stopAll=()=>{ctx.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});ctx.timers=[];ctx.nodes.forEach(o=>{try{o.stop()}catch(e){}});ctx.nodes=[];cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}};
   exSetup(g);await sleep(150);clrMarks();const tm=timed(it),demo=it.demo;
-  const head=st2=>`<p class="lq">${it.q}</p>${tm?stripHTML(it):''}${it.k==='jam'?`<p class="ljam">0 / ${it.n}</p>`:''}<div class="lexb">${demo?'<button class="lhear">▶ Hear it</button>':''}<span class="lstat">${st2||''}</span></div>`;
-  FACE.base='squint';bub({text:head(demo?'Listen…':'Your turn'),at:{y:g('y')??(st.on==='pads'?77:17)}});
+  const head=st2=>`<p class="lq">${it.q}</p>${tm?stripHTML(it):''}${it.k==='jam'?`<p class="ljam">0 / ${it.n}</p>`:''}${tm?`<div class="lexb"><span class="lstat">${st2||''}</span></div>`:''}`;
+  FACE.base='squint';bub({text:head(demo?'Listen…':'Your turn'),hear:!!demo,at:{y:g('y')??(st.on==='pads'?77:17)}});
   let r;me.wait='task';
   try{for(;;){ctx.redo=false;
       me.hear=()=>{if(tm){if(ctx.finish)ctx.finish({redo:true})}else if(!ctx.busy){ctx.busy=true;const ms=showUntimed(it,ctx,demo!=='hide');ctx.timers.push(setTimeout(()=>{ctx.busy=false},ms))}};
@@ -196,15 +196,18 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
       const s=ov.querySelector('.lbub .lstat');if(s)s.textContent='Your turn';
       r=tm?await timedPass(ctx,false):await untimedTry(ctx);stopAll();if(!r.redo)break}}
   finally{stopAll();me.wait=null;me.hear=null;me.skipNow=null;ctx.finish=null}
-  live(me);if(r.skip)me.skips++;else if(!r.ok)me.miss++;chime(!!r.ok);flashFace(r.ok?'happy':'skeptical',1600);FACE.base=r.ok?'happy':null;
-  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div>${tm?stripHTML(it):''}`,at:{y:g('y')??(st.on==='pads'?77:17)}});
+  live(me);if(me.xstep)me.xstep();if(r.skip)me.skips++;else if(!r.ok)me.miss++;chime(!!r.ok);flashFace(r.ok?'happy':'skeptical',1600);FACE.base=r.ok?'happy':null;
+  bub({text:`<div class="lres ${r.ok?'ok':'no'}"><b>${r.ok?pick(['Nice!','Great!','Perfect!','Yes!','Lovely!','Spot on!']):r.skip?'Skipped.':'Not quite.'}</b>${r.ok?(it.ok?' '+it.ok:''):` ${r.why||''} Here’s how it goes.`}</div>${tm?stripHTML(it):''}`,tint:r.ok?'ok':'no',at:{y:g('y')??(st.on==='pads'?77:17)}});
   if(!r.ok){await sleep(250);if(tm)timedPass(ctx,true).catch(()=>{});else{showUntimed(it,ctx,true,it.ms);if(it.ms)marks('lans',it.ms.map(keyE))}}
   await new Promise((res,rej)=>{me.next=()=>{me.wait=null;res()};me.wait='next';const t=setInterval(()=>{if(RUN!==me){clearInterval(t);rej(ABORT)}},200)});
   if(ctx.finish)ctx.finish({});stopAll();clrMarks();return!!r.ok}
+/* the exercise progress bar: it moves on after every exercise, right or wrong, quickly at first and more slowly near the end */
+const xEase=x=>1-(1-Math.max(0,Math.min(1,x)))**2;
+function xProg(x){const b=ov.querySelector('.lxpb');if(x==null){b.hidden=true;document.body.classList.remove('lxsim');return}b.hidden=false;document.body.classList.add('lxsim');b.firstChild.style.width=(xEase(x)*100).toFixed(1)+'%'}
 async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}await nav('controller:'+(st.on||'keys'));document.body.classList.add('ldrill');document.body.classList.toggle('ldrillp',st.on==='pads');await sleep(200);me.ctlOK=true;
-  const q=(st.gen?st.gen():st.items).map(x=>({...x}));let done=0;
+  const q=(st.gen?st.gen():st.items).map(x=>({...x}));let done=0;xProg(st.xp?0:null);
   try{while(q.length){const it=q.shift();
-      const ok=await exRun(me,st,it);if(!ok&&!it.again)q.push({...it,again:1});done++}}
+      me.xstep=st.xp?()=>xProg((done+1)/(done+1+q.length)):null;const ok=await exRun(me,st,it);me.xstep=null;if(!ok&&!it.again)q.push({...it,again:1});done++}}
   finally{me.ctlOK=false;exReset()}}
 {const T=CH.splice(0,1);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step, starting with your first beat.',ic:'book',
   topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
@@ -357,8 +360,8 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
  const dr={on:'keys',label:'name'},nodes=[],cards=[];
  GR.forEach(G=>G.sets.forEach(set=>{const card={g:G.id,set,n:what(G.id,set),d:sub(G.id,set),ids:[]};cards.push(card);
    LV.forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;card.ids.push(id);
-     nodes.push({id,n:`${card.n}: ${lvn}`,tp:0,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k])}},
-       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,n:10,gen:gen(G.id,set,lv)}]})})}));
+     nodes.push({id,n:`${card.n}: ${lvn}`,tp:0,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k]);xProg(0)}},
+       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:10,gen:gen(G.id,set,lv)}]})})}));
  CH.push({id:'ex',n:'Exercises',d:'Ten random chords, scales or modes at three levels.',ic:'keys',free:true,ex:true,groups:GR.map(G=>({id:G.id,n:G.n})),levels:LV,cards,nodes})}
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
 const ALLN=CH.flatMap((c,ci)=>c.ex?[]:c.nodes.map((n,ni)=>({c,ci,n,ni})));
@@ -405,7 +408,8 @@ const list=x=>x==null?[]:Array.isArray(x)?x:[x];
 const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lshow" hidden>Show me</button><button class="lgon" hidden>Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lhear" hidden aria-label="Hear it"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button class="lshow" hidden>Show me</button><button class="lgon" hidden>Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button></div></div></div>
+<div class="lxpb" hidden aria-hidden="true"><i></i></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>
 <button class="lskip">Skip</button>
 <div class="lskc" hidden role="dialog" aria-label="Skip this lesson?"><div class="lskd"><svg class="lsad" aria-hidden="true"></svg><h3>Skip this lesson?</h3><p>Your progress in this lesson will be lost.</p><div class="lebtn"><button class="lskno">Keep going</button><button class="lskyes">Skip</button></div></div></div>`;
@@ -443,7 +447,7 @@ function typeOut(root,old){if(TY){clearTimeout(TY.t);TY=null}const b=ov.querySel
     if(/[a-z0-9]/i.test(ch)&&n++%2===0)blip(ch);TY.t=setTimeout(step,/[.!?]/.test(ch)?220:/[,:;–]/.test(ch)?120:ch===' '?18:26)};
   const finish=()=>{if(TY)clearTimeout(TY.t);parts.forEach(p=>{p.i=p.full.length;p.sh.nodeValue=p.full;p.hid.remove()});TY=null;b.classList.remove('typing');wavy(root)};
   TY={t:setTimeout(step,120),finish}}
-function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
+function drawL(){const b=ov.querySelector('.lbub');if(!LY.bub){b.hidden=true;if(TY){clearTimeout(TY.t);TY=null}b.classList.remove('typing');b.querySelector('.ltx').innerHTML=''}else{b.hidden=false;const B=LY.bub,tx=b.querySelector('.ltx');if(tx.innerHTML!==B.text){const old=tx.textContent;tx.innerHTML=B.text;typeOut(tx,old)}b.querySelector('.lshow').hidden=!B.show;b.querySelector('.lflt .lhear').hidden=!B.hear;b.classList.toggle('rok',B.tint==='ok');b.classList.toggle('rno',B.tint==='no');b.querySelector('.lrep').hidden=!B.rep;b.querySelector('.lcnt').innerHTML=B.cnt||'';b.querySelector('.lcnt').hidden=!B.cnt}
   ov.querySelector('.lhands').innerHTML=LY.ges.map((g,i)=>`<i class="lhand g-${g.g}" data-i="${i}"><i></i></i>`).join('');
   const all=[...LY.hl.flatMap(h=>list(h.el).map(e=>({e,dim:h.dim!==false}))),...LY.keys.map(e=>({e,dim:false}))];
   LY.self.forEach(e=>e.classList.remove('lself'));LY.self.clear();
@@ -726,9 +730,9 @@ let LIVE=null;/* id of the lesson whose end state is on the table right now */
 async function loadData(d,play){await toMain();R.loadPreset(clone(d));freshView();await sleep(200);if(play&&!R.playing)R.start()}
 async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPreset(p.make(),p.n);freshView();await sleep(200)}
 function enter(){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
-async function leave(){RUN=null;ov.querySelector('.lskc').hidden=true;LIVE=null;if(SNAP&&R.playing)R.stop();if(LCH){LCH=null;lessonChar()}lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
+async function leave(){RUN=null;xProg(null);ov.querySelector('.lskc').hidden=true;LIVE=null;if(SNAP&&R.playing)R.stop();if(LCH){LCH=null;lessonChar()}lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;lg();exReset();if(LCH!==(node.char||null)){LCH=node.char||null;lessonChar()}
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;xProg(null);lg();exReset();if(LCH!==(node.char||null)){LCH=node.char||null;lessonChar()}
   ov.querySelector('.lend').hidden=true;clearL();P.last=node.id;saveP();
   try{const pv=prevIn(c,ni),saved=pv&&P.setup&&P.setup[pv.id];
     if(opt.base)await loadData(opt.base.d,opt.base.play);
@@ -742,8 +746,8 @@ async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];ente
   RUN=null;lg();clearL();if(!opt.fast){LIVE=node.id;endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}}
-function arrows(){const b=ov.querySelector('.lbub'),me=RUN,nx=!!me&&me.wait==='next';const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden,on=!!me&&(nx||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
-const SKREF=['#bed .edh','#ed .edh','#ctl .ctop .bbt','#ctl .ctop','#top .bbt','#top'];
+function arrows(){const b=ov.querySelector('.lbub'),me=RUN,nx=!!me&&me.wait==='next';const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden||!b.querySelector('.lflt .lhear').hidden,on=!!me&&(nx||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
+const SKREF=['#lrn .lxpb','#bed .edh','#ed .edh','#ctl .ctop .bbt','#ctl .ctop','#top .bbt','#top'];
 function skipPos(){const k=ov.querySelector('.lskip'),on=!!RUN&&ov.querySelector('.lend').hidden;if(k.hidden===on)k.hidden=!on;if(!on)return;
   let y=8;for(const q of SKREF){const e=one(q);if(e&&shown(e)){const r=e.getBoundingClientRect();if(r.width>=r.height){y=r.bottom+10;break}}}
   if(k._y!==y){k._y=y;k.style.top=y+'px'}}

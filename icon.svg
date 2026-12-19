@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Reger app icon: three halftone nodes wired to the play hub, on the dotted table -->
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><circle cx="24" cy="24" r="3" fill="#1d2127"/></pattern>
+    <pattern id="ht" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="5.5" fill="rgba(0,0,0,.24)"/></pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="#0a0c0f"/>
+  <rect width="1024" height="1024" fill="url(#grid)"/>
+  <g transform="translate(512 512) scale(.9) translate(-512 -512)">
+    <g stroke="#a99cff" stroke-width="28" stroke-linecap="round">
+      <line x1="520" y1="530" x2="255" y2="275"/>
+      <line x1="520" y1="530" x2="790" y2="420"/>
+      <line x1="520" y1="530" x2="390" y2="815"/>
+    </g>
+    <g fill="none" stroke="#2a2f36" stroke-width="18" stroke-dasharray="225 26.3" stroke-dashoffset="-13">
+      <circle cx="255" cy="275" r="160"/>
+      <circle cx="790" cy="420" r="160"/>
+      <circle cx="390" cy="815" r="160"/>
+    </g>
+    <circle cx="255" cy="275" r="128" fill="#ff6a3d"/><circle cx="255" cy="275" r="128" fill="url(#ht)"/>
+    <circle cx="790" cy="420" r="128" fill="#3d7bff"/><circle cx="790" cy="420" r="128" fill="url(#ht)"/>
+    <circle cx="390" cy="815" r="128" fill="#ff4fa3"/><circle cx="390" cy="815" r="128" fill="url(#ht)"/>
+    <circle cx="520" cy="530" r="70" fill="#e9e7e2" stroke="#0a0c0f" stroke-width="14"/>
+    <path d="M500 496 L560 530 L500 564 Z" fill="#111" stroke="#111" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+</svg>

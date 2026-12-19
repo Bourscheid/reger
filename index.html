@@ -31,6 +31,8 @@ body[data-view=kit] #top{z-index:7}
 .bbt i.on{background:#e9e7e2;transition:none}.bbt i.on.b1{background:#ffb020}
 .bbt b{position:absolute;top:-3px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:#e9e7e2;left:0;opacity:0}
 .bbt.run b{opacity:1}
+/* the beat bar only shows while the music plays */
+.bbt{opacity:0;transition:opacity .25s}.bbt.run{opacity:1}
 #ctl .ctop .bbt{left:12px;right:12px}
 @media (orientation:landscape) and (max-height:700px){
   #top .bbt{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));left:auto;right:2px;width:3px;height:auto;margin:0;flex-direction:column}

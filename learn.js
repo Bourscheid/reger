@@ -212,130 +212,11 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
   finally{me.ctlOK=false;exReset()}}
 {const T=CH.splice(0,1);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step, starting with your first beat.',ic:'book',
   topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
-/* ---------- Music theory: seven topics, all played on the controller ---------- */
-{const {notes:N,chord:C3,rhythm:RH,hold:HD,jam:JAM}=EX;
- const L=(id,n,tp,intro,dr,items)=>({id,n,tp,proj:'theory',steps:[{do:'navigate',to:'controller:'+(dr.on||'keys')},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.toggle('ldrillp',dr.on==='pads');exSetup(k=>dr[k])}},{do:'talk',text:intro,at:{y:dr.y??(dr.on==='pads'?77:17)},next:true},{do:'drill',...dr,items}]});
- const PADS={on:'pads',bpm:80},KEYS={on:'keys',bpm:80,label:'name'},SO={on:'keys',label:'solf'},NM={on:'keys',label:'name'};
- const nodes=[
-  /* 1 · Rhythm */
-  L('t1.1','Feel the pulse',0,'Music walks on a steady <b>pulse</b>, the <b>beat</b>. You’ll hear four clicks to count you in, then tap along. The pad glows amber just when to hit it.',PADS,[
-    RH('Tap <b>Kick</b> on every beat: 1, 2, 3, 4.','K...K...K...K...',{demo:true}),
-    RH('Same pulse, a little faster.','K...K...K...K...',{bpm:100}),
-    RH('Now with no glow: feel the beat yourself.','K...K...K...K...',{cue:false})]),
-  L('t1.2','The backbeat',0,'Most pop and rock songs put the <b>kick</b> on beats 1 and 3 and the <b>snare</b> on 2 and 4. That snare is the <b>backbeat</b>: the beat you clap along to.',PADS,[
-    RH('Kick on <b>1</b> and <b>3</b>.','K.......K.......',{demo:true}),
-    RH('Snare on <b>2</b> and <b>4</b>.','....S.......S...',{demo:true}),
-    RH('Together: kick, snare, kick, snare.','K...S...K...S...',{demo:true}),
-    RH('Once more, no glow.','K...S...K...S...',{cue:false})]),
-  L('t1.3','Eighths and sixteenths',0,'Split each beat in two and you get <b>eighth notes</b>: 1 & 2 & 3 & 4 &. Split it in four for <b>sixteenths</b>: 1 e & a.',PADS,[
-    RH('<b>Hi-hat</b> on every eighth: 1 & 2 & 3 & 4 &.','H.H.H.H.H.H.H.H.',{demo:true}),
-    RH('Sixteenths, slowly: four hits per beat.','HHHHHHHHHHHHHHHH',{demo:true,bpm:60}),
-    RH('A full groove: kick, hat, snare, hat.','K.H.S.H.K.H.S.H.',{demo:true,bpm:70})]),
-  L('t1.4','Off-beats',0,'Hits <b>between</b> the beats, on the “&”, make a rhythm lean and bounce. That’s <b>syncopation</b>.',PADS,[
-    RH('Hi-hat only on the <b>&</b>s: between the clicks.','..H...H...H...H.',{demo:true}),
-    RH('A kick that skips ahead.','K.....K.K.......',{demo:true}),
-    RH('Kick, snare and a pushed kick.','K...S..KK...S...',{demo:true})]),
-  L('t1.5','Call and response',0,'I play a beat, you play it back. Listen hard: no glowing pads this time. Tap <b>Hear it</b> to listen again.',PADS,[
-    RH('Copy this beat.','K...S...K...S...',{demo:true,cue:false}),
-    RH('Copy this one.','K.K.S...K.K.S...',{demo:true,cue:false}),
-    RH('And this one.','K...S..K..K.S...',{demo:true,cue:false,bpm:75})]),
-  /* 2 · Note length and rests */
-  L('t2.1','Hold it',1,'A note has a <b>length</b>. Press the key on the glow and <b>keep holding</b> while it fills, then let go. A <b>whole note</b> lasts 4 beats, a <b>half</b> 2, a <b>quarter</b> 1.',KEYS,[
-    HD('A <b>whole note</b>: hold C for all 4 beats.','x---------------',{demo:true}),
-    HD('Two <b>half notes</b>: 2 beats each.','x-------x-------',{demo:true}),
-    HD('Four <b>quarter notes</b>: 1 beat each.','x---x---x---x---',{demo:true})]),
-  L('t2.2','Rests',1,'Silence counts too. A <b>rest</b> is a beat where you don’t play. Don’t tap during the gaps in the strip.',KEYS,[
-    RH('Play, play, rest, play.','x...x.......x...',{demo:true}),
-    RH('Play, rest, play, play.','x.......x...x...',{demo:true}),
-    RH('Start on a rest: wait for beat 2.','....x.......x...',{demo:true})]),
-  L('t2.3','Short and long',1,'Notes held to the next one flow together: <b>legato</b>. Notes cut short bounce: <b>staccato</b>. Same rhythm, different feel.',KEYS,[
-    HD('<b>Legato</b>: hold each note the full beat.','x---x---x---x---',{demo:true}),
-    RH('<b>Staccato</b>: tap each beat and let go right away.','x...x...x...x...',{demo:true}),
-    HD('Mix them: long, short, short, long.','x---x.x.x---x...',{demo:true})]),
-  L('t2.4','Read and play',1,'Now read the strip yourself: filled cells are notes, long bars are held, empty cells are rests. No demo, no glow.',KEYS,[
-    HD('Read and play.','x-------x---x---',{cue:false}),
-    HD('Read and play.','x---....x-------',{cue:false}),
-    HD('Read and play.','x.x.x---x-------',{cue:false})]),
-  /* 3 · Solfège */
-  L('t3.1','Do Re Mi',2,'The seven notes of the scale have singing names: <b>Do Re Mi Fa Sol La Si</b>, then <b>Do</b> again. The keys show them now.',SO,[
-    N('Play <b>Re</b>.','D'),N('Play <b>Mi</b>.','E'),N('Play <b>Sol</b>.','G'),N('Play <b>Fa</b>.','F'),N('Play <b>La</b>.','A'),N('Play <b>Si</b>.','B'),N('Play the high <b>Do</b>.',"C'")]),
-  L('t3.2','Echo',2,'Watch and listen, then play it back. Sing along if you like: Do, Mi, Sol…',SO,[
-    N('Echo: Do Mi Sol.','C E G',{demo:'show'}),N('Echo this.','G F E',{demo:'show'}),N('Echo this.','C D E C',{demo:'show'}),N('Echo this.','E D C',{demo:'show'}),N('Echo this.','G A G E',{demo:'show'})]),
-  L('t3.3','Movable Do',2,'Do isn’t stuck on C. Move it and the whole scale follows. The keyboard stays the same, but now <b>Do is G</b>: follow the new labels. Si lands on the black key F♯.',{...SO,doPc:7},[
-    N('Play Do Mi Sol, starting on G.',"G B D'",{guide:'next'}),N('Play Do Re Mi Do.','G A B G'),N('Play Sol Fa Mi.',"D' C' B"),N('Play Do Si Do, up high.',"G' F#' G'",{ok:'That Si was F♯: the black key the scale needs.'})]),
-  L('t3.4','Dictation',2,'Now by ear: the lights stay dark. A low hum plays Do the whole time to help you.',{...SO,drone:48},[
-    N('Which note is this?','E',{demo:'hide'}),N('Which note is this?','G',{demo:'hide'}),N('Which note is this?','D',{demo:'hide'}),N('Play back this tune.','C D E',{demo:'hide'}),N('Play back this tune.','G E C',{demo:'hide'})]),
-  /* 4 · Scales */
-  L('t4.1','Half and whole steps',3,'Two neighbouring keys, black or white, are a <b>half step</b> apart. Skip one key and it’s a <b>whole step</b>. The start key glows.',NM,[
-    N('From E, go up a <b>half step</b>.','E F',{guide:['E']}),N('From C, go up a <b>whole step</b>.','C D',{guide:['C']}),N('From F, go up a <b>half step</b>.','F F#',{guide:['F']}),
-    N('From E, go up a <b>whole step</b>.','E F#',{guide:['E']}),N('From B, go up a <b>half step</b>.',"B C'",{guide:['B']}),N('From A, go <b>down</b> a whole step.','A G',{guide:['A']})]),
-  L('t4.2','The major scale',3,'A <b>scale</b> is a ladder of steps. Major goes: whole, whole, <b>half</b>, whole, whole, whole, <b>half</b>. From C it’s all white keys.',NM,[
-    N('Play the C major scale, C to C.',"C D E F G A B C'",{guide:'next'}),N('Now from memory.',"C D E F G A B C'")]),
-  L('t4.3','Major from G',3,'Start on G and keep the same step pattern. To fit it, one black key joins in: <b>F♯</b>.',{...NM},[
-    N('Play G major, G to G.',"G A B C' D' E' F#' G'",{guide:'next'}),N('Now from memory.',"G A B C' D' E' F#' G'")]),
-  L('t4.4','The minor scale',3,'The <b>natural minor</b> goes whole, <b>half</b>, whole, whole, <b>half</b>, whole, whole. From A it’s all white keys, and it sounds darker.',{...NM},[
-    N('Play A minor, A to A.',"A B C' D' E' F' G' A'",{guide:'next'}),N('Now C minor: three black keys join.',"C D Eb F G Ab Bb C'",{guide:'next'})]),
-  L('t4.5','Missing note',3,'I play a scale with one note left out. Play the <b>missing note</b>.',NM,[
-    N('C major, one note missing. Which?','F',{demo:'hide',play:"C D E G A B C'"}),N('C major again. Which is missing?','B',{demo:'hide',play:"C D E F G A C'"}),
-    N('G major. Which is missing?',"F#'",{demo:'hide',play:"G A B C' D' E' G'"})]),
-  /* 5 · Chords */
-  L('t5.1','Stack thirds',4,'A <b>chord</b> is notes played together. Take a note, skip one, take one, skip one, take one: <b>root, third, fifth</b>. Press them together or one by one.',NM,[
-    C3('Play <b>C major</b>: C E G.','C E G',{guide:'all'}),C3('Play <b>F major</b>: F A C.',"F A C'",{guide:'all'}),C3('Play <b>G major</b>: G B D.',"G B D'",{guide:'all'}),C3('Play <b>C major</b> without help.','C E G')]),
-  L('t5.2','Major or minor',4,'Lower the middle note of a major chord by a half step and it turns <b>minor</b>: darker, sadder.',NM,[
-    C3('Play <b>C minor</b>: C E♭ G.','C Eb G',{guide:'all'}),C3('Play <b>A minor</b>: A C E.',"A C' E'",{guide:'all'}),
-    N('Hear this chord, then play its <b>middle note</b>.','E',{demo:'hide',play:'C E G',together:1,ok:'E: a bright <b>major</b> chord.'}),
-    N('Hear this chord, then play its <b>middle note</b>.','Eb',{demo:'hide',play:'C Eb G',together:1,ok:'E♭: a dark <b>minor</b> chord.'}),
-    N('Hear this chord, then play its <b>middle note</b>.','A',{demo:'hide',play:"F A C'",together:1,ok:'A: F <b>major</b>.'}),
-    N('Hear this chord, then play its <b>middle note</b>.','F',{demo:'hide',play:'D F A',together:1,ok:'F: D <b>minor</b>.'})]),
-  L('t5.3','Chords from the scale',4,'Stack thirds on every note of C major and you get its family of chords. Some come out major, some minor.',NM,[
-    C3('Play <b>D minor</b>: D F A.','D F A',{guide:'all'}),C3('Play <b>E minor</b>: E G B.','E G B',{guide:'all'}),C3('Play <b>F major</b>.',"F A C'"),C3('Play <b>G major</b>.',"G B D'"),C3('Play <b>A minor</b>.',"A C' E'")]),
-  L('t5.4','A progression',4,'Chords in a row make a <b>progression</b>. C, G, Am, F is in thousands of songs.',NM,[
-    C3('1: <b>C</b>.','C E G',{guide:'all'}),C3('5: <b>G</b>.',"G B D'",{guide:'all'}),C3('6: <b>A minor</b>.',"A C' E'",{guide:'all'}),C3('4: <b>F</b>.',"F A C'",{guide:'all'}),
-    C3('Again without help: <b>C</b>.','C E G'),C3('<b>G</b>.',"G B D'"),C3('<b>A minor</b>.',"A C' E'"),C3('<b>F</b>.',"F A C'")]),
-  L('t5.5','Inversions',4,'Same notes, different order: an <b>inversion</b>. Players use them so chords move only a little between each other.',NM,[
-    C3('<b>C</b> in root position: C E G.','C E G',{guide:'all'}),C3('<b>F</b> with C at the bottom: C F A.','C F A',{guide:'all',ok:'Only two fingers moved from C!'}),C3('<b>G</b> with D at the bottom: D G B.','D G B',{guide:'all',ok:'Smooth: C to F to G with tiny moves.'})]),
-  /* 6 · Pentatonic */
-  L('t6.1','Black keys only',5,'The five black keys form a <b>pentatonic</b> scale: five notes with no clashes. Every note sounds good over the hum.',{...NM,only:[1,3,6,8,10],drone:54},[
-    JAM('Play anything you like on the <b>black keys</b>.',{n:16})]),
-  L('t6.2','Major pentatonic',5,'Take the major scale and drop its 4th and 7th: <b>C D E G A</b>. That’s the <b>major pentatonic</b>, bright and folky.',NM,[
-    N('Play C major pentatonic up to high C.',"C D E G A C'",{guide:'next'}),JAM('Now jam on just those notes.',{n:16,only:[0,2,4,7,9],drone:48,y:22})]),
-  L('t6.3','Minor pentatonic',5,'Same five keys, but start from <b>A</b>: A C D E G. That’s the <b>minor pentatonic</b>, the sound of blues and rock solos.',{...NM},[
-    N('Play A minor pentatonic up to high A.',"A C' D' E' G' A'",{guide:'next'}),JAM('Jam over the A hum.',{n:16,only:[9,0,2,4,7],drone:57})]),
-  L('t6.4','Licks',5,'Short phrases are called <b>licks</b>. Copy these, then make up your own.',{...NM,only:[9,0,2,4,7],drone:57},[
-    N('Copy this lick.',"A C' D'",{demo:'show'}),N('Copy this one.',"E' D' C' A",{demo:'show'}),N('And this one.',"G' E' D' C' A",{demo:'show'}),N('Run up the scale.',"A C' D' E' G' A'",{demo:'show'}),JAM('Your turn: make up licks.',{n:24})]),
-  /* 7 · Modes */
-  L('t7.1','Same keys, new home',6,'Play the white keys from a different note and you get a <b>mode</b>. The hum marks home. From D it’s <b>Dorian</b>.',{...NM,drone:50},[
-    N('<b>Dorian</b>: white keys from D to D.',"D E F G A B C' D'",{guide:'next'}),
-    N('<b>Phrygian</b>: white keys from E to E.',"E F G A B C' D' E'",{guide:'next',drone:52}),
-    N('<b>Lydian</b>: white keys from F to F.',"F G A B C' D' E' F'",{guide:'next',drone:53})]),
-  L('t7.2','Colour notes',6,'Each mode has a <b>colour note</b> that gives it its flavour. Echo these short phrases and listen for it.',NM,[
-    N('<b>Dorian</b>: a minor sound with a bright 6th (B).','D F A B A',{demo:'show',drone:50}),
-    N('<b>Lydian</b>: a major sound with a dreamy raised 4th (B).',"F A B C'",{demo:'show',drone:53}),
-    N('<b>Mixolydian</b>: a major sound with a bluesy flat 7th (F).',"G B D' F'",{demo:'show',drone:55}),
-    N('<b>Phrygian</b>: a dark half step above home (F).','E F E',{demo:'show',drone:52}),
-    N('<b>Aeolian</b>, plain minor: its sad flat 6th (F).',"A C' E' F' E'",{demo:'show',drone:57}),
-    N('<b>Locrian</b>: its unstable flat 5th (F).',"B D' F'",{demo:'show',drone:59})]),
-  L('t7.3','Bright to dark',6,'All seven modes can share one home note. Over a C hum, from brightest to darkest:',{...NM,drone:48},[
-    N('<b>Lydian</b>, brightest: C E F♯ G.','C E F# G',{demo:'show'}),N('<b>Ionian</b> (major): C E F G.','C E F G',{demo:'show'}),N('<b>Mixolydian</b>: C E G B♭.','C E G Bb',{demo:'show'}),
-    N('<b>Dorian</b>: C E♭ G A.','C Eb G A',{demo:'show'}),N('<b>Aeolian</b> (minor): C E♭ G A♭.','C Eb G Ab',{demo:'show'}),N('<b>Phrygian</b>, darkest: C D♭ E♭ C.','C Db Eb C',{demo:'show'})]),
-  L('t7.4','Name the mode',6,'I play a scale over the C hum with <b>one note changed</b>. Find it and play it.',{...NM,drone:48},[
-    N('C major with one note raised. Which?','F#',{demo:'hide',play:"C D E F# G A B C'",ok:'The raised 4th: that’s <b>Lydian</b>.'}),
-    N('C major with one note lowered. Which?','Bb',{demo:'hide',play:"C D E F G A Bb C'",ok:'The flat 7th: that’s <b>Mixolydian</b>.'}),
-    N('C minor with one note raised. Which?','A',{demo:'hide',play:"C D Eb F G A Bb C'",ok:'The raised 6th: that’s <b>Dorian</b>.'}),
-    N('C minor with one note lowered. Which?','Db',{demo:'hide',play:"C Db Eb F G Ab Bb C'",ok:'The flat 2nd: that’s <b>Phrygian</b>.'})])];
- CH.push({id:'theory',n:'Music theory',d:'Learn by playing: rhythm, note length, solfège, scales, chords, pentatonic and modes, all on the controller.',ic:'theory',free:true,
-  topics:[{id:'tr',n:'Rhythm',d:'Feel the pulse, the backbeat, eighths, sixteenths and off-beats on the pads.',ic:'drums'},
-   {id:'tl',n:'Note length & rests',d:'Hold notes for their length, wait through rests, play legato and staccato.',ic:'keys'},
-   {id:'ts',n:'Solfège',d:'Do Re Mi: name, echo and hear the notes of the scale.',ic:'theory'},
-   {id:'tsc',n:'Scales',d:'Half and whole steps, major and minor scales.',ic:'theory'},
-   {id:'tc',n:'Chords',d:'Build major and minor chords, the chords of a key, a progression and inversions.',ic:'keys'},
-   {id:'tp',n:'Pentatonic',d:'Five notes that always fit: black keys, major and minor pentatonic, licks.',ic:'keys'},
-   {id:'tm',n:'Modes',d:'Dorian, Phrygian, Lydian and friends: the same keys from a new home.',ic:'theory'}],nodes});}
 
 /* ---------- Exercises: ten random chords, scales or modes on the controller keys, at three levels ----------
    0 super easy: Sine names it, plays it and lights its keys with the key highlight (root green, the rest amber).
    1 easy: names it and plays it, no lights. 2 normal: only the name. Chords take their notes in any order, scales and modes
-   go from the root up to the root; any octave counts. They live in their own chapter (ex), shown as cards below the chapters. */
+   go from the root up to the root; any octave counts. Chords, Scales and Modes are chapters: each card is a topic and its levels are its lessons. */
 {const XC={'Major chord':['major','Major chords'],'Minor chord':['minor','Minor chords'],'Diminished chord':['dim','Diminished chords'],'Augmented chord':['aug','Augmented chords'],
    'Sus2 chord':['sus2','Sus2 chords'],'Sus4 chord':['sus4','Sus4 chords'],'Dominant 7th chord':['7','Dominant 7th chords'],'Major 7th chord':['maj7','Major 7th chords'],
    'Minor 7th chord':['m7','Minor 7th chords'],'Half-diminished chord':['m7♭5','Half-diminished chords'],'Add9 chord':['add9','Add9 chords'],'Power chord':['5','Power chords']};
@@ -358,14 +239,14 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
      out.push({k:g==='c'?'chord':'notes',q,ms,pcm:1,play:lv<2?play:undefined,demo:lv<2?'hide':undefined,hl:lv===0?{root:r,set}:null,again:1,ok:(sp||ms.map(m=>NAMES[pcOf(m)]).join(' '))+'.'})}return out}}
  const intro=(g,set,lv)=>{const w=PL[set]?`chords from ${set}`:what(g,set).toLowerCase(),how=g==='c'?'Press its notes in any order, in any octave.':'Play it from the root up to the root again, in any octave.';
    return[`Ten random <b>${w}</b>. I’ll name each one, play it and light its keys: the root green, the rest amber. ${how}`,`Ten random <b>${w}</b>. I’ll name each one and play it. No lights: trust your ears. ${how}`,`Ten random <b>${w}</b>. I’ll only say the name. ${how}`][lv]};
- const dr={on:'keys',label:'name'},nodes=[],cards=[];
- GR.forEach(G=>G.sets.forEach(set=>{const card={g:G.id,set,n:what(G.id,set),d:sub(G.id,set),ids:[]};cards.push(card);
-   LV.forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;card.ids.push(id);
-     nodes.push({id,n:`${card.n}: ${lvn}`,tp:0,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k]);xProg(0)}},
-       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:10,gen:gen(G.id,set,lv)}]})})}));
- CH.push({id:'ex',n:'Exercises',d:'Ten random chords, scales or modes at three levels.',ic:'keys',free:true,ex:true,groups:GR.map(G=>({id:G.id,n:G.n})),levels:LV,cards,nodes})}
+ const dr={on:'keys',label:'name'},CD={c:'Name a chord and play it: major and minor by key colour, then diminished, augmented, sus, sevenths and more.',s:'Major, minor, pentatonic and blues scales from any root.',m:'The seven modes, Ionian to Locrian, from any root.'};
+ GR.forEach(G=>{const topics=[],nodes=[];G.sets.forEach((set,ti)=>{topics.push({id:slug(set),n:what(G.id,set),d:sub(G.id,set),ic:G.id==='c'?'keys':'theory'});
+   LV.forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;
+     nodes.push({id,n:lvn,tp:ti,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k]);xProg(0)}},
+       {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:10,gen:gen(G.id,set,lv)}]})})});
+   CH.push({id:'x'+G.id,n:G.n,d:CD[G.id],ic:G.id==='c'?'keys':'theory',free:true,ex:true,topics,nodes})})}
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
-const ALLN=CH.flatMap((c,ci)=>c.ex?[]:c.nodes.map((n,ni)=>({c,ci,n,ni})));
+const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
 const BLOCK=st=>['demand','listen','check','quiz','sound','drill'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
 
 /* ---------- progress ---------- */
@@ -753,21 +634,18 @@ function skipPos(){const k=ov.querySelector('.lskip'),on=!!RUN&&ov.querySelector
   let y=8;for(const q of SKREF){const e=one(q);if(e&&shown(e)){const r=e.getBoundingClientRect();if(r.width>=r.height){y=r.bottom+10;break}}}
   if(k._y!==y){k._y=y;k.style.top=y+'px'}}
 function skipAsk(on){const d=ov.querySelector('.lskc');d.hidden=!on;if(on){const v=d.querySelector('.lsad'),S=CHS.list.find(c=>c.id==='sine')||CPRE[0];mountChar(v,S);const le=v.querySelector('.leyes');if(le)le.innerHTML=eyesSVG(S,'sad')}}
-function endCard(ci,ni,stars,me){if(CH[ci].ex)return exEnd(ci,ni,stars,me);const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;
+function endCard(ci,ni,stars,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
-  <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
-function exEnd(ci,ni,stars,me){const e=ov.querySelector('.lend'),n=CH[ci].nodes[ni];
-  e.innerHTML=`<div class="lec"><h3>Exercise complete!</h3><p>${esc(n.n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
-  <p class="lsub">${me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Exercises</button><button class="lagain" data-ci="${ci}" data-ni="${ni}">Again</button></div></div>`;e.hidden=false}
+  <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${c.ex?`<button class="lagain" data-ci="${ci}" data-ni="${ni}">Again</button>`:''}${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
 ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon,.lxgo'))TY.finish();const b=e.target.closest('button');if(!b)return;
   if(b.classList.contains('lcont')||b.classList.contains('lgon')||b.classList.contains('lxgo')){stepFwd()}
   else if(b.classList.contains('lskip')){skipAsk(true)}
   else if(b.classList.contains('lskno')){skipAsk(false)}
-  else if(b.classList.contains('lskyes')){const c=RUN;skipAsk(false);await leave();if(c&&c.ci!=null)openLearn(CH[c.ci].ex?null:c.ci)}
+  else if(b.classList.contains('lskyes')){const c=RUN;skipAsk(false);await leave();if(c&&c.ci!=null)openLearn(c.ci)}
   else if(b.classList.contains('lhear')){RUN&&RUN.hear&&RUN.hear()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
-  else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();if(CH[ci]&&CH[ci].ex){openLearn(null);setTimeout(()=>{const x=$('#lrs .lxs');if(x)x.scrollIntoView({block:'start'})},60)}else openLearn(ci)}
+  else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
   else if(b.classList.contains('lagain')){const ci=+b.dataset.ci,ni=+b.dataset.ni;await leave();runNode(ci,ni)}
   else if(b.classList.contains('lgo')){const x=ALLN.find(x=>x.n.id===P.last),y=ALLN[ALLN.indexOf(x)+1];if(y)runNode(y.ci,y.ni)}});
 
@@ -776,12 +654,10 @@ const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.set
 scr.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Learn<small>Lessons</small></h2><span style="width:44px"></span></div><div id="lrbody"></div></div>
 <div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button><button class="lback" aria-label="All chapters">${I.back}<span>All chapters</span></button></div>`;document.body.append(scr);
 let mapCi=null;
-function cardsHTML(){return CH.map((c,ci)=>{if(c.ex)return'';const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
+function cardsHTML(){return CH.map((c,ci)=>{const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
   return`<div class="lcard${open?'':' locked'}" data-ci="${ci}" role="button" tabindex="0" aria-label="${esc(c.n)}${open?'':', locked'}"><span class="lci">${I[c.ic]||I.book}</span><div class="lcb"><b>${esc(c.n)}</b><p>${esc(c.d)}</p>
   <div class="lprog"><i class="lbar"><i style="width:${d/n*100}%"></i></i><span>${d}/${n}</span><span class="lsc">${I.star}${st}/${n*3}</span></div></div>
-  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')+exHTML()}
-function exHTML(){const ci=CH.findIndex(c=>c.ex);if(ci<0)return'';const X=CH[ci],idx=id=>X.nodes.findIndex(n=>n.id===id);
-  return`<section class="lxs"><h3 class="lxh">Exercises</h3><p class="lxl"><b>Super easy</b>: hear it and see its keys. <b>Easy</b>: hear it. <b>Normal</b>: the name only.</p>${X.groups.map(G=>`<h4 class="lxg">${esc(G.n)}</h4>${X.cards.filter(k=>k.g===G.id).map(k=>`<div class="lxc"><div class="lxt"><b>${esc(k.n)}</b><p>${esc(k.d)}</p></div><div class="lxv">${k.ids.map((id,lv)=>{const s=P.done[id]||0;return`<button data-xci="${ci}" data-xni="${idx(id)}" class="${s?'done':''}" aria-label="${esc(k.n)}, ${X.levels[lv]}${s?`, ${s} stars`:''}"><span>${X.levels[lv]}</span><span class="lxst">${[0,1,2].map(j=>`<i class="${j<s?'on':''}">${I.star}</i>`).join('')}</span></button>`}).join('')}</div></div>`).join('')}`).join('')}</section>`}
+  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')}
 function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=150;let y=70;const pts=[],tps=[];
   c.nodes.forEach((n,i)=>{const tp=topicOf(c,i);if(tp&&(i===0||topicOf(c,i-1)!==tp)){tps.push({tp,i,y:y-40});y+=TH}pts.push({x:50+Math.sin(i*1.15)*26,y});y+=H});const h=y-H+90;
   const d=pts.map((p,i)=>i?`C ${pts[i-1].x} ${pts[i-1].y+(p.y-pts[i-1].y)/2} ${p.x} ${p.y-(p.y-pts[i-1].y)/2} ${p.x} ${p.y}`:`M ${p.x} ${p.y}`).join(' ');
@@ -795,7 +671,6 @@ function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=150;let y=70;cons
 function renderL(){const b=$('#lrbody');scr.querySelector('.bbar .lback').classList.toggle('on',mapCi!=null);b.innerHTML=mapCi==null?cardsHTML():mapHTML(mapCi);if(mapCi!=null){const c=b.querySelector('.lnode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
 function openLearn(ci=null){mapCi=ci!=null&&ci>=0?ci:null;renderL();scr.hidden=false;scr.scrollTop=0}
 scr.addEventListener('click',e=>{const t=e.target;
-  const xb=t.closest('[data-xci]');if(xb){runNode(+xb.dataset.xci,+xb.dataset.xni);return}
   const pl=t.closest('[data-play]');if(pl){const ci=+pl.dataset.play;runNode(ci,resumeIdx(ci));return}
   if(t.closest('.lback')){mapCi=null;renderL();return}
   const nb=t.closest('[data-ni]');if(nb){const ni=+nb.dataset.ni;if(!nOpen(mapCi,ni)){toast('Finish the lesson before it first');return}runNode(mapCi,ni);return}
@@ -818,7 +693,7 @@ function toolHTML(){return`<div id="ltool">
   ${Object.entries(PROJ).map(([k,p])=>`<div class="ltp"><div><b>${esc(p.n)}</b><small>${k}</small><p>${esc(p.d)}</p></div></div>`).join('')}
   <h4>Characters</h4><p class="note">Make lesson characters: one shared body, a head shaped by a wave, your colours and eyes.</p><button class="ld" data-lt="chars">Open character maker</button>
   <h4>Chapters</h4><button class="ld" data-lt="test">Run every lesson automatically</button><div id="ltres"></div>
-  ${CH.map((c,ci)=>c.ex?'':`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
+  ${CH.map((c,ci)=>`<details class="ltc"><summary><b>${esc(c.n)}</b> <small>${c.id} · ${c.nodes.length} lessons</small></summary>${c.nodes.map((n,ni)=>`${c.topics&&(ni===0||c.nodes[ni-1].tp!==n.tp)?`<h5 class="ltt">${esc(c.topics[n.tp].n)}</h5>`:''}<details class="ltn"><summary>${ni+1}. ${esc(n.n)} <small>${n.id} · ${PROJ[n.proj]?PROJ[n.proj].n:n.proj} · ${n.steps.length} steps${P.done[n.id]?` · ${P.done[n.id]}★`:''}</small></summary>
   <button class="ld" data-run="${ci}.${ni}.0">${I.play} Play lesson</button><ol>${n.steps.map((st,i)=>`<li><code>${st.do}</code><span>${stepTxt(st)}</span><button class="ld" data-run="${ci}.${ni}.${i}" aria-label="Start at step ${i+1}">From here</button></li>`).join('')}</ol></details>`).join('')}</details>`).join('')}</div>`}
 /* hidden screen: five quick taps on an invisible button at the right of the Settings top bar */
 const tsc=document.createElement('section');tsc.id='ltsc';tsc.hidden=true;tsc.setAttribute('aria-label','Teaching tool');

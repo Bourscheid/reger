@@ -174,7 +174,7 @@ function untimedTry(ctx){const {it,me,g}=ctx,want=it.ms||[],match=(a,b)=>it.pcm?
   const guide=()=>marks('lguide',(it.guide==='next'?[want[k]]:it.guide==='all'?want.filter((m,j)=>!got.has(j)):Array.isArray(it.guide)?it.guide:[]).filter(m=>m!=null).map(keyE));
   return abortable(me,done=>{let over=false;const F=ctx.finish=r=>{if(over)return;over=true;if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}marks('lguide',[]);done(r)};guide();
     if(it.k==='jam'){const ac=AC(),beat=60/(g('bpm')||90);let t=ac.currentTime+.2,b=0;const sch=()=>{while(t<ac.currentTime+.6){ctx.nodes.push(click(t,b%4===0));t+=beat;b++}};sch();const iv=setInterval(sch,150);ctx.timers.push(iv)}
-    ctx.listen=e=>{const d=e.detail;if(!d||d.t!=='note'||ctx.busy)return;const el=keyE(d.m);
+    ctx.listen=e=>{const d=e.detail;if(!d||d.t!=='note')return;const el=keyE(d.m);
       if(it.k==='jam'){const on=g('only');if(Array.isArray(on)&&!on.includes(pcOf(d.m))){flashE(el,'lno',220);return}n++;flashE(el,'lok',220);const c=ov.querySelector('.lbub .ljam');if(c)c.textContent=`${Math.min(n,it.n)} / ${it.n}`;if(n>=it.n)setTimeout(()=>F({ok:true}),300);return}
       if(it.k==='chord'){const j=want.findIndex((w,j)=>!got.has(j)&&match(d.m,w));if(j>=0){got.add(j);flashE(el,'lok');guide();if(got.size>=want.length)setTimeout(()=>F({ok:true}),350)}
         else if(!want.some(w=>match(d.m,w))){flashE(el,'lno');F({ok:false,why:`${labOf(g,d.m)} isn’t in this chord.`})}return}
@@ -192,7 +192,8 @@ async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,
       me.hear=()=>{if(tm){if(ctx.finish)ctx.finish({redo:true})}else if(!ctx.busy){ctx.busy=true;const ms=showUntimed(it,ctx,demo!=='hide');ctx.timers.push(setTimeout(()=>{ctx.busy=false},ms))}};
       me.skipNow=()=>{if(ctx.finish)ctx.finish({ok:false,skip:true})};
       if(demo){const s=ov.querySelector('.lbub .lstat');if(s)s.textContent='Listen…';
-        if(tm)await timedPass(ctx,true);else{ctx.busy=true;ctx.finish=r=>{};await abortable(me,d=>ctx.timers.push(setTimeout(d,showUntimed(it,ctx,demo!=='hide'))));ctx.busy=false}stopAll()}
+        /* a timed pattern plays through before your turn; an untimed one listens from the first moment while it plays */
+        if(tm){await timedPass(ctx,true);stopAll()}else{ctx.busy=true;ctx.timers.push(setTimeout(()=>{ctx.busy=false},showUntimed(it,ctx,demo!=='hide')))}}
       const s=ov.querySelector('.lbub .lstat');if(s)s.textContent='Your turn';
       r=tm?await timedPass(ctx,false):await untimedTry(ctx);stopAll();if(!r.redo)break}}
   finally{stopAll();me.wait=null;me.hear=null;me.skipNow=null;ctx.finish=null}

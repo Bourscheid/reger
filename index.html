@@ -18,11 +18,11 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 :root{
-/* safe areas, in one place. Measured against an iOS app on a notched iPhone (portrait): top-bar controls sit about 12pt below
-   the status bar (inset × 1.2: 59pt → 71pt), so the system's glass fade over the status bar never reaches them; bottom bars end
+/* safe areas, in one place. Measured against an iOS app on a notched iPhone (portrait): top-bar controls sit about 16pt below
+   the status bar (inset × 1.35: 47pt → 63pt), so the system's glass fade over the status bar never reaches them; bottom bars end
    just above the home indicator (inset as is). Landscape: no top inset, side insets clear the Dynamic Island, and the bottom
    inset clears the home indicator. Without insets (desktop) these are 0 and each rule's own minimum applies. */
---sit:calc(env(safe-area-inset-top,0px)*1.2);--sib:env(safe-area-inset-bottom,0px);--sil:env(safe-area-inset-left,0px);--sir:env(safe-area-inset-right,0px)}
+--sit:calc(env(safe-area-inset-top,0px)*1.35);--sib:env(safe-area-inset-bottom,0px);--sil:env(safe-area-inset-left,0px);--sir:env(safe-area-inset-right,0px)}
 :root{color-scheme:dark;--bg:#0a0c0f;--panel:#13171c;--line:#252b32;--ink:#eef1f4;--mute:#8d97a3;--dr:#ff6a3d;--warn:#ff3b4e}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -100,6 +100,24 @@ body[data-view=kit]:not(.gseto) #stage{margin-bottom:calc(146px + var(--sib))}
 </style>
 </head>
 <body data-view="main">
+<style>
+/* iOS home-screen apps (iOS 26): with viewport-fit=cover the page is drawn to the screen's bottom edge, but the layout viewport
+   can stop short of it, so bars pinned to the bottom float well above the home indicator. When that happens the body is made
+   exactly screen-tall and becomes the containing block for every fixed element (a transform does that), so they reach the edge */
+body.vbfix{position:fixed!important;left:0;top:0;width:100%;height:var(--vbh)!important;transform:translateZ(0)}
+#sdbg{position:fixed;left:8px;top:50%;z-index:9999;background:rgba(0,0,0,.85);color:#9f9;font:11px/1.4 monospace;padding:8px;border-radius:8px;pointer-events:none;white-space:pre}
+</style>
+<script>
+(()=>{const de=document.documentElement,pr=document.createElement('div');pr.style.cssText='position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  const dbg=/[?&]safe=debug\b/.test(location.search);
+  const fit=()=>{const b=document.body;if(!b)return;if(!pr.parentNode)b.append(pr);
+    const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,land=matchMedia('(orientation:landscape)').matches,
+      full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ih=window.innerHeight,gap=full-ih,on=st&&gap>1&&gap<160;
+    b.classList.toggle('vbfix',on);if(on)de.style.setProperty('--vbh',full+'px');else de.style.removeProperty('--vbh');
+    if(dbg){let d=document.getElementById('sdbg');if(!d){d=document.createElement('div');d.id='sdbg';b.append(d)}const cs=getComputedStyle(pr);
+      d.textContent=`standalone ${st}  landscape ${land}\nscreen ${screen.width}x${screen.height}\ninner ${innerWidth}x${ih}  visual ${visualViewport?Math.round(visualViewport.height):'-'}\ngap ${gap}  fix ${on}\ninsets t${cs.paddingTop} r${cs.paddingRight} b${cs.paddingBottom} l${cs.paddingLeft}`}};
+  fit();addEventListener('load',fit);addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));setTimeout(fit,500)})();
+</script>
 
 <style>
 #top{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,var(--sit));border-bottom:1px solid var(--line);background:var(--panel);z-index:5}

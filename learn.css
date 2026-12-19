@@ -60,7 +60,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 @media (prefers-reduced-motion:reduce){#lrn .lhand>i,#lrn .lhand::before,#lrn .lhand::after{animation:none!important}#lrn .lhand::before{opacity:.8;transform:scale(1.6)}}
 
 /* Learn screen */
-#lrs{position:fixed;inset:0;z-index:30;background:#08080a;overflow-y:auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+#lrs{position:fixed;inset:0;z-index:30;background:#08080a;overflow-y:auto;padding:max(12px,var(--sit)) 16px calc(96px + var(--sib))}
 #lrs[hidden]{display:none}
 #lrs .sheet{max-width:560px}
 #lrs .lcard{display:flex;gap:14px;align-items:center;padding:16px;border-radius:20px;background:#101215;border:1px solid #2a2f36;cursor:pointer}
@@ -161,7 +161,7 @@ body.learning #hint{visibility:hidden}
 #lrn .lopts button.no{background:#f4e9e4;color:#b9a9a2;box-shadow:inset 0 0 0 2px #e5d6cf}
 #lrn .ldots i{background:#e6dfd2}#lrn .ldots i.on{background:#e0483e}
 /* character maker */
-#lcm{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}#lcm[hidden]{display:none}
+#lcm{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;padding:max(12px,var(--sit)) 16px calc(96px + var(--sib))}#lcm[hidden]{display:none}
 #lcm .sheet{max-width:560px;margin:0 auto}#lcm h4{margin:18px 0 8px;font:600 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
 #lcm .lcmtop{display:grid;justify-items:center;gap:10px;padding:18px 0 6px;border-radius:22px;background:radial-gradient(circle at 50% 40%,#1d2026,#0e0f12 70%)}
 #lcm .lcmpv{width:100%;height:100%;overflow:hidden;display:block}#lcm .lcmpv .leyes{transform-box:fill-box;transform-origin:center}
@@ -264,10 +264,10 @@ body #ctl .bk.lhold{background:linear-gradient(to top,#3ddc84 calc(var(--hp,0)*1
 #lrn .lbub.rok .lres b{color:#0a7a35}#lrn .lbub.rno .lres b{color:#b8380f}
 #lrn .lbub .lbg path{transition:fill .25s}
 /* during a drill the controller keeps its top clear for the lesson bubble, and hides its own settings row */
-body.ldrill #ctl .cbody{padding-top:calc(200px + env(safe-area-inset-top))}
+body.ldrill #ctl .cbody{padding-top:calc(200px + var(--sit))}
 body.ldrill #ctl .chd{display:none}
 /* pad drills keep the bubble at the bottom instead, so the pads sit up top */
-body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env(safe-area-inset-bottom))}
+body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + var(--sib))}
 /* floating Continue / Finish under the bubble's bottom-right, in place of the next arrow */
 #lrn .lflt{position:absolute;right:0;top:calc(100% + 10px);z-index:3;display:flex;gap:8px;pointer-events:auto;animation:lpop .3s cubic-bezier(.2,1.4,.4,1)}
 #lrn .lflt[hidden]{display:none}
@@ -277,29 +277,29 @@ body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env
 #lrn .lflt .lhear{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;background:#fffdf7;color:#2b2433;margin-top:-2px}
 #lrn .lflt .lhear svg{display:block}
 /* exercises: a progress bar at the top and a bare keyboard, without the controller's top bar, beat bar and bottom bar */
-#lrn .lxpb{position:fixed;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));height:14px;border-radius:999px;background:#22262c;overflow:hidden;pointer-events:none}
+#lrn .lxpb{position:fixed;left:16px;right:16px;top:max(16px,var(--sit));height:14px;border-radius:999px;background:#22262c;overflow:hidden;pointer-events:none}
 #lrn .lxpb[hidden]{display:none}
 #lrn .lxpb i{display:block;height:100%;width:0;border-radius:inherit;background:var(--la);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
 /* only the keyboard stays, whatever the drill or the controller's own layout does */
 body.lxsim #ctl .ctop,body.lxsim #ctl .cbar,body.lxsim #ctl .bbt,body.lxsim #ctl .chd,body.lxsim #ctl .ck,body.lxsim #ctl .cp,body.lxsim #ctl .csheet{display:none!important}
-body.lxsim #ctl .cbody{padding:calc(200px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))}
+body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--sib))}
 /* the bubble, the character and their buttons sit in front of the bar and everything else */
 #lrn .lbub{z-index:3}#lrn .lxpb{z-index:1}
-#lrn .lxgo{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:2;height:60px;border-radius:18px;pointer-events:auto;background:var(--la);color:#111;font:800 18px var(--lfont,system-ui);box-shadow:inset 0 -5px 0 rgba(0,0,0,.16),0 8px 20px rgba(0,0,0,.45);animation:lpop .3s cubic-bezier(.2,1.4,.4,1)}
+#lrn .lxgo{position:absolute;left:16px;right:16px;bottom:max(16px,var(--sib));z-index:2;height:60px;border-radius:18px;pointer-events:auto;background:var(--la);color:#111;font:800 18px var(--lfont,system-ui);box-shadow:inset 0 -5px 0 rgba(0,0,0,.16),0 8px 20px rgba(0,0,0,.45);animation:lpop .3s cubic-bezier(.2,1.4,.4,1)}
 #lrn .lxgo[hidden]{display:none}#lrn .lxgo:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.16)}
 /* landscape: one row of keys, full width and twice as tall; Continue on the right */
 @media (orientation:landscape){
- body.lxsim #ctl .cbody{display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ body.lxsim #ctl .cbody{display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(12px,var(--sir)) max(12px,var(--sib)) max(12px,var(--sil))}
  body.lxsim #ctl .cky{display:flex!important;flex:none!important}body.lxsim #ctl .keysw{flex:none!important}
  body.lxsim #ctl .keys.k2{display:none!important}
  body.lxsim #ctl .keys.k1{flex:none!important;height:min(48vh,380px)!important}
- #lrn .lxgo{left:auto;width:min(300px,36vw);right:max(16px,env(safe-area-inset-right));bottom:calc(min(48vh,380px) + max(12px,env(safe-area-inset-bottom)) + 12px)}}
+ #lrn .lxgo{left:auto;width:min(300px,36vw);right:max(16px,var(--sir));bottom:calc(min(48vh,380px) + max(12px,var(--sib)) + 12px)}}
 #lrn .lflt [hidden]{display:none}
 #lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}
 /* hidden teaching tool screen and its secret trigger in the Settings top bar */
 #mst .edh{position:relative}
 #mst .lsec{position:absolute;right:0;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;opacity:0;-webkit-tap-highlight-color:transparent}
-#ltsc{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;padding:max(12px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}#ltsc[hidden]{display:none}
+#ltsc{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;padding:max(12px,var(--sit)) 16px calc(96px + var(--sib))}#ltsc[hidden]{display:none}
 #ltsc .sheet{max-width:560px;margin:0 auto}
 #ltsc .ltsh{margin:8px 0 16px;text-align:center;font:400 20px var(--px);text-transform:uppercase}
 /* Skip: a quiet button under the top bar (and its beat bar), on the right; it asks first, with a sad Sine */

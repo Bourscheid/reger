@@ -291,8 +291,20 @@ body.ldrill.ldrillp #ctl .cbody{padding-top:12px;padding-bottom:calc(290px + env
 #lrn .lxpb{position:fixed;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));height:14px;border-radius:999px;background:#22262c;overflow:hidden;pointer-events:none}
 #lrn .lxpb[hidden]{display:none}
 #lrn .lxpb i{display:block;height:100%;width:0;border-radius:inherit;background:var(--la);box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
-body.lxsim #ctl .ctop,body.lxsim #ctl .cbar,body.lxsim #ctl .bbt{display:none}
-body.lxsim #ctl .cbody{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+/* only the keyboard stays, whatever the drill or the controller's own layout does */
+body.lxsim #ctl .ctop,body.lxsim #ctl .cbar,body.lxsim #ctl .bbt,body.lxsim #ctl .chd,body.lxsim #ctl .ck,body.lxsim #ctl .cp,body.lxsim #ctl .csheet{display:none!important}
+body.lxsim #ctl .cbody{padding:calc(200px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))}
+/* the bubble, the character and their buttons sit in front of the bar and everything else */
+#lrn .lbub{z-index:3}#lrn .lxpb{z-index:1}
+#lrn .lxgo{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:2;height:60px;border-radius:18px;pointer-events:auto;background:var(--la);color:#111;font:800 18px var(--lfont,system-ui);box-shadow:inset 0 -5px 0 rgba(0,0,0,.16),0 8px 20px rgba(0,0,0,.45);animation:lpop .3s cubic-bezier(.2,1.4,.4,1)}
+#lrn .lxgo[hidden]{display:none}#lrn .lxgo:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.16)}
+/* landscape: one row of keys, full width and twice as tall; Continue on the right */
+@media (orientation:landscape){
+ body.lxsim #ctl .cbody{display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ body.lxsim #ctl .cky{display:flex!important;flex:none!important}body.lxsim #ctl .keysw{flex:none!important}
+ body.lxsim #ctl .keys.k2{display:none!important}
+ body.lxsim #ctl .keys.k1{flex:none!important;height:min(48vh,380px)!important}
+ #lrn .lxgo{left:auto;width:min(300px,36vw);right:max(16px,env(safe-area-inset-right));bottom:calc(min(48vh,380px) + max(12px,env(safe-area-inset-bottom)) + 12px)}}
 #lrn .lflt [hidden]{display:none}
 #lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}
 /* hidden teaching tool screen and its secret trigger in the Settings top bar */

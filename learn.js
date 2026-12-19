@@ -411,7 +411,7 @@ ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect 
 <div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lhear" hidden aria-label="Hear it"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button class="lshow" hidden>Show me</button><button class="lgon" hidden>Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button></div></div></div>
 <div class="lxpb" hidden aria-hidden="true"><i></i></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>
-<button class="lskip">Skip</button>
+<button class="lskip">Skip</button><button class="lxgo" hidden>Continue</button>
 <div class="lskc" hidden role="dialog" aria-label="Skip this lesson?"><div class="lskd"><svg class="lsad" aria-hidden="true"></svg><h3>Skip this lesson?</h3><p>Your progress in this lesson will be lost.</p><div class="lebtn"><button class="lskno">Keep going</button><button class="lskyes">Skip</button></div></div></div>`;
 document.body.append(ov);
 let LY={hl:[],keys:[],ges:[],bub:null,self:new Set()};
@@ -476,7 +476,7 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
       const BT=b.classList.contains('flt')?54:0,top0=up?m+AV:m,bot0=up?m+BT:m+Math.max(AV,BT);x=Math.max(m,Math.min(vw-bw-m,x));y=Math.max(top0,Math.min(vh-bh-bot0,y));
       return[x,y,y+bh/2>vh/2]};
     /* highlighted areas stay uncovered: try other spots when the bubble or the character would overlap one */
-    const obs=[];(LY.all||[]).forEach(o=>{const t=tEl(o.e);if(t&&shown(t)){const q=t.getBoundingClientRect();obs.push([q.left-8,q.top-8,q.right+8,q.bottom+8])}});{const k=ov.querySelector('.lskip');if(!k.hidden){const q=k.getBoundingClientRect();obs.push([q.left-6,q.top-6,q.right+6,q.bottom+6])}}
+    const obs=[];(LY.all||[]).forEach(o=>{const t=tEl(o.e);if(t&&shown(t)){const q=t.getBoundingClientRect();obs.push([q.left-8,q.top-8,q.right+8,q.bottom+8])}});ov.querySelectorAll('.lskip,.lxpb,.lxgo').forEach(k=>{if(!k.hidden){const q=k.getBoundingClientRect();obs.push([q.left-6,q.top-6,q.right+6,q.bottom+6])}});
     const ovl=(r,q)=>Math.max(0,Math.min(r[2],q[2])-Math.max(r[0],q[0]))*Math.max(0,Math.min(r[3],q[3])-Math.max(r[1],q[1]));
     const P0=fit(x,y,anc),FL=b.classList.contains('flt')?(b.querySelector('.lflt').offsetWidth||200):0,cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142],ff=FL?[x+bw-FL,y+bh+6,x+bw,y+bh+54]:null;let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)+(ff?ovl(ff,q):0)});return o*2+Math.hypot(x-P0[0],y-P0[1])};
     let best=P0,bc=cost(P0);
@@ -644,7 +644,7 @@ function gate(e){if(!GATE&&!RUN){OKP.clear();okMouse=false;return}if(!e.isTruste
   /* one finger at a time: a second finger (pinch or two-finger zoom) is never allowed */
   if(RUN&&(ty==='pointerdown'&&OKP.size||ty==='touchstart'&&e.touches&&e.touches.length>1&&!(RUN.ctlOK&&t.closest&&t.closest('#ctl')))){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();return}
   const ok=()=>{if(ty==='pointerdown')OKP.add(e.pointerId);if(ty==='mousedown')okMouse=true};
-  if(t.closest&&t.closest('#lrn .lbub,#lrn .lend,#lrn .lskip,#lrn .lskc')){ok();return}
+  if(t.closest&&t.closest('#lrn .lbub,#lrn .lend,#lrn .lskip,#lrn .lskc,#lrn .lxgo')){ok();return}
   if(GATE&&GATE.els().some(x=>has(x,t))){if(ty==='pointerdown')GATE.hit=true;ok();return}
   /* highlights only take taps while a task waits for them (not while the lesson is just explaining); a drum-step task opens the whole step row, so a near miss still lands */
   if(RUN&&RUN.wait==='task'&&(LY.all||[]).some(x=>has(/^step:/.test(x.e)?document.getElementById('drow'):tEl(x.e),t))){ok();return}
@@ -746,7 +746,7 @@ async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];ente
   RUN=null;lg();clearL();if(!opt.fast){LIVE=node.id;endCard(ci,ni,stars,me)}return{stars,miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}}
-function arrows(){const b=ov.querySelector('.lbub'),me=RUN,nx=!!me&&me.wait==='next';const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden||!b.querySelector('.lflt .lhear').hidden,on=!!me&&(nx||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
+function arrows(){const b=ov.querySelector('.lbub'),me=RUN,xs=document.body.classList.contains('lxsim'),xg=!!me&&me.wait==='next'&&xs,nx=!!me&&me.wait==='next'&&!xs,xb=ov.querySelector('.lxgo');if(xb.hidden===xg)xb.hidden=!xg;const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden||!b.querySelector('.lflt .lhear').hidden,on=!!me&&(nx||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
 const SKREF=['#lrn .lxpb','#bed .edh','#ed .edh','#ctl .ctop .bbt','#ctl .ctop','#top .bbt','#top'];
 function skipPos(){const k=ov.querySelector('.lskip'),on=!!RUN&&ov.querySelector('.lend').hidden;if(k.hidden===on)k.hidden=!on;if(!on)return;
   let y=8;for(const q of SKREF){const e=one(q);if(e&&shown(e)){const r=e.getBoundingClientRect();if(r.width>=r.height){y=r.bottom+10;break}}}
@@ -758,8 +758,8 @@ function endCard(ci,ni,stars,me){if(CH[ci].ex)return exEnd(ci,ni,stars,me);const
 function exEnd(ci,ni,stars,me){const e=ov.querySelector('.lend'),n=CH[ci].nodes[ni];
   e.innerHTML=`<div class="lec"><h3>Exercise complete!</h3><p>${esc(n.n)}</p><div class="lstars">${[0,1,2].map(i=>`<i class="${i<stars?'on':''}" style="animation-delay:${.15+i*.18}s">${I.star}</i>`).join('')}</div>
   <p class="lsub">${me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Exercises</button><button class="lagain" data-ci="${ci}" data-ni="${ni}">Again</button></div></div>`;e.hidden=false}
-ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon'))TY.finish();const b=e.target.closest('button');if(!b)return;
-  if(b.classList.contains('lcont')||b.classList.contains('lgon')){stepFwd()}
+ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.target.closest('.lcont,.lhear,.lflt')){TY.finish();return}if(TY&&e.target.closest('.lcont,.lhear,.lgon,.lxgo'))TY.finish();const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('lcont')||b.classList.contains('lgon')||b.classList.contains('lxgo')){stepFwd()}
   else if(b.classList.contains('lskip')){skipAsk(true)}
   else if(b.classList.contains('lskno')){skipAsk(false)}
   else if(b.classList.contains('lskyes')){const c=RUN;skipAsk(false);await leave();if(c&&c.ci!=null)openLearn(CH[c.ci].ex?null:c.ci)}

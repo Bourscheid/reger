@@ -138,7 +138,7 @@ function exSetup(g){const only=g('only'),lab=g('label'),d=g('doPc')||0;
 function exReset(){document.body.classList.remove('ldrill','ldrillp');try{ctl().lesson(null)}catch(e){}droneOff();clrMarks()}
 const abortable=(me,f)=>new Promise((res,rej)=>{const ab=setInterval(()=>{if(RUN!==me){clearInterval(ab);rej(ABORT)}},200);f(v=>{clearInterval(ab);res(v)})});
 /* play an answer: keys or pads light amber while they sound (or stay dark when hidden) */
-function showUntimed(it,ctx,light=true,ms=it.play?ns(it.play):it.ms||[]){const gap=it.gap||.55;if(it.k==='chord'||(it.together&&ms!==it.ms)){ms.forEach(m=>ctl().demoKey(m,1.3,light));return 1400}
+function showUntimed(it,ctx,light=true,ms=it.play?ns(it.play):it.ms||[]){const gap=it.gap||.55;if(it.k==='chord'||it.k==='pick'||(it.together&&ms!==it.ms)){ms.forEach(m=>ctl().demoKey(m,1.3,light));return 1400}
   ms.forEach((m,i)=>ctx.timers.push(setTimeout(()=>ctl().demoKey(m,gap*.85,light),i*gap*1000)));return ms.length*gap*1000+250}
 /* one pass through a timed pattern: a 4-beat count-in, then the bar. In demo mode the lesson plays it; otherwise the player does */
 function timedPass(ctx,demo){const {it,me,g}=ctx,ac=AC(),bpm=g('bpm')||90,beat=60/bpm,sx=beat/4,L=it.L,T0=ac.currentTime+.35,T=T0+4*beat,tol=g('tol')||1;
@@ -172,7 +172,8 @@ function timedPass(ctx,demo){const {it,me,g}=ctx,ac=AC(),bpm=g('bpm')||90,beat=6
 /* one try at an untimed exercise: notes in order, a chord in any order, or free play */
 function untimedTry(ctx){const {it,me,g}=ctx,want=it.ms||[],match=(a,b)=>it.pcm?pcOf(a)===pcOf(b):a===b;let k=0,n=0;const got=new Set();
   const guide=()=>marks('lguide',(it.guide==='next'?[want[k]]:it.guide==='all'?want.filter((m,j)=>!got.has(j)):Array.isArray(it.guide)?it.guide:[]).filter(m=>m!=null).map(keyE));
-  return abortable(me,done=>{let over=false;const F=ctx.finish=r=>{if(over)return;over=true;if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}marks('lguide',[]);done(r)};guide();
+  return abortable(me,done=>{let over=false;const F=ctx.finish=r=>{if(over)return;over=true;if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}if(ctx.off){ctx.off();ctx.off=null}marks('lguide',[]);done(r)};guide();
+    if(it.k==='pick'){const h=e=>{const b=e.target.closest('.lbub [data-xo]');if(!b)return;const j=+b.dataset.xo;F(j===it.a?{ok:true}:{ok:false,why:it.why})};ov.addEventListener('click',h);ctx.off=()=>ov.removeEventListener('click',h);return}
     if(it.k==='jam'){const ac=AC(),beat=60/(g('bpm')||90);let t=ac.currentTime+.2,b=0;const sch=()=>{while(t<ac.currentTime+.6){ctx.nodes.push(click(t,b%4===0));t+=beat;b++}};sch();const iv=setInterval(sch,150);ctx.timers.push(iv)}
     ctx.listen=e=>{const d=e.detail;if(!d||d.t!=='note')return;const el=keyE(d.m);
       if(it.k==='jam'){const on=g('only');if(Array.isArray(on)&&!on.includes(pcOf(d.m))){flashE(el,'lno',220);return}n++;flashE(el,'lok',220);const c=ov.querySelector('.lbub .ljam');if(c)c.textContent=`${Math.min(n,it.n)} / ${it.n}`;if(n>=it.n)setTimeout(()=>F({ok:true}),300);return}
@@ -183,9 +184,9 @@ function untimedTry(ctx){const {it,me,g}=ctx,want=it.ms||[],match=(a,b)=>it.pcm?
         F({ok:false,why:oct?`You played ${labOf(g,d.m)} an octave too ${d.m<w?'low':'high'}: ${nth} is the ${d.m<w?'higher':'lower'} ${labOf(g,w)}.`:`You played ${labOf(g,d.m)}${want.length>1?`, but note ${k+1} is ${labOf(g,w)}`:''}.`})}};
     addEventListener('reger',ctx.listen)})}
 async function exRun(me,st,it){const g=k=>it[k]!==undefined?it[k]:st[k],ctx={me,it,g,timers:[],nodes:[],raf:0,listen:null,busy:false};
-  const stopAll=()=>{ctx.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});ctx.timers=[];ctx.nodes.forEach(o=>{try{o.stop()}catch(e){}});ctx.nodes=[];cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}};
+  const stopAll=()=>{ctx.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});ctx.timers=[];ctx.nodes.forEach(o=>{try{o.stop()}catch(e){}});ctx.nodes=[];cancelAnimationFrame(ctx.raf);if(ctx.listen){removeEventListener('reger',ctx.listen);ctx.listen=null}if(ctx.off){ctx.off();ctx.off=null}};
   exSetup(g);await sleep(150);clrMarks();const tm=timed(it),demo=it.demo;
-  const head=st2=>`<p class="lq">${it.q}</p>${tm?stripHTML(it):''}${it.k==='jam'?`<p class="ljam">0 / ${it.n}</p>`:''}${tm?`<div class="lexb"><span class="lstat">${st2||''}</span></div>`:''}`;
+  const head=st2=>`<p class="lq">${it.q}</p>${tm?stripHTML(it):''}${it.k==='jam'?`<p class="ljam">0 / ${it.n}</p>`:''}${it.k==='pick'?`<div class="lopts">${it.o.map((o,j)=>`<button data-xo="${j}">${o}</button>`).join('')}</div>`:''}${tm?`<div class="lexb"><span class="lstat">${st2||''}</span></div>`:''}`;
   FACE.base='squint';bub({text:head(demo?'Listen…':'Your turn'),hear:!!demo,at:{y:g('y')??(st.on==='pads'?77:17)}});
   let r;me.wait='task';
   try{for(;;){ctx.redo=false;
@@ -257,7 +258,36 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
    (PEN.includes(set)?[...LV,'Jam']:LV).forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;
      nodes.push({id,n:lvn,tp:ti,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k]);xProg(0)}},
        {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:lv===3?3:10,gen:lv===3?jam(set):gen(G.id,set,lv)}]})})});
-   CH.push({id:'x'+G.id,n:G.n,d:CD[G.id],ic:G.id==='c'?'keys':'theory',free:true,ex:true,topics,nodes})})}
+   CH.push({id:'x'+G.id,n:G.n,d:CD[G.id],ic:G.id==='c'?'keys':'theory',free:true,ex:true,topics,nodes})});
+ /* ---------- Chords from scales: each topic is a major key. Stack every other note of its scale to get its seven chords ---------- */
+ {const KEYS=['C','G','F','D','B♭','A','E♭','E','A♭','B','D♭','F♯'],LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],MAJ=IV['Major'];
+  const pcN=n=>(NAT[LET.indexOf(n[0])]+(n[1]==='♯'?1:n[1]==='♭'?-1:0)+12)%12;
+  /* the scale spelled from its key letter: one of each letter, sharps or flats as the key needs */
+  const spell=k=>{const li=LET.indexOf(k[0]),r=pcN(k);return MAJ.map((v,i)=>{const L=LET[(li+i)%7],d=((r+v)%12-NAT[LET.indexOf(L)]+12)%12;return L+(d===1?'♯':d===11?'♭':'')})};
+  const QN=['major','minor','minor','major','major','minor','diminished'],NUM=['I','ii','iii','IV','V','vi','vii°'],ORD=['1st','2nd','3rd','4th','5th','6th','7th'];
+  const chordOf=(k,i)=>{const sc=spell(k),r=pcN(k),ns3=[0,2,4].map(j=>sc[(i+j)%7]),pcs=[0,2,4].map(j=>(r+MAJ[(i+j)%7])%12),root=pcs[0];
+    return{r,root,sp:ns3.join(' '),name:`${ns3[0]} ${QN[i]}`,num:NUM[i],q:QN[i],ms:pcs.map(c=>48+c),play:pcs.map((c,j)=>48+root+((c-root+12)%12))}};
+  const PROG=[[0,4,5,3],[0,5,3,4],[5,3,0,4],[0,3,4,0],[0,3,0,4]];
+  const pickD=(n,last)=>{let i;do i=Math.floor(Math.random()*7);while(i===last&&n>1);return i};
+  function kgen(k,lv){return()=>{const r=pcN(k),sc=MAJ.map(v=>(r+v)%12),hl={root:r,set:'Major'};
+    if(lv===4){const out=[],P=[...PROG].sort(()=>Math.random()-.5).slice(0,2);P.forEach(pr=>{const lab=pr.map(i=>NUM[i]).join('–');pr.forEach((i,j)=>{const c=chordOf(k,i);
+        out.push({k:'chord',q:`<b>${lab}</b> in ${k} major. Chord ${j+1} of 4: <b>${c.num}</b>, ${c.name}.`,ms:c.ms,pcm:1,hl,drone:48+r,again:1,ok:`${c.sp}.`})})});return out}
+    const out=[];let last=-1;for(let n=0;n<10;n++){const i=pickD(10,last);last=i;const c=chordOf(k,i);
+      if(lv===3){out.push({k:'pick',q:`A chord from ${k} major. Is it major, minor or diminished?`,o:['Major','Minor','Diminished'],a:['major','minor','diminished'].indexOf(c.q),
+        ms:c.ms,play:c.play,demo:'hide',hl:null,again:1,ok:`${c.name}: ${c.sp}, the ${c.num} chord.`,why:`It’s ${c.q}: ${c.sp}, the ${c.num} chord.`});continue}
+      const q=lv===0?`In ${k} major, build the chord on <b>${spell(k)[i]}</b>: take it, skip a note, take one, skip one, take one.`
+        :lv===1?`In ${k} major, build the chord on the <b>${ORD[i]}</b> note.`:`In ${k} major, play <b>${c.num}</b>.`;
+      out.push({k:'chord',q,ms:c.ms,pcm:1,only:lv===0?sc:null,guide:lv===0?[48+c.root]:null,hl:lv<2?hl:null,again:1,ok:`${c.sp}: <b>${c.name}</b>, the ${c.num} chord.`})}return out}}
+  const KL=['Super easy','Easy','Normal','Ear','Progression'];
+  const kintro=(k,lv)=>[`Every major key holds seven chords. Pick a note of the <b>${k} major</b> scale and stack every other note on it: that’s its chord. The scale is lit and only its keys play; the chord’s first note is marked. In every major key they go major, minor, minor, major, major, minor, diminished.`,
+    `Ten chords from <b>${k} major</b>. I’ll name a note by its number in the scale; build the chord on it. The scale stays lit, but every key plays now.`,
+    `Ten chords from <b>${k} major</b>, by numeral: capitals are major, small letters minor, ° diminished. No lights.`,
+    `Ten chords from <b>${k} major</b>, by ear. Listen and pick: major sounds bright, minor darker, diminished tense. The speaker plays it again.`,
+    `Two progressions in <b>${k} major</b>, one chord at a time, with a hum on ${k}. These four-chord loops carry countless songs.`][lv];
+  const topics=[],nodes=[];KEYS.forEach((k,ti)=>{topics.push({id:'key'+slug(k.replace('♯','sharp').replace('♭','flat')),n:`Key of ${k}`,d:NUM.map((n,i)=>{const c=chordOf(k,i);return c.sp.split(' ')[0]+(c.q==='minor'?'m':c.q==='diminished'?'°':'')}).join(' '),ic:'keys'});
+    KL.forEach((lvn,lv)=>nodes.push({id:`x.k.${topics[ti].id}.${lv}`,n:lvn,tp:ti,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k2=>dr[k2]);xProg(0)}},
+      {do:'talk',text:kintro(k,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:lv===4?8:10,gen:kgen(k,lv)}]}))});
+  CH.splice(CH.findIndex(c=>c.id==='xs')+1,0,{id:'xk',n:'Chords from scales',d:'Build each key’s seven chords from its scale, by note, number, numeral and ear, then play progressions.',ic:'keys',free:true,ex:true,topics,nodes})}}
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
 const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
 const BLOCK=st=>['demand','listen','check','quiz','sound','drill'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';

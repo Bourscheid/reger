@@ -69,7 +69,7 @@ const PLAY='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3l12 7-1
 function uiT(){const p=el.querySelector('.cplay');p.innerHTML=N.playing?STOP:PLAY;p.setAttribute('aria-label',N.playing?'Stop':'Play');const r=el.querySelector('.crec');r.classList.toggle('on',recOn);r.setAttribute('aria-pressed',recOn)}
 setInterval(()=>{if(!el.hidden)uiT()},300);
 el.querySelector('.cplay').onclick=()=>{$('#play').click();setTimeout(uiT,50)};
-el.querySelector('.crec').onclick=()=>{recOn=!recOn;if(recOn&&!N.playing)$('#play').click();toast(recOn?'Recording: what you play goes into the clips':'Recording off');setTimeout(uiT,50)};
+el.querySelector('.crec').onclick=()=>{recOn=!recOn;/* recording into an empty table first puts drums and an instrument there */if(recOn&&!N.learning&&N.ctlFill&&N.ctlFill()){const c=C();delete c.padsCh;delete c.keysCh;delete c.knobsCh;render()}if(recOn&&!N.playing)$('#play').click();toast(recOn?'Recording: what you play goes into the clips':'Recording off');setTimeout(uiT,50)};
 el.querySelector('.cclose').onclick=()=>closeCtl();
 el.querySelector('.coD').onclick=()=>{const c=C();c.oct=Math.max(-1,c.oct-1);later();render()};
 el.querySelector('.coU').onclick=()=>{const c=C();c.oct=Math.min(7,c.oct+1);later();render()};
@@ -143,7 +143,7 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
   ke.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(b.classList.contains('out'))return;b.classList.add('dn');const pid=e.pointerId;noteDown(secCh('keys'),+b.dataset.m,pid);const up=ev=>{if(ev.pointerId!==pid)return;b.classList.remove('dn');window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}})};
   lane(el.querySelector('.keys.k1'),keyList(false));const k2=el.querySelector('.keys.k2');if(full('keys'))lane(k2,keyList(true));else k2.innerHTML='';
   uiT()}
-function openCtl(){audio();if(!N.learning&&N.ctlFill)N.ctlFill();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
+function openCtl(){audio();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
 function closeCtl(){el.hidden=true;document.body.classList.remove('ctlo');held.forEach((_,k)=>noteUp(k));later()}
 /* channel pips on canvas nodes were removed: channels are set in group and instrument settings */
 function badges(){}

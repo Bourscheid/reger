@@ -71,8 +71,8 @@ body.learning #learnb,body.learning #pre{display:none!important}
 /* chapter dividers cross the path from edge to edge */
 #lrs .sgd{position:absolute;left:50%;width:100vw;transform:translate(-50%,-50%);height:0;display:grid;place-items:center;pointer-events:none}
 #lrs .sgd::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--cc) 70%,transparent) 18%,color-mix(in srgb,var(--cc) 70%,transparent) 82%,transparent)}
-#lrs .sgd span{position:relative;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:10px;background:#08080a;border:1px solid color-mix(in srgb,var(--cc) 60%,#2a2f36);color:var(--cc);font:400 15px var(--px);text-transform:uppercase;white-space:nowrap}
-#lrs .sgd span svg{width:14px;height:14px;display:block}#lrs .sgd.locked span{color:var(--mute);border-color:#2a2f36}
+#lrs .sgd span{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;color:var(--cc);font:400 15px var(--px);text-transform:uppercase;white-space:nowrap;background:#08080a;padding:2px 8px;border-radius:8px}
+#lrs .sgd span svg{width:14px;height:14px;display:block}#lrs .sgd.locked span{color:var(--mute)}
 /* the floating chapter card */
 #lrs .sgf{position:fixed;z-index:31;left:50%;transform:translateX(-50%);bottom:calc(max(10px,var(--sib)) + 80px);width:min(460px,calc(100% - 32px));display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:16px;
   background:rgba(16,18,21,.94);border:1px solid color-mix(in srgb,var(--cc) 45%,#2a2f36);box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink);font:inherit;cursor:pointer}
@@ -96,6 +96,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrs .sg.st.cur .sgn::before{animation:sgspin 6s linear infinite}
 @keyframes sgspin{to{transform:rotate(360deg)}}
 #lrs .sg.tp .sgn{--s:74px;--f:var(--cc);color:#0a0a0b}#lrs .sg.tp.locked .sgn{--f:#121519;color:#4a4f57}
+#lrs .sgl small{font:400 11px var(--px);text-transform:uppercase;color:var(--cc);background:#08080a;padding:1px 6px;border-radius:6px}#lrs .sg.locked .sgl small{color:var(--mute)}
 #lrs .sgl{position:absolute;top:calc(var(--h,56px)/2 + 14px);left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:2px;white-space:nowrap;pointer-events:none}
 #lrs .sgl>span:last-child{font:11px/1.3 var(--mono);color:var(--ink);background:#08080a;padding:1px 6px;border-radius:6px}
 #lrs .sg.locked .sgl>span:last-child{color:var(--mute)}
@@ -336,3 +337,15 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
  html body #lrs,html body #lcm,html body #ltsc{padding-left:max(16px,var(--sil));padding-right:calc(130px + var(--sir))}
  html body #lrn .lskip{right:calc(12px + var(--sir))}
 }
+
+/* Learn top bar: the title and your streak */
+#lrs{padding-top:calc(64px + var(--sit))}
+#lrs .sgtop{position:fixed;z-index:31;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(10px,var(--sit)) max(16px,var(--sir)) 10px max(16px,var(--sil));
+  background:rgba(8,8,10,.92);border-bottom:1px solid #2a2f36;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#lrs .sgtop h2{margin:0;font:400 18px var(--px);text-transform:uppercase}
+#lrs .sgstk{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:#15181d;border:1px solid #2a2f36;color:var(--mute);font:600 13px var(--mono)}
+#lrs .sgstk svg{width:18px;height:18px;display:block}#lrs .sgstk b{font:400 16px var(--px);color:var(--ink)}#lrs .sgstk small{font:11px var(--mono)}
+#lrs .sgstk.on{color:#ff8a3d;border-color:#5a3418}#lrs .sgstk.on svg{fill:#ff8a3d33}
+@media (orientation:landscape) and (max-height:700px){#lrs .sgtop{right:calc(68px + var(--sir));padding-top:10px}#lrs{padding-top:64px}}
+#lrn .lstk{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 2px;color:#ff8a3d;font:600 13px var(--mono)}#lrn .lstk svg{width:22px;height:22px;fill:#ff8a3d33}#lrn .lstk b{font:400 20px var(--px)}
+#lrs .sg.st .sgl{top:50%;transform:translateY(-50%);gap:1px}#lrs .sg.st.r .sgl{left:44px;justify-items:start}#lrs .sg.st.l .sgl{left:auto;right:44px;justify-items:end}

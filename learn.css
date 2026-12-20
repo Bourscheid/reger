@@ -60,7 +60,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 @media (prefers-reduced-motion:reduce){#lrn .lhand>i,#lrn .lhand::before,#lrn .lhand::after{animation:none!important}#lrn .lhand::before{opacity:.8;transform:scale(1.6)}}
 
 /* Learn screen */
-#lrs{position:fixed;inset:0;z-index:30;background:#08080a;overflow-y:auto;padding:max(12px,var(--sit)) 16px calc(96px + var(--sib))}
+#lrs{position:fixed;inset:0;z-index:30;background:#08080a;overflow-y:auto;overflow-x:hidden;padding:max(12px,var(--sit)) 16px calc(96px + var(--sib))}
 #lrs[hidden]{display:none}
 #lrs .sheet{max-width:560px}
 /* saga map: the table's look. Dotted ground, halftone nodes in gapped rings, lavender wires */

@@ -881,8 +881,12 @@ body.libmv #libp{transition:none!important;animation:none!important;opacity:.9;b
 body.libo[data-libdock] #libp{display:flex!important;flex-direction:column}
 body.libo[data-libdock] #libp .libbody{flex:1 1 auto;min-height:0;min-width:0}
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp{height:auto!important;max-height:var(--libMH)!important}
-body.libo:is([data-libdock=t],[data-libdock=b]) #libp{max-width:var(--libMW)!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp{max-width:var(--libMW)!important;width:fit-content!important;margin-left:auto!important;margin-right:auto!important}
 body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
+/* scrollbars in the app's look: thin, no track, a rounded grey thumb (lavender while hovered where the browser allows it) */
+*{scrollbar-width:thin;scrollbar-color:#4a505b transparent}
+::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:#4a505b;border-radius:4px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:#a9a3ff}
 #libzone{position:fixed;z-index:60;pointer-events:none;display:none;border-radius:4px;background:#a9a3ff;box-shadow:0 0 18px rgba(169,163,255,.8)}
 body.libmv #libzone{display:block}
 #libzone[data-d=r]{right:4px;top:15%;bottom:15%;width:4px}#libzone[data-d=l]{left:4px;top:15%;bottom:15%;width:4px}
@@ -2535,7 +2539,7 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   const LD=()=>{const d=document.body.dataset.libdock;return'rlbt'.includes(d||'x')&&d?d:'r'};document.body.dataset.libdock=(()=>{try{const d=localStorage.getItem('reger.libdock');return d&&'rlbt'.includes(d)?d:'r'}catch(e){return'r'}})();
   const placeLib=()=>{const t=$('#tbar');if(!t)return;const r=t.getBoundingClientRect(),B=document.body.style,v=r.height>r.width,
     B0=v?'calc(10px + var(--sib))':(innerHeight-r.top+10)+'px',R0=v?(innerWidth-r.left+10)+'px':'calc(10px + var(--sir))',L0='calc(10px + var(--sil))',T0='calc(10px + var(--sit))',d=LD(),
-    P={r:['auto',R0,'auto',B0],l:[L0,'auto','auto',B0],b:['auto',R0,'auto',B0],t:['auto',R0,T0,'auto']}[d];
+    P={r:['auto',R0,'auto',B0],l:[L0,'auto','auto',B0],b:[L0,R0,'auto',B0],t:[L0,R0,T0,'auto']}[d];
     ['--libL','--libR','--libT','--libB'].forEach((k,i)=>B.setProperty(k,P[i]));B.setProperty('--libb0',B0);B.setProperty('--libMH',`calc(${innerHeight}px - ${T0} - ${B0})`);B.setProperty('--libMW',`calc(${innerWidth}px - ${L0} - ${R0})`)};
   addEventListener('resize',placeLib);
   lb.onclick=()=>{if(document.body.classList.contains('libo')){window.libClose();return}placeLib();closePal();closeIPal();document.body.classList.add('libo');lb.setAttribute('aria-pressed','true');const L=$('#libp');if(L){L.querySelector('.libbody').scrollTop=0;L.style.height='';L.style.maxHeight='';document.body.style.setProperty('--libsh',L.offsetHeight+'px')}}

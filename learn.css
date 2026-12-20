@@ -352,3 +352,4 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 #mst .edh h2{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #lrs .sgft{flex:none;padding:8px 12px;border-radius:12px;background:var(--cc);color:#0a0a0b;font:400 12px var(--px);text-transform:uppercase}
 #lrs .sgf.lk .sgfi{background:#1e242b;color:var(--mute)}
+#lrs .ltab{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#1a1d22;border:1px solid #2a2f36;color:var(--ink)}#lrs .ltab:active{background:#262a30}#lrs .ltab.on{background:#e9e7e2;border-color:#fff;color:#000}

@@ -954,7 +954,7 @@ function demoSet(){const A={vel:127};
   const keys=demoInst('electric',(o,b)=>{const c=CH[b],ch=(s,len,v)=>c.map(d=>N_(s,len,d,{vel:v}));return[...ch(o,3,104),...ch(o+6,2,80),...ch(o+10,3,92)]});
   return[demoNode('drums',-110,-140),oneNode('drift',bass,120,-20),oneNode('electric',keys,-60,140)]}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.nodes))S={bpm:124,quant:32,nodes:demoSet(),v6:1};
+if(!S||!Array.isArray(S.nodes))S={bpm:124,quant:32,nodes:[],v6:1};
 if(!S.v6){const W1={sub:'sine',acid:'saw',reese:'saw',pluck:'saw',fm:'sine',square:'rect',keys:'sine',pad:'saw',strings:'saw',stab:'saw',organ:'sine',lead:'rect',arp:'saw',bell:'sine'};
   S.nodes.forEach(n=>{if(!n.kit)return;const kit={},placed={};Object.keys(n.kit).forEach(k=>{const b=baseOf(k);
     if(!W1[b]){kit[k]=n.kit[k];if(n.placed[k])placed[k]=n.placed[k];return}if(!n.placed[k])return;
@@ -2109,6 +2109,10 @@ function addSound(id,x,y,pk){let near=null;if(x!=null)near=S.nodes.find(o=>o.kit
   if(near)mergeNodes(nn,near);else{renderNodes(nn.id);schedSpatial();save()}}
 /* Drum rack: a drums group that arrives with the core kit placed and playing a groove */
 function addRack(x,y){const n=demoNode('drums',clampX(x),clampY(y));n.bars=n.hw=1;S.nodes.push(n);save();renderNodes(n.id);toast('Drum rack added')}
+function ctlFill(){const has=f=>S.nodes.some(n=>n.kit&&Object.keys(n.kit).some(k=>f(k,n))),add=[];
+  if(!has(k=>kindOf(k)==='drums')){const kit=makeKit(),placed={};CORE.drums.forEach(id=>placed[id]={auto:1});const m=Math.min(W,H)*.3;S.nodes.push({id:uid(),type:'drums',x:clampX(-m),y:clampY(-m*.6),bars:1,hw:1,kit,placed});add.push('drums')}
+  if(!has((k,n)=>kindOf(k)!=='drums'&&n.placed&&n.placed[k])){const id='electric',m=Math.min(W,H)*.3;S.nodes.push({id:uid(),type:'one',x:clampX(m),y:clampY(-m*.6),bars:1,hw:1,kit:{[id]:freshTrack(0,id)},placed:{[id]:{auto:1}}});add.push('Electric')}
+  if(add.length){save();renderNodes();schedSpatial();toast(`Added ${add.join(' and ')} to the table`)}return add.length}
 let pt=null;
 ptok.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(!el)return;audio();if(el.dataset.b==='snd'){openSnd();return}if(el.dataset.b){closeIPal();return}if(el.dataset.st){openSnd(el.dataset.st);return}el.setPointerCapture(e.pointerId);pt={id:el.dataset.d,p:el.dataset.p,rack:!!el.dataset.rack,sx:e.clientX,sy:e.clientY,g:null}});
 ptok.addEventListener('pointermove',e=>{if(!pt)return;if(!pt.g&&crossM(e,pt)>8){const g=document.createElement('div');g.className='sub has ghost';g.style.setProperty('--sc',pt.rack?typeOf('drums').c:kc(pt.id));g.innerHTML=ic(pt.rack?'T_drums':pt.id);document.body.appendChild(g);pt.g=g;document.body.classList.add('libdrag')}
@@ -2729,7 +2733,9 @@ const BPLAY='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3l12 7-
 window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
 Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{nodeLevel,ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});
 Object.defineProperties(window.__REGER,{view:{get(){return view}},curNode:{get(){return curNode}},edId:{get(){return edId}},bId:{get(){return bId}},bN:{get(){return bN}},songT0:{get(){return songT0}},sceneOn:{get(){return sceneOn}},learning:{get(){return LEARN}}});
-Object.assign(window.__REGER,{mergeNodes,openOne:n=>{curNode=n;const k=oneKey(n);if(kindOf(k)==='drums')openEd(k);else openBass(n,k)},emit,start,stop,back,openKit0,openEd,openBass,openMst,setBpm,setStep,toggleNode,openPal:k=>openPal(k),openMod,startMap,openPick,earPlay:(...a)=>earPlay(...a),EAR:()=>EAR,addFx,addMod,newScene,launchScene,rebuildMidx,renderFx,renderMods,renderScenes,placeSub,loadPreset,capturePreset,renderNodes,uid,emptyKit,INSTS,PJBLANK,setLearn:on=>{LEARN=!!on;document.body.classList.toggle('learning',LEARN)}});{const sc=document.createElement('script');sc.src='learn.js';document.body.append(sc)}{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
+Object.assign(window.__REGER,{mergeNodes,openOne:n=>{curNode=n;const k=oneKey(n);if(kindOf(k)==='drums')openEd(k);else openBass(n,k)},emit,start,stop,back,openKit0,openEd,openBass,openMst,setBpm,setStep,toggleNode,openPal:k=>openPal(k),openMod,startMap,openPick,earPlay:(...a)=>earPlay(...a),EAR:()=>EAR,addFx,addMod,newScene,launchScene,ctlFill,rebuildMidx,renderFx,renderMods,renderScenes,placeSub,loadPreset,capturePreset,renderNodes,uid,emptyKit,INSTS,PJBLANK,setLearn:on=>{LEARN=!!on;document.body.classList.toggle('learning',LEARN)}});{try{if(!localStorage.getItem('reger.v7')){localStorage.setItem('reger.v7','1');const sig=L=>(L||[]).map(n=>n.type+':'+Object.keys(n.placed||{}).sort().join(',')).sort().join('|'),p=PJ.find(q=>q.n==='Project 1');
+  if(p&&p.data&&sig(p.data.nodes)===sig(demoSet())){p.data=JSON.parse(JSON.stringify(PJBLANK));savePJ();if(p.id===PJCURID)loadPreset(p.data,p.n)}}}catch(e){console.warn(e)}}
+{const sc=document.createElement('script');sc.src='learn.js';document.body.append(sc)}{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
 /* clip settings sheet: everything except the grid moves here; the top bar shows the name and a settings button */
 [['ed','#edName'],['bed','#bName']].forEach(([sid,hn])=>{const sec=$('#'+sid),edh=sec.querySelector('.edh'),sh=document.createElement('div');sh.className='csx';sh.hidden=true;
   sh.innerHTML='<div class="csp" role="dialog" aria-label="Clip settings"><div class="csh"><h3>Clip settings</h3><button class="bcl csxX" aria-label="Close settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';

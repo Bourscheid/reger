@@ -9,7 +9,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 {const l=document.createElement('link');l.rel='stylesheet';l.href='learn.css';document.head.append(l)}
 const SV=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={flame:SV('<path d="M12 3c.6 3.2 4.8 5.3 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.8 2.3-4.9.3 1.5 1 2.5 2 2.9-.2-2.9-.3-5.3.5-8z"/>'),vol:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),mute:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>'),book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
+const I={table:SV('<circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><circle cx="12.5" cy="11.5" r="1.6"/><path d="M8.2 9l3 1.4M15.1 9.6l-1.2.9M10 15.2l1.6-2.4"/>'),ctl:SV('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 20v-6M11 20v-6M15 20v-6M19 20v-6M6.5 8h2M10.5 8h2"/><circle cx="16.5" cy="8" r="1.2"/>'),flame:SV('<path d="M12 3c.6 3.2 4.8 5.3 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.8 2.3-4.9.3 1.5 1 2.5 2 2.9-.2-2.9-.3-5.3.5-8z"/>'),vol:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),mute:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>'),book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
   play:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
   lock:SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',18),
   x:SV('<path d="M6 6l12 12M18 6L6 18"/>'),back:SV('<path d="M15 5l-7 7 7 7"/>'),fwd:SV('<path d="M9 5l7 7-7 7"/>'),
@@ -715,7 +715,7 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
 /* ---------- Learn screen: one saga map ---------- */
 const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.setAttribute('aria-label','Learn');
 scr.innerHTML=`<div class="sgtop"><h2>Learn</h2><span class="sgstk" role="status"></span></div><div class="sheet"><div id="lrbody"></div></div>
-<div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button></div>`;document.body.append(scr);
+<div class="bbar ltabs" role="toolbar" aria-label="Screens"><button class="ltab on" aria-current="page" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button><button class="ltab" data-go="ctl" aria-label="Controller" title="Controller">${I.ctl}</button></div>`;document.body.append(scr);
 /* one saga map for every chapter, climbing from the bottom like a patch on the table: a chapter is a white hub,
    its topics are coloured nodes and its lessons smaller nodes, all wired in order. Lit wires lead to what's open */
 const CC=['#b88cff','#ff6a3d','#3d7bff','#ff4fa3','#ffc93d','#3ddc84'],ccOf=ci=>CC[ci%CC.length];
@@ -750,7 +750,8 @@ function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const n=streak(
 function openLearn(ci=null){scr.hidden=false;renderL(ci)}
 scr.addEventListener('click',e=>{const t=e.target;
   const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it, or test out from the card below');return}runNode(ci,ni);return}});
-$('#lrClose').onclick=()=>{scr.hidden=true};
+/* Learn is the home screen; its bottom bar goes to the table or straight into the controller */
+scr.querySelectorAll('.ltab[data-go]').forEach(b=>b.onclick=()=>{scr.hidden=true;if(b.dataset.go==='ctl'&&window.__ctl)__ctl.openCtl()});
 /* book button in the main top bar, next to Projects */
 const lb=document.createElement('button');lb.id='learnb';lb.setAttribute('aria-label','Learn');lb.title='Learn';lb.innerHTML=I.book;$('#pre').after(lb);lb.onclick=()=>openLearn();
 
@@ -874,4 +875,6 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
 window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,startPlace,chOpen,nOpen,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
+/* Learn is the app's home screen: it opens on launch (add ?table to the address to start on the table) */
+if(!/[?&]table\b/.test(location.search))openLearn();
 })();

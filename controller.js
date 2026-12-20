@@ -143,7 +143,7 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
   ke.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(b.classList.contains('out'))return;b.classList.add('dn');const pid=e.pointerId;noteDown(secCh('keys'),+b.dataset.m,pid);const up=ev=>{if(ev.pointerId!==pid)return;b.classList.remove('dn');window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}})};
   lane(el.querySelector('.keys.k1'),keyList(false));const k2=el.querySelector('.keys.k2');if(full('keys'))lane(k2,keyList(true));else k2.innerHTML='';
   uiT()}
-function openCtl(){audio();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
+function openCtl(){audio();if(!N.learning&&N.ctlFill)N.ctlFill();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
 function closeCtl(){el.hidden=true;document.body.classList.remove('ctlo');held.forEach((_,k)=>noteUp(k));later()}
 /* channel pips on canvas nodes were removed: channels are set in group and instrument settings */
 function badges(){}

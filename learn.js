@@ -760,8 +760,8 @@ scr.addEventListener('click',e=>{const t=e.target;
   const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it, or test out from the card below');return}runNode(ci,ni);return}});
 /* Learn is the home screen; its bottom bar goes to the table or straight into the controller */
 scr.querySelectorAll('.ltab[data-go]').forEach(b=>b.onclick=()=>{scr.hidden=true;if(b.dataset.go==='ctl'&&window.__ctl)__ctl.openCtl()});
-/* book button in the main top bar, next to Projects */
-const lb=document.createElement('button');lb.id='learnb';lb.setAttribute('aria-label','Learn');lb.title='Learn';lb.innerHTML=I.book;$('#pre').after(lb);lb.onclick=()=>openLearn();
+/* close button at the left of the table's top bar: back to Learn, the home screen */
+const lb=document.createElement('button');lb.id='learnb';lb.setAttribute('aria-label','Close table');lb.title='Close table';lb.innerHTML=I.x;$('#pre').before(lb);lb.onclick=()=>openLearn();
 
 /* ---------- teaching tool, in the main Settings screen ---------- */
 const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do){

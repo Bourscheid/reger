@@ -7,7 +7,7 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-{const l=document.createElement('link');l.rel='stylesheet';l.href='learn.css';document.head.append(l)}
+{const l=document.createElement('link');l.rel='stylesheet';l.href='learn.css';l.onload=()=>{if(window.__learnPin)__learnPin()};document.head.append(l)}
 const SV=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={table:SV('<circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><circle cx="12.5" cy="11.5" r="1.6"/><path d="M8.2 9l3 1.4M15.1 9.6l-1.2.9M10 15.2l1.6-2.4"/>'),ctl:SV('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 20v-6M11 20v-6M15 20v-6M19 20v-6M6.5 8h2M10.5 8h2"/><circle cx="16.5" cy="8" r="1.2"/>'),flame:SV('<path d="M12 3c.6 3.2 4.8 5.3 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.8 2.3-4.9.3 1.5 1 2.5 2 2.9-.2-2.9-.3-5.3.5-8z"/>'),vol:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),mute:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>'),book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
   play:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
@@ -714,7 +714,7 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
 
 /* ---------- Learn screen: one saga map ---------- */
 const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.setAttribute('aria-label','Learn');
-scr.innerHTML=`<div class="sgtop"><h2>Learn</h2><span class="sgstk" role="status"></span></div><div class="sheet"><div id="lrbody"></div></div>
+scr.innerHTML=`<div class="sgtop"><h2>Reger</h2><span class="sgstk" role="status"></span></div><div class="sheet"><div id="lrbody"></div></div>
 <div class="bbar ltabs" role="toolbar" aria-label="Screens"><button class="ltab on" aria-current="page" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button><button class="ltab" data-go="ctl" aria-label="Controller" title="Controller">${I.ctl}</button></div>`;document.body.append(scr);
 /* one saga map for every chapter, climbing from the bottom like a patch on the table: a chapter is a white hub,
    its topics are coloured nodes and its lessons smaller nodes, all wired in order. Lit wires lead to what's open */
@@ -746,7 +746,15 @@ function sgfPick(){const dv=[...scr.querySelectorAll('.sgd')];if(!dv.length)retu
 let sgfRaf=0;scr.addEventListener('scroll',()=>{if(!sgfRaf)sgfRaf=requestAnimationFrame(()=>{sgfRaf=0;sgfPick()})},{passive:true});
 sgf.onclick=()=>{const ci=sgfCi;if(ci<0)return;if(!chOpen(ci)){startPlace(ci);return}const t=scr.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})};
 function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const n=streak(),k=scr.querySelector('.sgstk');k.classList.toggle('on',n>0);k.innerHTML=`${I.flame}<b>${n}</b><small>day streak</small>`;k.setAttribute('aria-label',`${n} day streak`);sgfCi=-1;const t=ci!=null&&ci>=0?b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`):b.querySelector('.sg.cur .sgn');
-  requestAnimationFrame(()=>{(t||b.querySelector('.sg.st .sgn')).scrollIntoView({block:'center'});sgfPick()})}
+  pinScroll(t)}
+/* the map opens at your next lesson (the bottom of the path on a first visit). The layout can still change after that (learn.css and the fonts
+   arrive after this script on a first launch), so the position is put back whenever the map resizes, until you touch or scroll it */
+let PIN=null;
+function pinScroll(t){if(PIN)PIN.stop();const go=()=>{if(!PIN||scr.hidden)return;const e=t&&t.isConnected?t:null;if(e)e.scrollIntoView({block:'center'});else scr.scrollTop=scr.scrollHeight;sgfPick()};
+  const ro=new ResizeObserver(go),sa=$('#lrbody .lsaga'),off=()=>{if(PIN)PIN.stop()},ev=['wheel','touchstart','pointerdown','keydown'];
+  PIN={stop(){ro.disconnect();ev.forEach(k=>scr.removeEventListener(k,off));clearTimeout(this.tm);PIN=null},tm:setTimeout(off,4000)};
+  if(sa)ro.observe(sa);ro.observe(scr);ev.forEach(k=>scr.addEventListener(k,off,{passive:true}));
+  go();requestAnimationFrame(go);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go)}
 function openLearn(ci=null){scr.hidden=false;renderL(ci)}
 scr.addEventListener('click',e=>{const t=e.target;
   const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it, or test out from the card below');return}runNode(ci,ni);return}});
@@ -876,5 +884,6 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
 window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,startPlace,chOpen,nOpen,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
 /* Learn is the app's home screen: it opens on launch (add ?table to the address to start on the table) */
+window.__learnPin=()=>{if(PIN&&!scr.hidden){const t=$('#lrbody .sg.cur .sgn');if(t)t.scrollIntoView({block:'center'});else scr.scrollTop=scr.scrollHeight;sgfPick()}};
 if(!/[?&]table\b/.test(location.search))openLearn();
 })();

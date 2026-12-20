@@ -1,5 +1,5 @@
 /* Reger: export (MIDI, Ableton Live Set, DAWproject) */
-(()=>{const N=window.__REGER,$=s=>document.querySelector(s),{clipK,kindOf,subDef,baseOf,midiOf,pjFlush,toast}=N;
+(()=>{const N=window.__REGER,$=s=>document.querySelector(s),{kindOf,subDef,baseOf,midiOf,pjFlush,toast}=N;
 /* ---------- export the open project: MIDI, Ableton Live Set, DAWproject ---------- */
 
 const GM={kick:36,rim:37,snare:38,clap:39,ch:42,tl:45,oh:46,tm:47,crash:49,th:50,ride:51,tamb:54,cow:56,conga:63,shk:70};

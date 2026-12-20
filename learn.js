@@ -25,7 +25,7 @@ const I={table:SV('<circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><c
 /* ---------- built-in lesson projects: never listed with the user's projects ---------- */
 function drums(sounds,pat,o={}){const n={id:R.uid(),type:'drums',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('drums'),placed:{}};
   Object.values(n.kit).forEach(t=>{R.normT(t);t.notes=[];t.groove=''});sounds.forEach(k=>n.placed[k]={auto:1});
-  Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>R.stSet(t,b*res+i,100))});return n}
+  Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>R.setHit(t,b*res+i,100))});return n}
 const proj=(bpm,nodes)=>({...clone(R.PJBLANK),bpm,nodes});
 function inst(snd,notes,o={}){const n={id:R.uid(),type:'inst',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('inst'),placed:{}};n.placed[snd]={auto:1};const t=n.kit[snd];Object.assign(t,{key:0,scale:'Major',oct:3,mode:'poly'});
   t.notes=(notes||[]).map(([s,len,deg])=>({id:R.uid(),s,len,deg,vel:100,chance:1}));return n}
@@ -39,8 +39,8 @@ const ctl=()=>window.__ctl;
 const libOpen=()=>document.body.classList.contains('libo'),drumsPal=()=>document.body.classList.contains('pal2')&&!!$('#ptok .stok[data-d="kick"]');
 /* single sounds on the table: the node holding a sound, its track, and its steps */
 const nodeOf=k=>R.S.nodes.find(n=>n.kit&&n.kit[k]&&n.placed&&n.placed[k]);
-const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>R.stV(t,i)>0)};
-const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;if(R.edId===k)L.forEach(i=>{if(!(R.stV(n.kit[k],i)>0))R.setStep(i,true)});else L.forEach(i=>R.stSet(n.kit[k],i,100))};
+const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>R.hitAt(t,i)>0)};
+const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;L.forEach(i=>{if(!(R.hitAt(n.kit[k],i)>0))R.setHit(n.kit[k],i,100)});if(R.bId===k)R.refreshUI();R.save()};
 const ptap=sel=>{const e=$(sel);if(!e)return;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))};
 const openDrums=()=>{if(!libOpen())clk('#libb');ptap('#tokens .tok[data-t="drums"]')};
 const addSnd=k=>{if(!drumsPal())openDrums();ptap(`#ptok .stok[data-d="${k}"]`)};
@@ -58,26 +58,26 @@ const CH=[{id:'c1',n:'First beat',d:'Add a kick and a snare, program a beat, gro
     {do:'transport',play:true},
     {do:'highlight',el:'beatbar'},
     {do:'talk',text:'Watch the needle up top: <b>1, 2, 3, 4</b>… and again.',at:{y:22},next:true},{do:'clear',what:'highlight'},
-    ...tap('one:kick','<b>Double-tap</b> the Kick.',R=>R.edId==='kick',R=>R.openOne(nodeOf('kick')),{g:'dtap',hint:'Tap twice, quickly, on the Kick node.'}),
-    {do:'wait',ms:500},
+    ...tap('one:kick','<b>Double-tap</b> the Kick.',R=>R.bId==='kick',R=>R.openOne(nodeOf('kick')),{g:'dtap',hint:'Tap twice, quickly, on the Kick node.'}),
+    {do:'wait',ms:500},{do:'set',fn:R=>{R.S.pen=true;R.penUI()}},
     {do:'highlight',el:['step:0','step:4','step:8','step:12']},{do:'gesture',g:'tap',el:'step:0'},
-    {do:'talk',text:'Tap the <b>glowing steps</b>.',at:{y:24}},
-    {do:'check',test:()=>trkOn('kick',[0,4,8,12]),solve:()=>trkSet('kick',[0,4,8,12]),hint:'One on every beat. A second tap turns a step off again.'},
+    {do:'talk',text:'Tap the <b>glowing cells</b>.',at:{y:24}},
+    {do:'check',test:()=>trkOn('kick',[0,4,8,12]),solve:()=>trkSet('kick',[0,4,8,12]),hint:'One on every beat. A second tap on a note removes it.'},
     {do:'talk',text:'Feel it in your chest? That’s <b>four on the floor</b>.',face:'happy',next:true},
     {do:'talk',text:'It gives me <b>goosebumps</b>.',face:'happy',next:true},
-    ...tap('ed.close','<b>Close</b>.',R=>!R.edId,R=>R.back()),
+    ...tap('bed.close','<b>Close</b>.',R=>!R.bId,R=>R.back()),
     {do:'wait',ms:500},
     ...tap('tbar.lib','Something to answer it: open the <b>library</b>.',libOpen,()=>clk('#libb')),
     ...tap('lib.tok:drums','<b>Drums</b>.',drumsPal,openDrums),
     ...tap('lib.snd:snare','<b>Snare</b>.',()=>!!nodeOf('snare'),()=>addSnd('snare')),
     {do:'wait',ms:400},{do:'set',fn:()=>closeLib()},{do:'wait',ms:300},
-    ...tap('one:snare','<b>Double-tap</b> the Snare.',R=>R.edId==='snare',R=>R.openOne(nodeOf('snare')),{g:'dtap',hint:'Tap twice, quickly, on the Snare node.'}),
-    {do:'wait',ms:500},
+    ...tap('one:snare','<b>Double-tap</b> the Snare.',R=>R.bId==='snare',R=>R.openOne(nodeOf('snare')),{g:'dtap',hint:'Tap twice, quickly, on the Snare node.'}),
+    {do:'wait',ms:500},{do:'set',fn:R=>{R.S.pen=true;R.penUI()}},
     {do:'highlight',el:['step:4','step:12']},{do:'gesture',g:'tap',el:'step:4'},
-    {do:'talk',text:'Tap the <b>glowing steps</b>.',at:{y:24}},
+    {do:'talk',text:'Tap the <b>glowing cells</b>.',at:{y:24}},
     {do:'check',test:()=>trkOn('snare',[4,12]),solve:()=>trkSet('snare',[4,12]),hint:'The snare lands on beats 2 and 4.'},
     {do:'talk',text:'Heads nodding? That’s the <b>backbeat</b>.',face:'happy',next:true},
-    ...tap('ed.close','<b>Close</b>.',R=>!R.edId,R=>R.back()),
+    ...tap('bed.close','<b>Close</b>.',R=>!R.bId,R=>R.back()),
     {do:'wait',ms:500},
     {do:'highlight',el:['one:snare','one:kick']},{do:'gesture',g:'drag',el:'one:snare',to:'one:kick'},
     {do:'talk',text:'Drag the <b>Snare</b> onto the <b>Kick</b>.',at:{y:24}},
@@ -318,7 +318,7 @@ const resumeIdx=ci=>{const c=CH[ci],i=c.nodes.findIndex(n=>!P.done[n.id]);if(i>=
 /* ---------- targets: lessons name things, these find them on screen ---------- */
 const TG={'tbar.play':'#tbar #play','tbar.lib':'#libb','tbar.ctl':'#ctlb','main.settings':'#mix','main.projects':'#pre','main.learn':'#learnb',
   bpm:'#top .bpm','bpm.up':'#bpmUp',beatbar:'#top .bbt','bpm.down':'#bpmDown',master:'#master','gbar.set':'#gSet','gbb.close':'#gClose','gbb.mix':'#gMix',
-  'ed.close':'#edClose','bed.close':'#bClose','ctl.close':'#ctl .cclose','bed.pen':'#bed .bbar .pen',roll:'#prD','scene.add':'#scn [data-add]',
+  'bed.close':'#bClose','ctl.close':'#ctl .cclose','bed.pen':'#bed .bbar .pen',roll:'#prD','scene.add':'#scn [data-add]',
   'mded.map':'#mdbody [data-ma=map]','gst.sa':'#gst [data-g=sa]','gst.sb':'#gst [data-g=sb]','gst.vol':'#gst [data-g=vol]','gst.solo':'#gst [data-tg=solo]','gst.mute':'#gst [data-tg=mute]'};
 const virt=(l,t,w,h)=>({virtual:1,isConnected:true,contains:()=>false,getBoundingClientRect:()=>({left:l,top:t,width:w,height:h,right:l+w,bottom:t+h})});
 const one=sel=>{const L=$$(sel);return L.find(shown)||L[0]||null};
@@ -335,7 +335,7 @@ function tEl(name){if(!name)return null;if(/^[#.\[]/.test(name))return one(name)
   if(k==='node'){const n=R.S.nodes.find(n=>n.id===a)||R.S.nodes.find(n=>n.type===a);return n&&$(`#nodes .node[data-id="${n.id}"]`)}
   if(k==='sub')return $(`#subs .sub[data-d="${a}"]`);
   if(k==='one'){const n=nodeOf(a);return n&&$(`#nodes .node[data-id="${n.id}"]`)}
-  if(k==='step'){const c=$('#drow');return c&&c.children[+a]}
+  if(k==='step'){const b=R.prCell&&R.prCell(+a);return b&&virt(b.left,b.top,b.width,b.height)}
   if(k==='ctl.key')return one(`#ctl [data-m="${a}"]`);
   if(k==='ctl.pad')return one(`#ctl .pad[data-i="${a}"]`);
   if(k==='ctl.tab')return $(`#ctl [data-t="${a}"]`);return null}
@@ -558,9 +558,9 @@ const lg=()=>document.body.classList.toggle('lgate',!!RUN);
 const live=me=>{if(RUN!==me)throw ABORT};
 async function waitFor(f,ms=4000){const t=Date.now();while(Date.now()-t<ms){try{if(f())return true}catch(e){}await sleep(60)}return false}
 const closeLib=async()=>{const x=$('#libp .libx');if(document.body.classList.contains('libo')&&x){x.click();await waitFor(()=>!document.body.classList.contains('libo'),800)}};
-async function toMain(){await closeLib();for(let k=0;k<6;k++){if(ctl()&&ctl().isOpen())ctl().closeCtl();const ed=!$('#ed').hidden||!$('#bed').hidden||!$('#mst').hidden;
+async function toMain(){await closeLib();for(let k=0;k<6;k++){if(ctl()&&ctl().isOpen())ctl().closeCtl();const ed=!$('#bed').hidden||!$('#mst').hidden;
   if(!$('#mst').hidden){$('#mst').hidden=true;continue}
-  if(!ed&&R.view==='main')return;R.back();await waitFor(()=>$('#ed').hidden&&$('#bed').hidden&&(ed||R.view==='main'),1500);await sleep(120)}}
+  if(!ed&&R.view==='main')return;R.back();await waitFor(()=>$('#bed').hidden&&(ed||R.view==='main'),1500);await sleep(120)}}
 async function nav(to){const i=to.indexOf(':'),k=i<0?to:to.slice(0,i),a=i<0?'':to.slice(i+1);
   if(k==='controller'){if(!ctl().isOpen())ctl().openCtl();if(a)ctl().setTab(a);await sleep(250);return}
   await toMain();if(k==='main')return;
@@ -585,7 +585,7 @@ function gate(e){if(!GATE&&!RUN){OKP.clear();okMouse=false;return}if(!e.isTruste
   if(t.closest&&t.closest('#lrn .lbub,#lrn .lend,#lrn .lskip,#lrn .lskc,#lrn .lxgo')){ok();return}
   if(GATE&&GATE.els().some(x=>has(x,t))){if(ty==='pointerdown')GATE.hit=true;ok();return}
   /* highlights only take taps while a task waits for them (not while the lesson is just explaining); a drum-step task opens the whole step row, so a near miss still lands */
-  if(RUN&&RUN.wait==='task'&&(LY.all||[]).some(x=>has(/^step:/.test(x.e)?document.getElementById('drow'):tEl(x.e),t))){ok();return}
+  if(RUN&&RUN.wait==='task'&&(LY.all||[]).some(x=>has(/^step:/.test(x.e)?document.getElementById('pg'):tEl(x.e),t))){ok();return}
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(GATE&&ty==='pointerdown')GATE.miss()}
 ['pointerdown','pointerup','pointercancel','click','dblclick','touchstart','touchend','mousedown','mouseup','wheel','contextmenu','keydown','keyup','gesturestart','gesturechange','gestureend'].forEach(t=>addEventListener(t,gate,{capture:true,passive:false}));
 /* where the player is in the bar, in 16ths, as heard (output latency taken off) */
@@ -597,7 +597,7 @@ function cue(next){let raf=0;
   const loop=()=>{raf=requestAnimationFrame(loop);const p=pos16(),K=kit(),want={};next().filter(m=>m.t==='drum'&&m.at!=null).forEach(m=>(want[m.key]=want[m.key]||new Set()).add(m.at));
     D.forEach(d=>{const el=padOf(d.id);if(!el)return;let c=false,b=false;
       if(p!=null){const W=want[d.id];if(W)c=[...W].some(a=>((p-a)%16+16)%16<1.2);
-        const tr=K&&K[d.id];if(tr&&tr.notes&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=R.stV(tr,s)>0&&p-Math.floor(p)<.85}}
+        const tr=K&&K[d.id];if(tr&&tr.notes&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=R.hitAt(tr,s)>0&&p-Math.floor(p)<.85}}
       let rd=0;if(p!=null&&want[d.id]&&!c)rd=Math.max(0,...[...want[d.id]].map(a=>{const t=((a-p)%16+16)%16;return t<=4?1-t/4:0}));
       el.classList.toggle('lcue',c);el.classList.toggle('lbeat',b&&!c&&!rd);el.classList.toggle('lprep',rd>0);el.style.setProperty('--rdy',rd.toFixed(2))});
     const bt=document.querySelector('#lrn .lbeats');if(bt){const st=+bt.dataset.st,n=bt.children.length,cur=p==null?-1:Math.floor(p/st)%n;[...bt.children].forEach((x,j)=>x.classList.toggle('now',j===cur))}};
@@ -686,7 +686,7 @@ async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=opt.node||c.node
 /* lesson pages: each ends at a step that waits for the user */
 function stepFwd(){const me=RUN;if(!me)return;if(TY)TY.finish();if(me.wait==='next'&&me.next){const f=me.next;me.next=null;f()}}
 function arrows(){const b=ov.querySelector('.lbub'),me=RUN,xs=document.body.classList.contains('lxsim'),xg=!!me&&me.wait==='next'&&xs,nx=!!me&&me.wait==='next'&&!xs,xb=ov.querySelector('.lxgo');if(xb.hidden===xg)xb.hidden=!xg;const fl=b.querySelector('.lflt'),sh=!b.querySelector('.lshow').hidden||!b.querySelector('.lflt .lhear').hidden,on=!!me&&(nx||sh),g=fl.querySelector('.lgon');if(g.hidden===nx)g.hidden=!nx;if(fl.hidden===on)fl.hidden=!on;b.classList.toggle('flt',on);ov.querySelector('.lbub').classList.toggle('task',!!me&&me.wait==='task')}
-const SKREF=['#lrn .lxpb','#bed .edh','#ed .edh','#ctl .ctop .bbt','#ctl .ctop','#top .bbt','#top'];
+const SKREF=['#lrn .lxpb','#bed .edh','#ctl .ctop .bbt','#ctl .ctop','#top .bbt','#top'];
 function skipPos(){const k=ov.querySelector('.lskip'),on=!!RUN&&ov.querySelector('.lend').hidden;if(k.hidden===on)k.hidden=!on;if(!on)return;
   let y=8;for(const q of SKREF){const e=one(q);if(e&&shown(e)){const r=e.getBoundingClientRect();if(r.width>=r.height){y=r.bottom+10;break}}}
   if(k._y!==y){k._y=y;k.style.top=y+'px'}}

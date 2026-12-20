@@ -112,7 +112,7 @@ function keyList(up){const base=(LH.base!=null?LH.base:12*(C().oct+1))+(up?12*Ma
 const held=new Map();
 const LS=matchMedia('(orientation:landscape)'),nKeys=()=>LS.matches?25:13;LS.addEventListener('change',()=>{if(!el.hidden)render()});
 const heldM=new Map();
-function noteDown(ch,m,pid){N.emit&&N.emit('note',{ch,m});heldM.set(pid,{ch,m});const L=onCh(ch),hs=[];L.forEach(s=>{if(s.drum){trigDrum(s,drumFor(s,m),vel())}else hs.push(startNote(s,m,vel()))});held.set(pid,hs)}
+function noteDown(ch,m,pid,v){v=v||vel();N.emit&&N.emit('note',{ch,m});heldM.set(pid,{ch,m});const L=onCh(ch),hs=[];L.forEach(s=>{if(s.drum){trigDrum(s,drumFor(s,m),v)}else hs.push(startNote(s,m,v))});held.set(pid,hs)}
 function noteUp(pid){const hs=held.get(pid);if(hs)hs.forEach(endNote);held.delete(pid);const k=heldM.get(pid);if(k){heldM.delete(pid);N.emit&&N.emit('noteoff',k)}}
 window.addEventListener('pointerup',e=>noteUp(e.pointerId));window.addEventListener('pointercancel',e=>noteUp(e.pointerId));
 /* knobs */
@@ -167,5 +167,42 @@ function padSrc(){return onCh(secCh('pads')).find(s=>s.drum)}
 const lightEl=(e,ms)=>{if(!e)return;e.classList.add('lshow');clearTimeout(e._ls);e._ls=setTimeout(()=>e.classList.remove('lshow'),ms)};
 function demoKey(m,dur=.45,light=true){audio();const s=keySrc();if(s){const h=startNote(s,m,96);setTimeout(()=>endNote(h),dur*1000)}if(light)lightEl(el.querySelector(`.keys [data-m="${m}"]`),dur*1000)}
 function demoPad(key,light=true){audio();const s=padSrc();if(s){const k=Object.keys(s.nd.kit).find(x=>baseOf(x)===key);if(k)hit(s.nd,k,now(),100)}if(light){const d=DRUMS.find(x=>x.id===key);const ic=d&&[...el.querySelectorAll('.pad .pic')].find(x=>x.title===d.n);lightEl(ic&&ic.closest('.pad'),180)}}
+
+/* ---------- hardware MIDI input (Web MIDI), set up in Settings ----------
+   Notes from a keyboard or pad controller play the sounds on their MIDI channel (channel 1 is the first instrument, 10 the drums), or all go to the
+   controller's Keys channel. Velocity comes from the device, the sustain pedal (CC 64) holds notes, and while the controller records they are recorded too.
+   Saved per browser in reger.midi, since the device belongs to the computer, not the project */
+const MI=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('reger.midi')||'{}')||{}}catch(e){}return Object.assign({on:false,dev:'all',route:'ch'},o)})();
+const miSave=()=>{try{localStorage.setItem('reger.midi',JSON.stringify(MI))}catch(e){}};
+let MA=null,miErr='',miLast='',sus=false;const susQ=new Set(),miKeys=new Map();
+const miHas=()=>!!navigator.requestMIDIAccess;
+const miIns=()=>MA?[...MA.inputs.values()]:[];
+function miBind(){miIns().forEach(i=>{i.onmidimessage=MI.on&&(MI.dev==='all'||MI.dev===i.id)?miMsg:null})}
+function miOff(){miKeys.forEach((_,pid)=>miUp(pid));susQ.clear();sus=false}
+function miUp(pid){noteUp(pid);miKeys.delete(pid);const b=el.querySelector(`.keys [data-m="${pid.split(':')[1]}"]`);if(b&&![...miKeys.keys()].some(k=>k.split(':')[1]===pid.split(':')[1]))b.classList.remove('dn')}
+function miMsg(e){const d=e.data;if(!d||d.length<2)return;const st=d[0]&0xf0,ch0=(d[0]&15)+1,m=d[1],v=d.length>2?d[2]:0;
+  if(st===0xb0){if(m===64){sus=v>=64;if(!sus){susQ.forEach(miUp);susQ.clear()}}else if(m===120||m===123){miOff()}return}
+  if(st!==0x90&&st!==0x80)return;const ch=MI.route==='keys'?secCh('keys'):ch0,pid='midi'+ch+':'+m;
+  if(st===0x90&&v>0){audio();if(miKeys.has(pid))miUp(pid);susQ.delete(pid);miKeys.set(pid,1);noteDown(ch,m,pid,v);const b=el.hidden?null:el.querySelector(`.keys [data-m="${m}"]`);if(b)b.classList.add('dn');
+    miLast=`${nn(m)} · channel ${ch0}${MI.route==='keys'?' → Keys':''} · velocity ${v}`;const L=document.querySelector('#mmidi .milast');if(L)L.textContent=miLast}
+  else if(miKeys.has(pid)){if(sus)susQ.add(pid);else miUp(pid)}}
+async function miStart(){if(!miHas()){miErr='nosupport';miRender();return}
+  try{MA=MA||await navigator.requestMIDIAccess({sysex:false});miErr='';MA.onstatechange=()=>{miBind();miRender()};miBind()}catch(e){miErr='denied';MI.on=false;miSave()}miRender()}
+function miRender(){const box=document.getElementById('mmidi');if(!box)return;const ins=miIns(),seg=(k,opts)=>`<div class="seg" data-mi="${k}">${opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${MI[k]===v}">${l}</button>`).join('')}</div>`;
+  let h=`<h3 class="sh">MIDI controller</h3>`;
+  if(!miHas()){box.innerHTML=h+`<p class="note">This browser can't use MIDI devices. Safari on iPhone, iPad and Mac doesn't support Web MIDI; Chrome or Edge on a computer or Android do.</p>`;return}
+  h+=`<div class="row"><span class="lab">MIDI input</span>${seg('on',[[false,'Off'],[true,'On']])}</div>`;
+  if(miErr==='denied')h+=`<p class="note">MIDI access was blocked. Allow MIDI devices for this site in the browser's settings, then turn it on again.</p>`;
+  if(MI.on&&MA){const cn=ins.filter(i=>i.state!=='disconnected');
+    h+=`<div class="row"><label for="midev">Device</label><select id="midev"><option value="all"${MI.dev==='all'?' selected':''}>All devices</option>${ins.map(i=>`<option value="${i.id}"${MI.dev===i.id?' selected':''}>${(i.name||'MIDI device').replace(/</g,'&lt;')}</option>`).join('')}</select></div>`;
+    h+=`<div class="row"><span class="lab">Notes play</span>${seg('route',[['ch','By channel'],['keys','Keys channel']])}</div>`;
+    h+=`<p class="note">${cn.length?`${cn.length} device${cn.length>1?'s':''} connected.`:'No device found: plug one in and it shows up here.'} ${MI.route==='keys'?'Every note plays the sounds on the controller\u2019s Keys channel, whatever channel the device sends on.':'Each note plays the sounds on its MIDI channel: channel 1 is the first instrument and 10 the drums (General MIDI drum notes, like kick on C1). Change a sound\u2019s channel in its settings or the controller.'} Velocity and the sustain pedal work, and notes record into clips while the controller records.</p>`;
+    h+=`<p class="note milast" aria-live="polite">${miLast||'Play a note to test it.'}</p>`}
+  box.innerHTML=h;
+  box.querySelectorAll('.seg[data-mi] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.mi;let v=b.dataset.v;if(k==='on')v=v==='true';if(MI[k]===v)return;MI[k]=v;miSave();if(k==='on'){if(v)miStart();else{miOff();miBind();miRender()}}else{miOff();miRender()}});
+  const sel=box.querySelector('#midev');if(sel)sel.onchange=()=>{MI.dev=sel.value;miSave();miOff();miBind()}}
+{const mst=document.getElementById('mst'),mb=document.getElementById('mbody');if(mst&&mb){let box=document.getElementById('mmidi');if(!box){box=document.createElement('div');box.id='mmidi';box.style.cssText='display:grid;gap:14px;margin:14px 0';mb.before(box)}
+  new MutationObserver(()=>{if(!mst.hidden)miRender()}).observe(mst,{attributes:true,attributeFilter:['hidden']});miRender()}}
+if(MI.on)miStart();
 window.__ctl={openCtl,closeCtl,chans,render,demoKey,demoPad,lesson:o=>{Object.assign(LH,{base:null,label:null,only:null,hl:null},o||{});if(!el.hidden)render()},setTab:t=>{C().tab=t;later();render()},setOct:o=>{C().oct=o;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
 })();

@@ -354,7 +354,7 @@ input[type=range]{flex:1;accent-color:var(--dr);height:44px}
   <div class="sheet"><div class="edh"><span style="width:44px"></span><h2 id="fxName">Filter<small></small></h2><button class="rb" id="fxClose" aria-label="Close">✕</button></div><div id="fxbody" style="display:grid;gap:14px"></div></div>
 </section>
 <section id="mst" hidden aria-label="Settings">
-  <div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Settings<small>Transport · groove</small></h2><button class="rb" id="mClose" aria-label="Close">✕</button></div><h3 class="sh">Transport</h3><div id="mtrans"></div><div id="mbody" style="display:grid;gap:14px"></div></div>
+  <div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Settings<small>Transport · MIDI · groove</small></h2><button class="rb" id="mClose" aria-label="Close">✕</button></div><h3 class="sh">Transport</h3><div id="mtrans"></div><div id="mbody" style="display:grid;gap:14px"></div></div>
 </section>
 <section id="bed" hidden aria-label="Melodic sequencer">
   <div class="sheet">
@@ -546,6 +546,7 @@ input[type=range]::-moz-range-thumb{background:var(--acc,var(--dr))}
 #mtrans{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #mtrans #play{display:grid;width:52px;height:52px;margin-left:auto}
 #mtrans #quant{height:44px;padding:0 12px}
+#mmidi select{height:44px;padding:0 12px;border-radius:22px;border:1px solid var(--line);background:#121214;color:var(--ink);font:600 13px var(--mono);min-width:0}
 #mix{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
 @media(max-width:440px){body[data-view=kit] #mix,body[data-view=fxg] #mix{display:grid}}
 </style>

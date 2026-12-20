@@ -213,7 +213,7 @@ body[data-view=kit] .sub{opacity:1;transform:translate(-50%,-50%) scale(1)}
   <div id="subs"></div>
   <div id="fxl"></div>
   <div id="gl"></div>
-  <button id="master" aria-label="Master output, tap to play or stop"></button>
+  <button id="master" aria-label="Master. Tap for master settings"></button>
   </div>
   <div id="frame"></div><div id="hud"></div><div id="hud2"></div>
   <div id="hint"></div>
@@ -1841,7 +1841,7 @@ const knobs=f=>`<svg class="kn" viewBox="0 0 46 22" fill="none" stroke-width="3"
 const fxEl=$('#fxl');
 const fxLayer=()=>view==='main'?S.fx:curNode?(curNode.fx=curNode.fx||[]):[];
 const fxXY=f=>({x:CX()+f.x*Z,y:CY()+f.y*Z});
-function renderFx(){if(typeof renderMods==='function')setTimeout(renderMods);fxEl.innerHTML=fxLayer().map(f=>`<button class="fxn${f.on===false?' off':''}${f.cap?'':' idle'}${f.t==='grp'?' grp':''}${isM(f.t)?' mid':''}" data-id="${f.id}" aria-label="${f.t==='grp'?'FX chain of '+f.items.length+' effects. Tap to open':FXN[f.t]+'. Tap to bypass, double-tap to edit'}">${f.t==='grp'?'fx':icx(f.t)}</button>`).join('');placeFx()}
+function renderFx(){if(typeof renderMods==='function')setTimeout(renderMods);fxEl.innerHTML=fxLayer().map(f=>`<button class="fxn${f.on===false?' off':''}${f.cap?'':' idle'}${f.t==='grp'?' grp':''}${isM(f.t)?' mid':''}" data-id="${f.id}" aria-label="${f.t==='grp'?'FX chain of '+f.items.length+' effects. Tap to open, double-tap to bypass':FXN[f.t]+'. Tap to edit, double-tap to bypass'}">${f.t==='grp'?'fx':icx(f.t)}</button>`).join('');placeFx()}
 function placeFx(){const L=fxLayer(),m=Math.min(W,H);fxEl.querySelectorAll('.fxn').forEach(el=>{const f=L.find(x=>x.id===el.dataset.id);if(!f)return;const p=fxXY(f);el.style.left=p.x+'px';el.style.top=p.y+'px'});
   fxEl.querySelectorAll('.fxh').forEach(el=>{const f=L.find(x=>x.id===el.dataset.h);if(!f)return;const p=fxXY(f),R=f.r*m,a=f.ha??Math.PI/4;el.style.left=p.x+R*Math.cos(a)+'px';el.style.top=p.y+R*Math.sin(a)+'px'})}
 function fxTargets(){if(view==='main')return[{x:CX(),y:CY()},...S.nodes.map(pos)];return curNode?placedList(curNode).map(subXY):[]}
@@ -1883,7 +1883,7 @@ const fxEnd=e=>{if(!fd)return;setRecv(null);const me=fd;fd=null;clearTimeout(me.
   if(me.m){const L=fxLayer();if(tray.classList.contains('over')&&e.type==='pointerup'){L.splice(L.indexOf(me.f),1);renderFx();schedSpatial();toast(`${FXN[me.f.t]} removed`)}
     else if(me.f.cap&&orderChain(me.f.cap))toast('MIDI effects go before audio effects, like in Live');save()}
   else if(e.type==='pointerup'&&mapM&&view==='main')openPick('f',me.f);
-  else if(e.type==='pointerup'){const f=me.f;tapOr('f'+f.id,()=>{f.on=f.on===false;buzz();toast(`${FXN[f.t]} ${f.on?'on':'bypassed'}`);renderFx();schedSpatial();save()},()=>openFxEd(f))}
+  else if(e.type==='pointerup'){const f=me.f;tapOr('f'+f.id,()=>f.t==='grp'?openGroup(f):openFxEd(f),()=>{f.on=f.on===false;buzz();toast(`${FXN[f.t]} ${f.on?'on':'bypassed'}`);renderFx();schedSpatial();save()})}
   tray.classList.remove('over')};
 fxEl.addEventListener('pointerup',fxEnd);fxEl.addEventListener('pointercancel',fxEnd);
 /* fx palette in tray */
@@ -1935,7 +1935,7 @@ function gEnsure(){const m=Math.min(W,H),n=fxg.items.length,R=gR()/m;
   fxg.items.sort((a,b)=>gAng(a)-gAng(b))}
 function gXY(it){const m=Math.min(W,H);return{x:CX()+it.gx*m,y:CY()+it.gy*m}}
 function renderG(){if(view!=='fxg'||!fxg){gEl.innerHTML='';return}gEnsure();const n=fxg.items.length;
-  gEl.innerHTML=fxg.items.map((it,i)=>`<button class="fxn gi${it.on===false?' off':''}" data-id="${it.id}" aria-label="${FXN[it.t]}, step ${i+1} of ${n}. Tap to edit, hold to bypass">${FXN[it.t]}<small>${i+1}</small></button>`).join('');placeG()}
+  gEl.innerHTML=fxg.items.map((it,i)=>`<button class="fxn gi${it.on===false?' off':''}" data-id="${it.id}" aria-label="${FXN[it.t]}, step ${i+1} of ${n}. Tap to edit, double-tap to bypass">${FXN[it.t]}<small>${i+1}</small></button>`).join('');placeG()}
 function placeG(){if(!fxg)return;gEl.querySelectorAll('.gi').forEach(el=>{const it=fxg.items.find(x=>x.id===el.dataset.id);if(!it||it.gx==null)return;const p=gXY(it);el.style.left=p.x+'px';el.style.top=p.y+'px';el.querySelector('small').textContent=fxg.items.indexOf(it)+1})}
 function drawG(c){if(!fxg)return;const X=CX(),Y=CY(),n=fxg.items.length;c.setLineDash([6,6]);c.strokeStyle='rgba(255,79,163,.45)';c.lineWidth=1.5;c.beginPath();c.arc(X,Y,gB(),0,Math.PI*2);c.stroke();c.setLineDash([]);
   if(fxg.items.some(it=>it.gx==null))return;
@@ -1944,7 +1944,7 @@ function drawG(c){if(!fxg)return;const X=CX(),Y=CY(),n=fxg.items.length;c.setLin
     c.strokeStyle=c.fillStyle=fxg.items[i].on===false?'rgba(255,122,217,.25)':'#ff7ad9';c.lineWidth=4.4;c.shadowBlur=0;c.beginPath();c.arc(mx,my,r,a0,a0+(cw?Math.PI:-Math.PI),!cw);c.stroke();
     const t=a0+(cw?Math.PI/2:-Math.PI/2),px=mx+Math.cos(t)*r,py=my+Math.sin(t)*r,g=t+(cw?Math.PI/2:-Math.PI/2);
     c.beginPath();c.moveTo(px+Math.cos(g)*8,py+Math.sin(g)*8);c.lineTo(px+Math.cos(g+2.5)*8,py+Math.sin(g+2.5)*8);c.lineTo(px+Math.cos(g-2.5)*8,py+Math.sin(g-2.5)*8);c.closePath();c.fill()}c.shadowBlur=0}
-function openGroup(f){{const p=fxXY(f);irisIn(p.x,p.y)}closePal();fxPar=view==='main'?null:curNode;fxg=f;view='fxg';document.body.dataset.view='fxg';const k=$('#crumb .kit');k.textContent='FX chain';k.style.color=FXC;subsEl.innerHTML='';openPal();renderG();hint();toast('Drag an effect outside the ring to split it out')}
+function openGroup(f){{const p=fxXY(f);irisIn(p.x,p.y)}closePal();fxPar=view==='main'?null:curNode;fxg=f;view='fxg';document.body.dataset.view='fxg';const k=$('#crumb .kit');k.textContent='FX chain';k.style.color=FXC;subsEl.innerHTML='';renderG();hint();toast('Drag an effect outside the ring to split it out')}
 function closeG(){const p=fxPar;fxg=null;fxPar=null;gEl.innerHTML='';closePal();if(p)openKit(p);else{view='main';Z=S.cz||1;stage.style.setProperty('--z',Z);document.body.dataset.view='main';curNode=null;renderNodes();renderFx()}zoomOut()}
 function collapse(){const L=fxPar?fxPar.fx:S.fx;if(fxg.items.length>1)return false;
   if(!fxg.items.length){L.splice(L.indexOf(fxg),1)}else{const it=fxg.items[0],keep={id:fxg.id,x:fxg.x,y:fxg.y,r:fxg.r};Object.keys(fxg).forEach(k=>delete fxg[k]);Object.assign(fxg,it,keep)}
@@ -1963,7 +1963,7 @@ const gEnd=e=>{if(!gd)return;const me=gd;gd=null;clearTimeout(me.t);me.el.classL
     else{const m=Math.min(W,H),lim=(gB()-34)/m,dd=d/m,k=dd>lim?lim/dd:1,mn=44/m;let gx=px/m*k,gy=py/m*k;const rr=Math.hypot(gx,gy);if(rr<mn){const a=rr?Math.atan2(gy,gx):-Math.PI/2;gx=Math.cos(a)*mn;gy=Math.sin(a)*mn}it.gx=gx;it.gy=gy;fxg.items.push(it);fxg.items.sort((a,b)=>gAng(a)-gAng(b))}
     schedSpatial();save();if(!collapse())renderG();return}
   if(me.m){renderG();return}
-  if(!me.long&&e.type==='pointerup')openFxEd(me.it,true)};
+  if(!me.long&&e.type==='pointerup'){const it=me.it;tapOr('g'+it.id,()=>openFxEd(it,true),()=>{it.on=it.on===false;buzz();toast(`${FXN[it.t]} ${it.on?'on':'bypassed'}`);renderG();schedSpatial();save()})}};
 gEl.addEventListener('pointerup',gEnd);gEl.addEventListener('pointercancel',gEnd);
 
 /* ---------- moving sounds between nodes ---------- */
@@ -2086,7 +2086,7 @@ function modFrame(){if(!ac||!S.mods.length)return;const T=ac.currentTime,dt=Math
 const allFx=()=>[...S.fx,...S.nodes.flatMap(n=>n.fx||[])];
 /* layer */
 const mdEl=document.createElement('div');mdEl.id='mdl';fxEl.after(mdEl);
-function renderMods(){mdEl.innerHTML=view==='main'?S.mods.map(m=>`<button class="fxn${m.on===false?' off':''}" data-id="${m.id}" aria-label="${MDN[m.t]}. Tap to turn on or off, double-tap for settings">${icx(m.t)}</button>`).join(''):'';placeMods()}
+function renderMods(){mdEl.innerHTML=view==='main'?S.mods.map(m=>`<button class="fxn${m.on===false?' off':''}" data-id="${m.id}" aria-label="${MDN[m.t]}. Tap for settings, double-tap to turn on or off">${icx(m.t)}</button>`).join(''):'';placeMods()}
 function placeMods(){mdEl.querySelectorAll('.fxn').forEach(el=>{const m=S.mods.find(x=>x.id===el.dataset.id);if(!m)return;const p=fxXY(m);el.style.left=p.x+'px';el.style.top=p.y+'px'})}
 function addMod(t,x,y){if(view!=='main'){toast('Modulators live on the main canvas');return}let m;if(x==null){const mm=Math.min(W,H),pts=[{x:0,y:0},...S.nodes,...S.fx,...S.mods];let best=null,bd=-1;for(const r of[.4,.3,.22])for(let i=0;i<16;i++){const a=i/16*Math.PI*2,cx=clampX(Math.cos(a)*mm*r),cy=clampY(Math.sin(a)*mm*r),d=Math.min(...pts.map(q=>Math.hypot(q.x-cx,q.y-cy)));if(d>bd){bd=d;best={x:cx,y:cy}}}m=newMod(t,best.x,best.y)}
   else m=newMod(t,clampX(x/Z),clampY(y/Z));S.mods.push(m);renderMods();save();toast(`${MDN[t]} added · double-tap it, then Map`)}
@@ -2098,7 +2098,7 @@ const mdEnd=e=>{if(!mdd)return;const me=mdd;mdd=null;clearTimeout(me.t);document
   if(me.mv){wTgt(null);const r=stage.getBoundingClientRect(),t=e.type==='pointerup'&&!tray.classList.contains('over')?modTgt({x:e.clientX-r.left,y:e.clientY-r.top}):null;
     if(t&&t.kd!=='m'){me.m.x=me.ox;me.m.y=me.oy;placeMods();save();tray.classList.remove('over');if(me.m.maps.length>=8){toast('Up to 8 mappings per modulator');return}buzz();mapM=me.m;openPick(t.kd,t.o);return}
     if(tray.classList.contains('over')&&e.type==='pointerup'){S.mods.splice(S.mods.indexOf(me.m),1);rebuildMidx();renderMods();retUpd();schedSpatial();toast(`${MDN[me.m.t]} removed`)}save()}
-  else if(e.type==='pointerup'){const m=me.m;if(mapM){toast('Pick a node, effect or the master');return}tapOr('d'+m.id,()=>{m.on=m.on===false;buzz();toast(`${MDN[m.t]} ${m.on?'on':'off'}`);renderMods();if(!m.on){retUpd();schedSpatial()}save()},()=>openMod(m))}
+  else if(e.type==='pointerup'){const m=me.m;if(mapM){toast('Pick a node, effect or the master');return}tapOr('d'+m.id,()=>openMod(m),()=>{m.on=m.on===false;buzz();toast(`${MDN[m.t]} ${m.on?'on':'off'}`);renderMods();if(!m.on){retUpd();schedSpatial()}save()})}
   tray.classList.remove('over')};
 mdEl.addEventListener('pointerup',mdEnd);mdEl.addEventListener('pointercancel',mdEnd);
 /* settings sheet + mapping */

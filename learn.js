@@ -703,31 +703,41 @@ const stars=(L)=>L.reduce((a,n)=>a+(P.done[n.id]||0),0);
 function sagaCur(){const i=ALLN.findIndex(x=>x.n.id===P.last),ok=x=>!P.done[x.n.id]&&nOpen(x.ci,x.ni);
   return(i>=0?ALLN.slice(i+1).find(ok):null)||ALLN.find(ok)||ALLN[Math.max(0,i)]}
 function sagaHTML(){const it=[];CH.forEach((c,ci)=>{it.push({t:'ch',ci});c.nodes.forEach((n,ni)=>{const tp=topicOf(c,ni);if(tp&&(ni===0||topicOf(c,ni-1)!==tp))it.push({t:'tp',ci,ni,tp});it.push({t:'st',ci,ni})})});
-  const G={'st>st':96,'tp>st':140,'st>tp':128,'ch>tp':150,'ch>st':150,'st>ch':170,'tp>ch':170},cur=sagaCur();let y=96,k=0,side=0,lv=0;
+  const G={'st>st':96,'tp>st':140,'st>tp':128,'ch>tp':104,'ch>st':104,'st>ch':112,'tp>ch':112},cur=sagaCur();let y=250,k=0,side=0,lv=0;
   it.forEach((o,i)=>{if(i)y+=G[it[i-1].t+'>'+o.t]||110;o.y=y;
-    if(o.t==='ch'){o.x=50;side=0}else if(o.t==='tp'){side=side?0:1;o.x=side?24:76;lv=0;k=side?0:Math.PI}else{o.x=50+Math.sin(k+lv*1.25)*22*(side?1:-1)+(side?-4:4);lv++}
-    o.open=o.t==='ch'?chOpen(o.ci):nOpen(o.ci,o.ni);if(o.t==='st'){o.lv=lv}});
-  const H=y+140;it.forEach(o=>{o.y=H-o.y});
-  const wires=it.slice(1).map((o,i)=>{const a=it[i];return`<line x1="${a.x}" y1="${a.y}" x2="${o.x}" y2="${o.y}" class="${o.open?'on':''}" vector-effect="non-scaling-stroke"/>`}).join('');
+    if(o.t==='ch'){side=0}else if(o.t==='tp'){side=side?0:1;o.x=side?24:76;lv=0;k=side?0:Math.PI}else{o.x=50+Math.sin(k+lv*1.25)*22*(side?1:-1)+(side?-4:4);lv++}
+    o.open=o.t==='ch'?chOpen(o.ci):nOpen(o.ci,o.ni);if(o.t==='st'){o.lv=lv;o.cur=!!(cur&&cur.ci===o.ci&&cur.ni===o.ni&&o.open)}
+    /* progress: a lesson with stars, or a topic with any of its lessons done */
+    o.prog=o.t==='st'?!!P.done[CH[o.ci].nodes[o.ni].id]:o.t==='tp'?CH[o.ci].nodes.some(n=>n.tp===CH[o.ci].nodes[o.ni].tp&&P.done[n.id]):false});
+  const H=y+90;it.forEach(o=>{o.y=H-o.y});
+  /* wires only join what you've made progress on, and lead on to your next lesson */
+  const path=it.filter(o=>o.t!=='ch'),wires=path.slice(1).map((o,i)=>{const a=path[i];return a.prog&&(o.prog||o.cur)?`<line x1="${a.x}" y1="${a.y}" x2="${o.x}" y2="${o.y}" vector-effect="non-scaling-stroke"/>`:''}).join('');
   const node=o=>{const c=CH[o.ci],cc=ccOf(o.ci);
-    if(o.t==='ch'){const n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length;
-      return`<div class="sg ch${o.open?'':' locked'}" id="sgc${o.ci}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-ch="${o.ci}" aria-label="${esc(c.n)}${o.open?'':', locked'}">${o.open?I[c.ic]||I.book:I.lock}</button>
-      <div class="sgl"><b>${esc(c.n)}</b><small>${d}/${n} <span class="sgs">${I.star}${stars(c.nodes)}/${n*3}</span></small></div></div>`}
+    if(o.t==='ch')return`<div class="sgd${o.open?'':' locked'}" data-dv="${o.ci}" style="top:${o.y}px;--cc:${cc}"><span>${o.open?'':I.lock}${esc(c.n)}</span></div>`;
     if(o.t==='tp'){const L=c.nodes.filter(n=>n.tp===c.nodes[o.ni].tp),dn=L.filter(n=>P.done[n.id]).length;
       return`<div class="sg tp${o.open?'':' locked'}${dn===L.length?' done':''} ${o.x<50?'l':'r'}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-tp="${o.ci}.${o.ni}" aria-label="${esc(o.tp.n)}${o.open?'':', locked'}">${o.open?I[o.tp.ic]||I.book:I.lock}</button>
       <div class="sgc"><b>${esc(o.tp.n)}</b><p>${esc(o.tp.d)}</p><div class="sgp"><i><i style="width:${dn/L.length*100}%"></i></i><span>${dn}/${L.length}</span><span class="sgs">${I.star}${stars(L)}/${L.length*3}</span></div></div></div>`}
-    const n=c.nodes[o.ni],st=P.done[n.id]||0,isc=cur&&cur.ci===o.ci&&cur.ni===o.ni&&o.open;
-    return`<div class="sg st${st?' done':''}${o.open?'':' locked'}${isc?' cur':''}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-ci="${o.ci}" data-ni="${o.ni}" aria-label="${esc(n.n)}${st?`, ${st} stars`:''}${o.open?'':', locked'}">${o.open?o.lv:I.lock}</button>
+    const n=c.nodes[o.ni],st=P.done[n.id]||0;
+    return`<div class="sg st${st?' done':''}${o.open?'':' locked'}${o.cur?' cur':''}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-ci="${o.ci}" data-ni="${o.ni}" aria-label="${esc(n.n)}${st?`, ${st} stars`:''}${o.open?'':', locked'}">${o.open?o.lv:I.lock}</button>
     <div class="sgl"><span class="sgr">${[0,1,2].map(j=>`<i class="${j<st?'on':''}">${I.star}</i>`).join('')}</span><span>${esc(n.n)}</span></div></div>`};
   return`<div class="lsaga" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${wires}</svg>${it.map(node).join('')}</div>`}
-function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const t=ci!=null&&ci>=0?(()=>{const c=CH[ci],i=resumeIdx(ci);return b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${i}"]`)})():b.querySelector('.sg.cur .sgn');
-  requestAnimationFrame(()=>{(t||b.querySelector('.sg.ch .sgn')).scrollIntoView({block:'center'})})}
+/* the floating card above the bottom bar: the chapter you're looking at, swapped as you scroll past its divider */
+const sgf=document.createElement('button');sgf.className='sgf';sgf.hidden=true;scr.append(sgf);let sgfCi=-1;
+function sgfShow(ci){if(ci===sgfCi&&!sgf.hidden)return;sgfCi=ci;const c=CH[ci],n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,open=chOpen(ci);
+  sgf.style.setProperty('--cc',ccOf(ci));sgf.setAttribute('aria-label',`${c.n}: ${d} of ${n} lessons. Go to its next lesson`);
+  sgf.innerHTML=`<span class="sgfi">${open?I[c.ic]||I.book:I.lock}</span><span class="sgfb"><b>${esc(c.n)}</b><small>${esc(c.d)}</small><span class="sgp"><i><i style="width:${d/n*100}%"></i></i><span>${d}/${n}</span><span class="sgs">${I.star}${stars(c.nodes)}/${n*3}</span></span></span>`;
+  sgf.hidden=false;sgf.classList.remove('swap');void sgf.offsetWidth;sgf.classList.add('swap')}
+function sgfPick(){const dv=[...scr.querySelectorAll('.sgd')];if(!dv.length)return;const r=scr.getBoundingClientRect(),mid=r.top+r.height*.4;let ci=0;
+  dv.forEach(d=>{if(d.getBoundingClientRect().top>=mid)ci=Math.max(ci,+d.dataset.dv)});sgfShow(ci)}
+let sgfRaf=0;scr.addEventListener('scroll',()=>{if(!sgfRaf)sgfRaf=requestAnimationFrame(()=>{sgfRaf=0;sgfPick()})},{passive:true});
+sgf.onclick=()=>{const ci=sgfCi;if(ci<0)return;const t=scr.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})};
+function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();sgfCi=-1;const t=ci!=null&&ci>=0?b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`):b.querySelector('.sg.cur .sgn');
+  requestAnimationFrame(()=>{(t||b.querySelector('.sg.st .sgn')).scrollIntoView({block:'center'});sgfPick()})}
 function openLearn(ci=null){scr.hidden=false;renderL(ci)}
 scr.addEventListener('click',e=>{const t=e.target;
   const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it first');return}runNode(ci,ni);return}
   const tb=t.closest('[data-tp]');if(tb){const [ci,n0]=tb.dataset.tp.split('.').map(Number),c=CH[ci],tp=c.nodes[n0].tp,L=c.nodes.map((n,i)=>i).filter(i=>c.nodes[i].tp===tp),ni=L.find(i=>!P.done[c.nodes[i].id]&&nOpen(ci,i))??L.filter(i=>nOpen(ci,i)).pop();
-    if(ni==null){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it first');return}runNode(ci,ni);return}
-  const cb=t.closest('[data-ch]');if(cb){const ci=+cb.dataset.ch;if(!chOpen(ci)){toast('Finish the chapter before it first');return}toast(CH[ci].d)}});
+    if(ni==null){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it first');return}runNode(ci,ni);return}});
 $('#lrClose').onclick=()=>{scr.hidden=true};
 /* book button in the main top bar, next to Projects */
 const lb=document.createElement('button');lb.id='learnb';lb.setAttribute('aria-label','Learn');lb.title='Learn';lb.innerHTML=I.book;$('#pre').after(lb);lb.onclick=()=>openLearn();

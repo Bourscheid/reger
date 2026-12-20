@@ -692,34 +692,42 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
   else if(b.classList.contains('lagain')){const ci=+b.dataset.ci,ni=+b.dataset.ni;await leave();runNode(ci,ni)}
   else if(b.classList.contains('lgo')){const x=ALLN.find(x=>x.n.id===P.last),y=ALLN[ALLN.indexOf(x)+1];if(y)runNode(y.ci,y.ni)}});
 
-/* ---------- Learn screen: chapter cards and saga maps ---------- */
+/* ---------- Learn screen: one saga map ---------- */
 const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.setAttribute('aria-label','Learn');
 scr.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Learn<small>Lessons</small></h2><span style="width:44px"></span></div><div id="lrbody"></div></div>
-<div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button><button class="lback" aria-label="All chapters">${I.back}<span>All chapters</span></button></div>`;document.body.append(scr);
-let mapCi=null;
-function cardsHTML(){return CH.map((c,ci)=>{const open=chOpen(ci),n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,st=c.nodes.reduce((a,x)=>a+(P.done[x.id]||0),0);
-  return`<div class="lcard${open?'':' locked'}" data-ci="${ci}" role="button" tabindex="0" aria-label="${esc(c.n)}${open?'':', locked'}"><span class="lci">${I[c.ic]||I.book}</span><div class="lcb"><b>${esc(c.n)}</b><p>${esc(c.d)}</p>
-  <div class="lprog"><i class="lbar"><i style="width:${d/n*100}%"></i></i><span>${d}/${n}</span><span class="lsc">${I.star}${st}/${n*3}</span></div></div>
-  ${open?`<button class="lplay" data-play="${ci}" aria-label="${d?'Continue':'Start'} ${esc(c.n)}">${I.play}</button>`:`<span class="llk">${I.lock}</span>`}</div>`}).join('')}
-/* the map climbs from the bottom: the first topic card sits at the foot, its lessons rise above it, then the next topic */
-function mapHTML(ci){const c=CH[ci],cur=resumeIdx(ci),H=150,TH=190;let y=70;const pts=[],tps=[];
-  c.nodes.forEach((n,i)=>{const tp=topicOf(c,i);if(tp&&(i===0||topicOf(c,i-1)!==tp)){tps.push({tp,i,y:y-40});y+=TH}pts.push({x:50+Math.sin(i*1.15)*26,y});y+=H});const h=y-H+90;pts.forEach(p=>{p.y=h-p.y});
-  const d=pts.map((p,i)=>i?`C ${pts[i-1].x} ${pts[i-1].y+(p.y-pts[i-1].y)/2} ${p.x} ${p.y-(p.y-pts[i-1].y)/2} ${p.x} ${p.y}`:`M ${p.x} ${p.y}`).join(' ');
-  const tcard=({tp,i,y})=>{const L=c.nodes.filter(n=>n.tp===c.nodes[i].tp),dn=L.filter(n=>P.done[n.id]).length,st=L.reduce((a,n)=>a+(P.done[n.id]||0),0),open=nOpen(ci,i);
-    return`<div class="ltop${open?'':' locked'}${dn===L.length?' done':''}" style="bottom:${y}px"><span class="lci">${I[tp.ic]||I.book}</span><div class="lcb"><b>${esc(tp.n)}</b><p>${esc(tp.d)}</p>
-    <div class="lprog"><i class="lbar"><i style="width:${dn/L.length*100}%"></i></i><span>${dn}/${L.length}</span><span class="lsc">${I.star}${st}/${L.length*3}</span></div></div>${open?'':`<span class="llk">${I.lock}</span>`}</div>`};
-  return`<h3 class="lmt">${esc(c.n)}</h3><div class="lmap" style="height:${h}px">
-  <svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" vector-effect="non-scaling-stroke"/></svg>${tps.map(tcard).join('')}
-  ${c.nodes.map((n,i)=>{const s=P.done[n.id]||0,open=nOpen(ci,i);return`<div class="lnode${s?' done':''}${open?'':' locked'}${i===cur&&open?' cur':''}" style="left:${pts[i].x}%;top:${pts[i].y}px"><button data-ni="${i}" aria-label="Lesson ${i+1}: ${esc(n.n)}${s?`, ${s} stars`:''}${open?'':', locked'}">${open?i+1:I.lock}</button>
-  <div class="lns">${[0,1,2].map(k=>`<i class="${k<s?'on':''}">${I.star}</i>`).join('')}</div><span>${esc(n.n)}</span></div>`}).join('')}</div>`}
-function renderL(){const b=$('#lrbody');scr.querySelector('.bbar .lback').classList.toggle('on',mapCi!=null);b.innerHTML=mapCi==null?cardsHTML():mapHTML(mapCi);if(mapCi!=null){const c=b.querySelector('.lnode.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center',behavior:'smooth'}),60)}}
-function openLearn(ci=null){mapCi=ci!=null&&ci>=0?ci:null;renderL();scr.hidden=false;scr.scrollTop=0}
+<div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="lrClose" aria-label="Close">${I.x}</button></div>`;document.body.append(scr);
+/* one saga map for every chapter, climbing from the bottom like a patch on the table: a chapter is a white hub,
+   its topics are coloured nodes and its lessons smaller nodes, all wired in order. Lit wires lead to what's open */
+const CC=['#b88cff','#ff6a3d','#3d7bff','#ff4fa3','#ffc93d','#3ddc84'],ccOf=ci=>CC[ci%CC.length];
+const stars=(L)=>L.reduce((a,n)=>a+(P.done[n.id]||0),0);
+function sagaCur(){const i=ALLN.findIndex(x=>x.n.id===P.last),ok=x=>!P.done[x.n.id]&&nOpen(x.ci,x.ni);
+  return(i>=0?ALLN.slice(i+1).find(ok):null)||ALLN.find(ok)||ALLN[Math.max(0,i)]}
+function sagaHTML(){const it=[];CH.forEach((c,ci)=>{it.push({t:'ch',ci});c.nodes.forEach((n,ni)=>{const tp=topicOf(c,ni);if(tp&&(ni===0||topicOf(c,ni-1)!==tp))it.push({t:'tp',ci,ni,tp});it.push({t:'st',ci,ni})})});
+  const G={'st>st':96,'tp>st':140,'st>tp':128,'ch>tp':150,'ch>st':150,'st>ch':170,'tp>ch':170},cur=sagaCur();let y=96,k=0,side=0,lv=0;
+  it.forEach((o,i)=>{if(i)y+=G[it[i-1].t+'>'+o.t]||110;o.y=y;
+    if(o.t==='ch'){o.x=50;side=0}else if(o.t==='tp'){side=side?0:1;o.x=side?24:76;lv=0;k=side?0:Math.PI}else{o.x=50+Math.sin(k+lv*1.25)*22*(side?1:-1)+(side?-4:4);lv++}
+    o.open=o.t==='ch'?chOpen(o.ci):nOpen(o.ci,o.ni);if(o.t==='st'){o.lv=lv}});
+  const H=y+140;it.forEach(o=>{o.y=H-o.y});
+  const wires=it.slice(1).map((o,i)=>{const a=it[i];return`<line x1="${a.x}" y1="${a.y}" x2="${o.x}" y2="${o.y}" class="${o.open?'on':''}" vector-effect="non-scaling-stroke"/>`}).join('');
+  const node=o=>{const c=CH[o.ci],cc=ccOf(o.ci);
+    if(o.t==='ch'){const n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length;
+      return`<div class="sg ch${o.open?'':' locked'}" id="sgc${o.ci}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-ch="${o.ci}" aria-label="${esc(c.n)}${o.open?'':', locked'}">${o.open?I[c.ic]||I.book:I.lock}</button>
+      <div class="sgl"><b>${esc(c.n)}</b><small>${d}/${n} <span class="sgs">${I.star}${stars(c.nodes)}/${n*3}</span></small></div></div>`}
+    if(o.t==='tp'){const L=c.nodes.filter(n=>n.tp===c.nodes[o.ni].tp),dn=L.filter(n=>P.done[n.id]).length;
+      return`<div class="sg tp${o.open?'':' locked'}${dn===L.length?' done':''} ${o.x<50?'l':'r'}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-tp="${o.ci}.${o.ni}" aria-label="${esc(o.tp.n)}${o.open?'':', locked'}">${o.open?I[o.tp.ic]||I.book:I.lock}</button>
+      <div class="sgc"><b>${esc(o.tp.n)}</b><p>${esc(o.tp.d)}</p><div class="sgp"><i><i style="width:${dn/L.length*100}%"></i></i><span>${dn}/${L.length}</span><span class="sgs">${I.star}${stars(L)}/${L.length*3}</span></div></div></div>`}
+    const n=c.nodes[o.ni],st=P.done[n.id]||0,isc=cur&&cur.ci===o.ci&&cur.ni===o.ni&&o.open;
+    return`<div class="sg st${st?' done':''}${o.open?'':' locked'}${isc?' cur':''}" style="left:${o.x}%;top:${o.y}px;--cc:${cc}"><button class="sgn" data-ci="${o.ci}" data-ni="${o.ni}" aria-label="${esc(n.n)}${st?`, ${st} stars`:''}${o.open?'':', locked'}">${o.open?o.lv:I.lock}</button>
+    <div class="sgl"><span class="sgr">${[0,1,2].map(j=>`<i class="${j<st?'on':''}">${I.star}</i>`).join('')}</span><span>${esc(n.n)}</span></div></div>`};
+  return`<div class="lsaga" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${wires}</svg>${it.map(node).join('')}</div>`}
+function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const t=ci!=null&&ci>=0?(()=>{const c=CH[ci],i=resumeIdx(ci);return b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${i}"]`)})():b.querySelector('.sg.cur .sgn');
+  requestAnimationFrame(()=>{(t||b.querySelector('.sg.ch .sgn')).scrollIntoView({block:'center'})})}
+function openLearn(ci=null){scr.hidden=false;renderL(ci)}
 scr.addEventListener('click',e=>{const t=e.target;
-  const pl=t.closest('[data-play]');if(pl){const ci=+pl.dataset.play;runNode(ci,resumeIdx(ci));return}
-  if(t.closest('.lback')){mapCi=null;renderL();return}
-  const nb=t.closest('[data-ni]');if(nb){const ni=+nb.dataset.ni;if(!nOpen(mapCi,ni)){toast('Finish the lesson before it first');return}runNode(mapCi,ni);return}
-  const cd=t.closest('.lcard');if(cd){const ci=+cd.dataset.ci;if(!chOpen(ci)){toast('Finish the chapter before it first');return}mapCi=ci;renderL();scr.scrollTop=0}});
-scr.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('lcard')){e.preventDefault();e.target.click()}});
+  const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it first');return}runNode(ci,ni);return}
+  const tb=t.closest('[data-tp]');if(tb){const [ci,n0]=tb.dataset.tp.split('.').map(Number),c=CH[ci],tp=c.nodes[n0].tp,L=c.nodes.map((n,i)=>i).filter(i=>c.nodes[i].tp===tp),ni=L.find(i=>!P.done[c.nodes[i].id]&&nOpen(ci,i))??L.filter(i=>nOpen(ci,i)).pop();
+    if(ni==null){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it first');return}runNode(ci,ni);return}
+  const cb=t.closest('[data-ch]');if(cb){const ci=+cb.dataset.ch;if(!chOpen(ci)){toast('Finish the chapter before it first');return}toast(CH[ci].d)}});
 $('#lrClose').onclick=()=>{scr.hidden=true};
 /* book button in the main top bar, next to Projects */
 const lb=document.createElement('button');lb.id='learnb';lb.setAttribute('aria-label','Learn');lb.title='Learn';lb.innerHTML=I.book;$('#pre').after(lb);lb.onclick=()=>openLearn();

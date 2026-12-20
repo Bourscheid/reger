@@ -112,7 +112,7 @@ body.vbfix{position:fixed!important;left:0;top:0;width:100%;height:var(--vbh)!im
   const dbg=/[?&]safe=debug\b/.test(location.search);
   const fit=()=>{const b=document.body;if(!b)return;if(!pr.parentNode)b.append(pr);
     const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,land=matchMedia('(orientation:landscape)').matches,
-      full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ih=window.innerHeight,gap=full-ih,on=st&&gap>1&&gap<160;
+      full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height),ih=window.innerHeight,gap=full-ih,on=st&&/iPhone|iPod/.test(navigator.userAgent)&&gap>1&&gap<160;/* iPhone only: an iPad web app's view really is shorter than the screen, so stretching it cuts the bottom off */
     b.classList.toggle('vbfix',on);if(on)de.style.setProperty('--vbh',full+'px');else de.style.removeProperty('--vbh');
     if(dbg){let d=document.getElementById('sdbg');if(!d){d=document.createElement('div');d.id='sdbg';b.append(d)}const cs=getComputedStyle(pr);
       d.textContent=`standalone ${st}  landscape ${land}\nscreen ${screen.width}x${screen.height}\ninner ${innerWidth}x${ih}  visual ${visualViewport?Math.round(visualViewport.height):'-'}\ngap ${gap}  fix ${on}\ninsets t${cs.paddingTop} r${cs.paddingRight} b${cs.paddingBottom} l${cs.paddingLeft}`}};

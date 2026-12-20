@@ -33,7 +33,7 @@ function endNote(h){if(!h)return;const ac=N.ac;if(h.vh&&h.vh.p){try{const t=ac.c
 /* ---------- recording ---------- */
 let recOn=false;
 function rec(e){if(!recOn||!N.playing||e.src.tmp)return;const nd=e.src.nd;const bars=nd.bars||4,NBt=bars*32;
-  if(e.key){const k=nd.kit[e.key],div=32/k.res,pt=((tickNow()%NBt)+NBt)%NBt,i=Math.round(pt/div)%(k.res*bars);k.steps[i]=Math.max(k.steps[i]||0,e.vel);if(k.chance)k.chance[i]=1;nd.placed=nd.placed||{};if(!nd.placed[e.key])nd.placed[e.key]={auto:1}}
+  if(e.key){const k=nd.kit[e.key],div=32/k.res,pt=((tickNow()%NBt)+NBt)%NBt,i=Math.round(pt/div)%(k.res*bars);N.stSet(k,i,Math.max(N.stV(k,i),e.vel),1);nd.placed=nd.placed||{};if(!nd.placed[e.key])nd.placed[e.key]={auto:1}}
   else{const k=nd.kit[e.src.key],div=32/k.res,NB=k.res*bars,s=Math.round((((e.t0%NBt)+NBt)%NBt)/div)%NB,len=Math.max(1,Math.min(NB,Math.round((e.t1-e.t0)/div))),deg=degOf(k,e.m);if(deg==null)return;
     k.notes=k.notes.filter(o=>!(o.s===s&&o.deg===deg));k.notes.push({id:Math.random().toString(36).slice(2,9),s,len,deg,vel:e.vel,chance:1})}
   later();try{refreshUI()}catch(_){}}

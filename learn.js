@@ -24,8 +24,8 @@ const I={table:SV('<circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><c
 
 /* ---------- built-in lesson projects: never listed with the user's projects ---------- */
 function drums(sounds,pat,o={}){const n={id:R.uid(),type:'drums',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('drums'),placed:{}};
-  Object.values(n.kit).forEach(t=>{t.steps.fill(0);t.chance.fill(1);t.groove=''});sounds.forEach(k=>n.placed[k]={auto:1});
-  Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>t.steps[b*res+i]=100)});return n}
+  Object.values(n.kit).forEach(t=>{R.normT(t);t.notes=[];t.groove=''});sounds.forEach(k=>n.placed[k]={auto:1});
+  Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>R.stSet(t,b*res+i,100))});return n}
 const proj=(bpm,nodes)=>({...clone(R.PJBLANK),bpm,nodes});
 function inst(snd,notes,o={}){const n={id:R.uid(),type:'inst',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('inst'),placed:{}};n.placed[snd]={auto:1};const t=n.kit[snd];Object.assign(t,{key:0,scale:'Major',oct:3,mode:'poly'});
   t.notes=(notes||[]).map(([s,len,deg])=>({id:R.uid(),s,len,deg,vel:100,chance:1}));return n}
@@ -39,8 +39,8 @@ const ctl=()=>window.__ctl;
 const libOpen=()=>document.body.classList.contains('libo'),drumsPal=()=>document.body.classList.contains('pal2')&&!!$('#ptok .stok[data-d="kick"]');
 /* single sounds on the table: the node holding a sound, its track, and its steps */
 const nodeOf=k=>R.S.nodes.find(n=>n.kit&&n.kit[k]&&n.placed&&n.placed[k]);
-const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>t.steps[i]>0)};
-const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;if(R.edId===k)L.forEach(i=>{if(!(n.kit[k].steps[i]>0))R.setStep(i,true)});else L.forEach(i=>n.kit[k].steps[i]=100)};
+const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>R.stV(t,i)>0)};
+const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;if(R.edId===k)L.forEach(i=>{if(!(R.stV(n.kit[k],i)>0))R.setStep(i,true)});else L.forEach(i=>R.stSet(n.kit[k],i,100))};
 const ptap=sel=>{const e=$(sel);if(!e)return;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))};
 const openDrums=()=>{if(!libOpen())clk('#libb');ptap('#tokens .tok[data-t="drums"]')};
 const addSnd=k=>{if(!drumsPal())openDrums();ptap(`#ptok .stok[data-d="${k}"]`)};
@@ -597,7 +597,7 @@ function cue(next){let raf=0;
   const loop=()=>{raf=requestAnimationFrame(loop);const p=pos16(),K=kit(),want={};next().filter(m=>m.t==='drum'&&m.at!=null).forEach(m=>(want[m.key]=want[m.key]||new Set()).add(m.at));
     D.forEach(d=>{const el=padOf(d.id);if(!el)return;let c=false,b=false;
       if(p!=null){const W=want[d.id];if(W)c=[...W].some(a=>((p-a)%16+16)%16<1.2);
-        const tr=K&&K[d.id];if(tr&&tr.steps&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=!!tr.steps[s]&&p-Math.floor(p)<.85}}
+        const tr=K&&K[d.id];if(tr&&tr.notes&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=R.stV(tr,s)>0&&p-Math.floor(p)<.85}}
       let rd=0;if(p!=null&&want[d.id]&&!c)rd=Math.max(0,...[...want[d.id]].map(a=>{const t=((a-p)%16+16)%16;return t<=4?1-t/4:0}));
       el.classList.toggle('lcue',c);el.classList.toggle('lbeat',b&&!c&&!rd);el.classList.toggle('lprep',rd>0);el.style.setProperty('--rdy',rd.toFixed(2))});
     const bt=document.querySelector('#lrn .lbeats');if(bt){const st=+bt.dataset.st,n=bt.children.length,cur=p==null?-1:Math.floor(p/st)%n;[...bt.children].forEach((x,j)=>x.classList.toggle('now',j===cur))}};

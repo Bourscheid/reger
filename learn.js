@@ -214,6 +214,7 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
 {const T=CH.splice(0,1);CH.unshift({id:'app',n:'Reger tutorial',d:'Learn the app step by step, starting with your first beat.',ic:'book',
   topics:T.map(t=>({id:t.id,n:t.n,d:t.d,ic:t.ic})),nodes:T.flatMap((t,ti)=>t.nodes.map(n=>Object.assign(n,{tp:ti})))})}
 
+let PLACE=null;/* placement test node for a chapter, built in the exercise block */
 /* ---------- Exercises: ten random chords, scales or modes on the controller keys, at three levels ----------
    0 super easy: Sine names it, plays it and lights its keys with the key highlight (root green, the rest amber).
    1 easy: names it and plays it, no lights. 2 normal: only the name. Chords take their notes in any order, scales and modes
@@ -258,7 +259,7 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
    (PEN.includes(set)?[...LV,'Jam']:LV).forEach((lvn,lv)=>{const id=`x.${G.id}.${slug(set)}.${lv}`;
      nodes.push({id,n:lvn,tp:ti,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k=>dr[k]);xProg(0)}},
        {do:'talk',text:intro(G.id,set,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:lv===3?3:10,gen:lv===3?jam(set):gen(G.id,set,lv)}]})})});
-   CH.push({id:'x'+G.id,n:G.n,d:CD[G.id],ic:G.id==='c'?'keys':'theory',free:true,ex:true,topics,nodes})});
+   CH.push({id:'x'+G.id,n:G.n,d:CD[G.id],ic:G.id==='c'?'keys':'theory',ex:true,topics,nodes})});
  /* ---------- Chords from scales: each topic is a major key. Stack every other note of its scale to get its seven chords ---------- */
  {const KEYS=['C','G','F','D','B♭','A','E♭','E','A♭','B','D♭','F♯'],LET='CDEFGAB',NAT=[0,2,4,5,7,9,11],MAJ=IV['Major'];
   const pcN=n=>(NAT[LET.indexOf(n[0])]+(n[1]==='♯'?1:n[1]==='♭'?-1:0)+12)%12;
@@ -287,7 +288,15 @@ async function drill(me,st,fast,node){if(fast)return;try{R.stop()}catch(e){}awai
   const topics=[],nodes=[];KEYS.forEach((k,ti)=>{topics.push({id:'key'+slug(k.replace('♯','sharp').replace('♭','flat')),n:`Key of ${k}`,d:NUM.map((n,i)=>{const c=chordOf(k,i);return c.sp.split(' ')[0]+(c.q==='minor'?'m':c.q==='diminished'?'°':'')}).join(' '),ic:'keys'});
     KL.forEach((lvn,lv)=>nodes.push({id:`x.k.${topics[ti].id}.${lv}`,n:lvn,tp:ti,proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k2=>dr[k2]);xProg(0)}},
       {do:'talk',text:kintro(k,lv),at:{y:17},next:true},{do:'drill',...dr,xp:1,n:lv===4?8:10,gen:kgen(k,lv)}]}))});
-  CH.splice(CH.findIndex(c=>c.id==='xs')+1,0,{id:'xk',n:'Chords from scales',d:'Build each key’s seven chords from its scale, by note, number, numeral and ear, then play progressions.',ic:'keys',free:true,ex:true,topics,nodes})}}
+  /* Placement test: eight Normal-level questions from the chapters you'd skip (for Chords, from Chords itself). Seven right unlocks the chapter */
+  const SAMP={xc:()=>{const st=GR[0].sets[Math.floor(Math.random()*GR[0].sets.length)];return gen('c',st,2)()[0]},xs:()=>{const st=GR[1].sets[Math.floor(Math.random()*GR[1].sets.length)];return gen('s',st,2)()[0]},
+    xk:()=>kgen(KEYS[Math.floor(Math.random()*KEYS.length)],2)()[0],xm:()=>{const st=GR[2].sets[Math.floor(Math.random()*GR[2].sets.length)];return gen('m',st,2)()[0]}};
+  PLACE=ci=>{const c=CH[ci],src=CH.slice(1,ci).filter(x=>SAMP[x.id]),use=src.length?src:[c],names=use.map(x=>x.n);
+    const g=()=>Array.from({length:8},(_,i)=>({...SAMP[use[i%use.length].id](),again:1})).sort(()=>Math.random()-.5);
+    return{id:'place.'+c.id,n:'Placement test',proj:'theory',steps:[{do:'navigate',to:'controller:keys'},{do:'set',fn:()=>{document.body.classList.add('ldrill');document.body.classList.remove('ldrillp');exSetup(k2=>dr[k2]);xProg(0)}},
+      {do:'talk',text:`Placement test for <b>${esc(c.n)}</b>: eight questions from ${names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:names[0]}, at Normal level: no lights, no replays. Get seven right and ${esc(c.n)} opens now.`,at:{y:17},next:true},
+      {do:'drill',...dr,xp:1,n:8,gen:g}]}};
+  CH.splice(CH.findIndex(c=>c.id==='xs')+1,0,{id:'xk',n:'Chords from scales',d:'Build each key’s seven chords from its scale, by note, number, numeral and ear, then play progressions.',ic:'keys',ex:true,topics,nodes})}}
 const topicOf=(c,ni)=>c.topics&&c.nodes[ni]?c.topics[c.nodes[ni].tp]:null;
 const ALLN=CH.flatMap((c,ci)=>c.nodes.map((n,ni)=>({c,ci,n,ni})));
 const BLOCK=st=>['demand','listen','check','quiz','sound','drill'].includes(st.do)||(st.do==='talk'&&st.next)||st.do==='wait';
@@ -301,9 +310,9 @@ const streak=()=>{const k=P.sk;return k&&(k.last===dayK()||k.last===dayK(-1))?k.
 function streakHit(){const k=P.sk||{n:0,last:null},t=dayK();if(k.last!==t){k.n=k.last===dayK(-1)?k.n+1:1;k.last=t}P.sk=k}
 if(/[?&]learn=dev\b/.test(location.search)){P.all=true}
 const chDone=c=>c.nodes.every(n=>P.done[n.id]);
-const chOpen=ci=>P.all||ci===0||!!CH[ci].free||chDone(CH[ci-1]);
+const chOpen=ci=>P.all||ci===0||chDone(CH[ci-1])||!!(P.place&&P.place[CH[ci].id])||CH[ci].nodes.some(n=>P.done[n.id]);
 /* a free chapter opens the first lesson of every topic */
-const nOpen=(ci,ni)=>P.all||(chOpen(ci)&&(ni===0||!!P.done[CH[ci].nodes[ni-1].id]||(!!CH[ci].free&&CH[ci].nodes[ni].tp!==CH[ci].nodes[ni-1].tp)));
+const nOpen=(ci,ni)=>P.all||!!P.done[CH[ci].nodes[ni].id]||(chOpen(ci)&&(ni===0||!!P.done[CH[ci].nodes[ni-1].id]));
 const resumeIdx=ci=>{const c=CH[ci],i=c.nodes.findIndex(n=>!P.done[n.id]);if(i>=0)return i;const l=c.nodes.findIndex(n=>n.id===P.last);return l>=0?l:0};
 
 /* ---------- targets: lessons name things, these find them on screen ---------- */
@@ -661,8 +670,8 @@ async function loadProj(id){await toMain();const p=PROJ[id]||PROJ.empty;R.loadPr
 function enter(){try{if(!R.ac&&!VAC)VAC=new (window.AudioContext||window.webkitAudioContext)();VAC&&VAC.state!=='running'&&VAC.resume()}catch(e){}if(SNAP)return;R.pjFlush();SNAP={data:R.capturePreset(),all:clone(R.S)};R.setLearn(true);ov.hidden=false}
 async function leave(){RUN=null;xProg(null);ov.querySelector('.lskc').hidden=true;LIVE=null;if(SNAP&&R.playing)R.stop();if(LCH){LCH=null;lessonChar()}lg();exReset();GATE=null;clearL();ov.querySelector('.lend').hidden=true;ov.hidden=true;if(!SNAP)return;await toMain();const s=SNAP;SNAP=null;R.setLearn(false);R.loadPreset(s.data);const keep=new Set(Object.keys(s.data));Object.keys(R.S).forEach(k=>{if(!keep.has(k)&&!(k in s.all))delete R.S[k]});Object.keys(s.all).forEach(k=>{if(!keep.has(k))R.S[k]=s.all[k]});
   document.body.classList.toggle('penon',!!R.S.pen);$$('.bbar .pen').forEach(b=>{b.classList.toggle('on',!!R.S.pen);b.setAttribute('aria-pressed',!!R.S.pen)});await closeLib();R.save()}
-async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;xProg(null);lg();exReset();if(LCH!==(node.char||null)){LCH=node.char||null;lessonChar()}
-  ov.querySelector('.lend').hidden=true;clearL();P.last=node.id;saveP();
+async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=opt.node||c.nodes[ni];enter();FACE.base=FACE.flash=null;$('#lrs').hidden=true;const me={ci,ni,miss:opt.miss||0,skips:opt.skips||0,fast:!!opt.fast,from};RUN=me;xProg(null);lg();exReset();if(LCH!==(node.char||null)){LCH=node.char||null;lessonChar()}
+  ov.querySelector('.lend').hidden=true;clearL();if(!opt.place)P.last=node.id;saveP();
   try{const pv=prevIn(c,ni),saved=pv&&P.setup&&P.setup[pv.id];
     if(opt.base)await loadData(opt.base.d,opt.base.play);
     else if(pv&&LIVE===pv.id&&SNAP){await toMain();await sleep(150)}
@@ -671,6 +680,7 @@ async function runNode(ci,ni,from=0,opt={}){const c=CH[ci],node=c.nodes[ni];ente
     LIVE=null;if(!opt.base)me.base={d:R.capturePreset(),play:!!R.playing};else me.base=opt.base;
     for(let i=0;i<node.steps.length;i++){me.i=i;await step(me,node.steps[i],opt.fast||i<from)}}
   catch(e){if(e===ABORT)return{abort:1};console.error(e);RUN=null;lg();throw e}
+  if(opt.place){const ok=!me.skips&&me.miss<=1;if(ok){P.place=P.place||{};P.place[c.id]=1}streakHit();saveP();RUN=null;lg();clearL();placeCard(ci,ok,me);return{miss:me.miss,skips:me.skips,pass:ok}}
   if(!opt.fast){P.done[node.id]=1;streakHit();if(nextIn(c,ni)){P.setup=P.setup||{};P.setup[node.id]={d:R.capturePreset(),play:!!R.playing}}saveP();clearL();try{await step(me,{do:'talk',text:outro(),next:true},false)}catch(e){if(e===ABORT)return{abort:1};throw e}}
   RUN=null;lg();clearL();if(!opt.fast){LIVE=node.id;endCard(ci,ni,me)}return{miss:me.miss,skips:me.skips}}
 /* lesson pages: each ends at a step that waits for the user */
@@ -681,6 +691,10 @@ function skipPos(){const k=ov.querySelector('.lskip'),on=!!RUN&&ov.querySelector
   let y=8;for(const q of SKREF){const e=one(q);if(e&&shown(e)){const r=e.getBoundingClientRect();if(r.width>=r.height){y=r.bottom+10;break}}}
   if(k._y!==y){k._y=y;k.style.top=y+'px'}}
 function skipAsk(on){const d=ov.querySelector('.lskc');d.hidden=!on;if(on){const v=d.querySelector('.lsad'),S=CHS.list.find(c=>c.id==='sine')||CPRE[0];mountChar(v,S);const le=v.querySelector('.leyes');if(le)le.innerHTML=eyesSVG(S,'sad')}}
+function placeCard(ci,ok,me){const c=CH[ci],e=ov.querySelector('.lend'),r=8-me.miss-me.skips;
+  e.innerHTML=`<div class="lec"><h3>${ok?'Unlocked!':'Not yet'}</h3><p>${esc(c.n)}</p><p class="lsub">${Math.max(0,r)} of 8 right${ok?'':': you need 7. Keep going on the path, or try again.'}</p><p class="lstk">${I.flame}<b>${streak()}</b> day streak</p>
+  <div class="lebtn"><button class="lmap" data-ci="${ci}">Map</button>${ok?`<button class="lstart" data-ci="${ci}">Start ${esc(c.n)}</button>`:`<button class="lplace" data-ci="${ci}">Try again</button>`}</div></div>`;e.hidden=false}
+const startPlace=ci=>runNode(ci,0,0,{node:PLACE(ci),place:true});
 function endCard(ci,ni,me){const c=CH[ci],last=ni>=c.nodes.length-1,e=ov.querySelector('.lend'),tp=topicOf(c,ni),ntp=!last&&tp&&topicOf(c,ni+1)!==tp;
   e.innerHTML=`<div class="lec"><h3>${last?'Chapter complete!':ntp?'Topic complete!':'Lesson complete!'}</h3><p>${ntp?esc(tp.n):esc(c.nodes[ni].n)}</p><p class="lstk">${I.flame}<b>${streak()}</b> day streak</p>
   <p class="lsub">${me.skips?`${me.skips} skipped`:me.miss?`${me.miss} mistake${me.miss>1?'s':''}`:'No mistakes'}</p><div class="lebtn"><button class="lmap">Map</button>${c.ex?`<button class="lagain" data-ci="${ci}" data-ni="${ni}">Again</button>`:''}${!last?`<button class="lgo">${ntp?'Next: '+esc(topicOf(c,ni+1).n):'Next lesson'}</button>`:ci<CH.length-1?'<button class="lgo">Next chapter</button>':''}</div></div>`;e.hidden=false}
@@ -692,7 +706,9 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
   else if(b.classList.contains('lhear')){RUN&&RUN.hear&&RUN.hear()}
   else if(b.classList.contains('lshow')){RUN&&RUN.showMe&&RUN.showMe()}
   else if(b.classList.contains('lrep')){LY.bub&&LY.bub.rep&&LY.bub.rep()}
-  else if(b.classList.contains('lmap')){const ci=CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
+  else if(b.classList.contains('lmap')){const ci=b.dataset.ci!=null?+b.dataset.ci:CH.findIndex(c=>c.nodes.some(n=>n.id===P.last));await leave();openLearn(ci)}
+  else if(b.classList.contains('lplace')){const ci=+b.dataset.ci;await leave();startPlace(ci)}
+  else if(b.classList.contains('lstart')){const ci=+b.dataset.ci;await leave();runNode(ci,resumeIdx(ci))}
   else if(b.classList.contains('lagain')){const ci=+b.dataset.ci,ni=+b.dataset.ni;await leave();runNode(ci,ni)}
   else if(b.classList.contains('lgo')){const x=ALLN.find(x=>x.n.id===P.last),y=ALLN[ALLN.indexOf(x)+1];if(y)runNode(y.ci,y.ni)}});
 
@@ -722,17 +738,18 @@ function sagaHTML(){const it=[];CH.forEach((c,ci)=>{it.push({t:'ch',ci});c.nodes
 const sgf=document.createElement('button');sgf.className='sgf';sgf.hidden=true;scr.append(sgf);let sgfCi=-1;
 function sgfShow(ci){if(ci===sgfCi&&!sgf.hidden)return;sgfCi=ci;const c=CH[ci],n=c.nodes.length,d=c.nodes.filter(x=>P.done[x.id]).length,open=chOpen(ci);
   sgf.style.setProperty('--cc',ccOf(ci));sgf.setAttribute('aria-label',`${c.n}: ${d} of ${n} lessons. Go to its next lesson`);
-  sgf.innerHTML=`<span class="sgfi">${open?I[c.ic]||I.book:I.lock}</span><span class="sgfb"><b>${esc(c.n)}</b><small>${esc(c.d)}</small><span class="sgp"><i><i style="width:${d/n*100}%"></i></i><span>${d}/${n} lessons</span></span></span>`;
+  sgf.classList.toggle('lk',!open);if(!open)sgf.setAttribute('aria-label',`${c.n} is locked. Take its placement test`);
+  sgf.innerHTML=`<span class="sgfi">${open?I[c.ic]||I.book:I.lock}</span><span class="sgfb"><b>${esc(c.n)}</b><small>${open?esc(c.d):'Locked. Pass a short placement test to open it now.'}</small><span class="sgp"><i><i style="width:${d/n*100}%"></i></i><span>${d}/${n} lessons</span></span></span>${open?'':'<span class="sgft">Test out</span>'}`;
   sgf.hidden=false;sgf.classList.remove('swap');void sgf.offsetWidth;sgf.classList.add('swap')}
 function sgfPick(){const dv=[...scr.querySelectorAll('.sgd')];if(!dv.length)return;const r=scr.getBoundingClientRect(),mid=r.top+r.height*.4;let ci=0;
   dv.forEach(d=>{if(d.getBoundingClientRect().top>=mid)ci=Math.max(ci,+d.dataset.dv)});sgfShow(ci)}
 let sgfRaf=0;scr.addEventListener('scroll',()=>{if(!sgfRaf)sgfRaf=requestAnimationFrame(()=>{sgfRaf=0;sgfPick()})},{passive:true});
-sgf.onclick=()=>{const ci=sgfCi;if(ci<0)return;const t=scr.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})};
+sgf.onclick=()=>{const ci=sgfCi;if(ci<0)return;if(!chOpen(ci)){startPlace(ci);return}const t=scr.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})};
 function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const n=streak(),k=scr.querySelector('.sgstk');k.classList.toggle('on',n>0);k.innerHTML=`${I.flame}<b>${n}</b><small>day streak</small>`;k.setAttribute('aria-label',`${n} day streak`);sgfCi=-1;const t=ci!=null&&ci>=0?b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`):b.querySelector('.sg.cur .sgn');
   requestAnimationFrame(()=>{(t||b.querySelector('.sg.st .sgn')).scrollIntoView({block:'center'});sgfPick()})}
 function openLearn(ci=null){scr.hidden=false;renderL(ci)}
 scr.addEventListener('click',e=>{const t=e.target;
-  const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it first');return}runNode(ci,ni);return}});
+  const nb=t.closest('[data-ni]');if(nb){const ci=+nb.dataset.ci,ni=+nb.dataset.ni;if(!nOpen(ci,ni)){toast(chOpen(ci)?'Finish the lesson before it first':'Finish the chapter before it, or test out from the card below');return}runNode(ci,ni);return}});
 $('#lrClose').onclick=()=>{scr.hidden=true};
 /* book button in the main top bar, next to Projects */
 const lb=document.createElement('button');lb.id='learnb';lb.setAttribute('aria-label','Learn');lb.title='Learn';lb.innerHTML=I.book;$('#pre').after(lb);lb.onclick=()=>openLearn();
@@ -856,5 +873,5 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const v=JSON.parse(b.dataset.v);cmSet(p,v);if(p==='bodySame'||p==='eyes.style'||p==='vlfo.shape'){cmCtl();cmPv();return}if(p==='wave.type')drawWed();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.closest('.lsw')){const ci=b.parentElement.querySelector('input[type=color]');if(ci)ci.value=v}});
 
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
-window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
+window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,startPlace,chOpen,nOpen,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
 })();

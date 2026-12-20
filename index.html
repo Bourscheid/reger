@@ -875,6 +875,7 @@ body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok){grid-tem
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(.tok,.stok,.ftok){touch-action:pan-x!important}
 body.libo.pal:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp .libback,body.libo.pal2:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp .libback{left:12px;top:50%;bottom:auto;transform:translateY(-50%)}
 body.libmv #libp{transition:none!important;animation:none!important;opacity:.9;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
 #libzone{position:fixed;z-index:60;pointer-events:none;display:none;border-radius:4px;background:#a9a3ff;box-shadow:0 0 18px rgba(169,163,255,.8)}
 body.libmv #libzone{display:block}
 #libzone[data-d=r]{right:4px;top:15%;bottom:15%;width:4px}#libzone[data-d=l]{left:4px;top:15%;bottom:15%;width:4px}
@@ -2556,6 +2557,17 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
     if(d!==LD()){document.body.dataset.libdock=d;try{localStorage.setItem('reger.libdock',d)}catch(_){}placeLib();buzz()}};
   grip.addEventListener('pointerup',gEnd2);grip.addEventListener('pointercancel',gEnd2);
   lib.addEventListener('pointerdown',()=>{libDownT=performance.now()},true);
+  /* horizontal docks (top, bottom): the mouse wheel scrolls the list sideways, and a mouse drag sideways scrolls it too (touch pans natively).
+     A drag up or down, or one that starts after holding until the ring is full, still picks the item up */
+  const hzDock=()=>/[tb]/.test(document.body.dataset.libdock||''),libList=t=>(t&&t.closest&&t.closest('#tokens,#subtok,#fxtok,#ptok'))||[...lbd.children].find(x=>x.matches('#tokens,#subtok,#fxtok,#ptok')&&getComputedStyle(x).display!=='none');
+  lib.addEventListener('wheel',e=>{if(!hzDock()||!document.body.classList.contains('libo'))return;const L=libList(e.target);if(!L)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;L.scrollLeft+=e.deltaMode===1?d*40:d;e.preventDefault();e.stopPropagation()},{passive:false});
+  let ms=null;lib.addEventListener('pointerdown',e=>{ms=null;if(e.pointerType!=='mouse'||e.button!==0||!hzDock()||e.target.closest('.libgrip,.libback'))return;const L=libList(e.target);if(L)ms={L,x:e.clientX,y:e.clientY,sl:L.scrollLeft,t:performance.now(),id:e.pointerId,m:null,tg:e.target}},true);
+  lib.addEventListener('pointermove',e=>{if(!ms||e.pointerId!==ms.id)return;const dx=e.clientX-ms.x,dy=e.clientY-ms.y;
+    if(!ms.m){if(Math.hypot(dx,dy)<6)return;ms.m=performance.now()-ms.t<220&&Math.abs(dx)>=Math.abs(dy)?'s':'p';
+      if(ms.m==='s'){ms.tg.dispatchEvent(new PointerEvent('pointercancel',{pointerId:e.pointerId,pointerType:'mouse',bubbles:true}));document.body.classList.add('libscr')}}
+    if(ms.m==='s'){ms.L.scrollLeft=ms.sl-dx;e.stopPropagation();e.preventDefault()}},true);
+  const msEnd=e=>{if(!ms||e.pointerId!==ms.id)return;const m=ms.m;ms=null;if(m==='s'){document.body.classList.remove('libscr');e.stopPropagation();const k=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',k,{capture:true,once:true});setTimeout(()=>removeEventListener('click',k,true),0)}};
+  addEventListener('pointerup',msEnd,true);addEventListener('pointercancel',e=>{if(ms&&ms.m==='s'&&e.pointerType==='mouse'&&!e.isTrusted)return;msEnd(e)},true);
   lib.addEventListener('touchmove',e=>{if((td_&&td_.g)||(ft&&ft.g)||(pt&&pt.g)||(st_&&st_.g)||((td_||ft||pt||st_)&&performance.now()-libDownT>220))e.preventDefault()},{passive:false});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('libo'))shut()});
   /* a tap outside the drawer (not on the drawer, toolbar or tray) closes it; a drag or pinch on the table leaves it open */

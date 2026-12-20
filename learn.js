@@ -24,8 +24,8 @@ const I={table:SV('<circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><c
 
 /* ---------- built-in lesson projects: never listed with the user's projects ---------- */
 function drums(sounds,pat,o={}){const n={id:R.uid(),type:'drums',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('drums'),placed:{}};
-  Object.values(n.kit).forEach(t=>{R.normT(t);t.notes=[];t.groove=''});sounds.forEach(k=>n.placed[k]={auto:1});
-  Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>R.setHit(t,b*res+i,100))});return n}
+  Object.values(n.kit).forEach(t=>{t.notes=[];t.groove=''});sounds.forEach(k=>n.placed[k]={auto:1});
+  Object.entries(pat||{}).forEach(([k,st])=>{const t=n.kit[k],res=t.res||16;for(let b=0;b<n.bars;b++)st.forEach(i=>t.notes.push(hitN(b*res+i,0)))});return n}
 const proj=(bpm,nodes)=>({...clone(R.PJBLANK),bpm,nodes});
 function inst(snd,notes,o={}){const n={id:R.uid(),type:'inst',x:o.x||0,y:o.y||0,bars:o.bars||1,kit:R.emptyKit('inst'),placed:{}};n.placed[snd]={auto:1};const t=n.kit[snd];Object.assign(t,{key:0,scale:'Major',oct:3,mode:'poly'});
   t.notes=(notes||[]).map(([s,len,deg])=>({id:R.uid(),s,len,deg,vel:100,chance:1}));return n}
@@ -39,8 +39,10 @@ const ctl=()=>window.__ctl;
 const libOpen=()=>document.body.classList.contains('libo'),drumsPal=()=>document.body.classList.contains('pal2')&&!!$('#ptok .stok[data-d="kick"]');
 /* single sounds on the table: the node holding a sound, its track, and its steps */
 const nodeOf=k=>R.S.nodes.find(n=>n.kit&&n.kit[k]&&n.placed&&n.placed[k]);
-const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>R.hitAt(t,i)>0)};
-const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;L.forEach(i=>{if(!(R.hitAt(n.kit[k],i)>0))R.setHit(n.kit[k],i,100)});if(R.bId===k)R.refreshUI();R.save()};
+/* a beat in the piano roll: a one-step note per hit */
+const hitN=(s,deg)=>({id:R.uid(),s,len:1,deg,vel:100,chance:1}),hasN=(t,i)=>t.notes.some(o=>o.s===i);
+const trkOn=(k,L)=>{const n=nodeOf(k),t=n&&n.kit[k];return!!t&&L.every(i=>hasN(t,i))};
+const trkSet=(k,L)=>{const n=nodeOf(k);if(!n)return;const t=n.kit[k];L.forEach(i=>{if(!hasN(t,i))t.notes.push(hitN(i,R.c3Deg(t)))});if(R.bId===k)R.refreshUI();R.save()};
 const ptap=sel=>{const e=$(sel);if(!e)return;const r=e.getBoundingClientRect(),o={bubbles:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2,pointerId:1};e.dispatchEvent(new PointerEvent('pointerdown',o));e.dispatchEvent(new PointerEvent('pointerup',o))};
 const openDrums=()=>{if(!libOpen())clk('#libb');ptap('#tokens .tok[data-t="drums"]')};
 const addSnd=k=>{if(!drumsPal())openDrums();ptap(`#ptok .stok[data-d="${k}"]`)};
@@ -597,7 +599,7 @@ function cue(next){let raf=0;
   const loop=()=>{raf=requestAnimationFrame(loop);const p=pos16(),K=kit(),want={};next().filter(m=>m.t==='drum'&&m.at!=null).forEach(m=>(want[m.key]=want[m.key]||new Set()).add(m.at));
     D.forEach(d=>{const el=padOf(d.id);if(!el)return;let c=false,b=false;
       if(p!=null){const W=want[d.id];if(W)c=[...W].some(a=>((p-a)%16+16)%16<1.2);
-        const tr=K&&K[d.id];if(tr&&tr.notes&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=R.hitAt(tr,s)>0&&p-Math.floor(p)<.85}}
+        const tr=K&&K[d.id];if(tr&&tr.notes&&!tr.mute){const per=(tr.res||16)/16,s=Math.floor(p)*per;b=hasN(tr,s)&&p-Math.floor(p)<.85}}
       let rd=0;if(p!=null&&want[d.id]&&!c)rd=Math.max(0,...[...want[d.id]].map(a=>{const t=((a-p)%16+16)%16;return t<=4?1-t/4:0}));
       el.classList.toggle('lcue',c);el.classList.toggle('lbeat',b&&!c&&!rd);el.classList.toggle('lprep',rd>0);el.style.setProperty('--rdy',rd.toFixed(2))});
     const bt=document.querySelector('#lrn .lbeats');if(bt){const st=+bt.dataset.st,n=bt.children.length,cur=p==null?-1:Math.floor(p/st)%n;[...bt.children].forEach((x,j)=>x.classList.toggle('now',j===cur))}};
@@ -659,7 +661,7 @@ async function step(me,st,fast){live(me);
 const toast=t=>R.toast&&R.toast(t);
 async function playNotes(o){const d=o.dur||.5,seq=o.notes.map(m=>[[].concat(m),d]);R.earPlay(seq);await sleep(seq.length*d*1000+250)}
 /* a lesson starts from the app's own view: zoom, tabs and other remembered view choices go back to their defaults (leave() restores the user's) */
-function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lin=true;S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full','hl'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
+function freshView(){const S=R.S;S.zoom=24;S.tab='pat';S.lane='vel';delete S.rz;if(S.ctl){['tab','lay','kpg','full','hl'].forEach(k=>delete S.ctl[k]);S.ctl.oct=3;S.ctl.bank=0}}
 /* lessons in one topic build on each other: a lesson starts from the setup the previous one ended with, and the music keeps playing.
    Right after the previous lesson the table is simply kept; otherwise its saved end state is loaded */
 const prevIn=(c,ni)=>{if(c.ex)return null;const n=c.nodes[ni],p=ni>0&&c.nodes[ni-1];return p&&(c.topics?p.tp===n.tp:true)?p:null};

@@ -310,7 +310,7 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 #lrn .lbub.typing .lflt{opacity:1;pointer-events:auto}
 /* hidden teaching tool screen and its secret trigger in the Settings top bar */
 #mst .edh{position:relative}
-#mst .lsec{position:absolute;right:0;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;background:none;opacity:0;-webkit-tap-highlight-color:transparent}
+#mst .lsec{position:absolute;right:0;top:50%;width:64px;height:56px;margin-top:-28px;touch-action:manipulation;z-index:2;padding:0;border:0;background:none;opacity:0;-webkit-tap-highlight-color:transparent}
 #ltsc{position:fixed;inset:0;z-index:31;background:#08080a;overflow-y:auto;overflow-x:hidden;padding:max(12px,var(--sit)) 16px calc(96px + var(--sib))}#ltsc[hidden]{display:none}
 #ltsc .sheet{max-width:560px;margin:0 auto}
 #ltsc .ltsh{margin:8px 0 16px;text-align:center;font:400 20px var(--px);text-transform:uppercase}
@@ -349,3 +349,4 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 @media (orientation:landscape) and (max-height:700px){#lrs .sgtop{right:calc(68px + var(--sir));padding-top:10px}#lrs{padding-top:64px}}
 #lrn .lstk{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 2px;color:#ff8a3d;font:600 13px var(--mono)}#lrn .lstk svg{width:22px;height:22px;fill:#ff8a3d33}#lrn .lstk b{font:400 20px var(--px)}
 #lrs .sg.st .sgl{top:50%;transform:translateY(-50%);gap:1px}#lrs .sg.st.r .sgl{left:44px;justify-items:start}#lrs .sg.st.l .sgl{left:auto;right:44px;justify-items:end}
+#mst .edh h2{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

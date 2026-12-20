@@ -743,7 +743,7 @@ const stepTxt=st=>{const s=x=>esc(String(x).replace(/<[^>]+>/g,''));switch(st.do
   case'highlight':return list(st.el).map(s).join(', ');case'keys':return'keys '+list(st.ms).join(', ');case'pads':return'pads '+list(st.is).join(', ');
   case'gesture':return`${st.g} on ${s(st.el||`${st.x}%, ${st.y}%`)}${st.to?' → '+s(st.to):''}`;case'transport':return st.play?'play':'stop';
   case'demand':return`tap ${list(st.el).map(s).join(', ')}${st.until?' · until done':''}`;case'listen':return st.seq.map(m=>s(m.key||m.m||m.i||m.t)).join(' → ')+(st.strict?' · in order':'');
-  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.gen?st.n:st.items.length} exercise${(st.gen?st.n:st.items.length)>1?'s':''} on the ${st.on||'keys'}: `+st.items.map(x=>x.k).join(', ');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
+  case'sound':return'plays '+list(st.notes).join(' ');case'quiz':return st.ear?`ear training: ${st.ear}`:`“${s(st.q)}”`;case'check':return'checks the result';case'drill':return`${st.gen?st.n:st.items.length} exercise${(st.gen?st.n:st.items.length)>1?'s':''} on the ${st.on||'keys'}`+(st.items?': '+st.items.map(x=>x.k).join(', '):', generated fresh each run');case'wait':return st.ms?st.ms+' ms':st.bars+' bars';case'set':return'changes the app';default:return''}};
 function toolHTML(){return`<div id="ltool">
   <div class="row ltr"><button class="ld" data-lt="all" aria-pressed="${!!P.all}">Unlock all lessons</button><button class="ld" data-lt="reset">Reset progress</button></div>
   <h4>Lesson projects</h4><p class="note">Built into the app and never listed with your projects.</p>
@@ -757,11 +757,13 @@ const tsc=document.createElement('section');tsc.id='ltsc';tsc.hidden=true;tsc.se
 tsc.innerHTML=`<div class="sheet"><h2 class="ltsh">Teaching tool</h2><div class="ltsb"></div></div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="ltscClose" aria-label="Close">${I.x}</button></div>`;document.body.append(tsc);
 function openTool(){tsc.querySelector('.ltsb').innerHTML=toolHTML();tsc.hidden=false;tsc.scrollTop=0}
 {const h=$('#mst .edh'),sec=document.createElement('button');sec.className='lsec';sec.tabIndex=-1;sec.setAttribute('aria-hidden','true');h.append(sec);
-  let n=0,t=0;sec.addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n>=5){n=0;openTool()}})}
+  /* counted on pointerdown, not click: iOS swallows clicks in a fast run of taps (double-tap zoom). Holding the Settings title for a second works too */
+  let n=0,t=0;sec.addEventListener('pointerdown',e=>{e.preventDefault();const now=Date.now();n=now-t<900?n+1:1;t=now;if(n>=5){n=0;openTool()}});
+  const tt=h.querySelector('h2');if(tt){let lp=0;const end=()=>{clearTimeout(lp);lp=0};tt.addEventListener('pointerdown',()=>{end();lp=setTimeout(()=>{lp=0;openTool()},1000)});['pointerup','pointercancel','pointerleave'].forEach(ev=>tt.addEventListener(ev,end));tt.addEventListener('contextmenu',e=>e.preventDefault())}}
 tsc.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ltscClose'){tsc.hidden=true;return}if(!b.closest('#ltool'))return;
   if(b.dataset.lt==='all'){const k='all';P[k]=!P[k];saveP();b.setAttribute('aria-pressed',P[k]);return}
   if(b.dataset.lt==='chars'){openCM();return}
-  if(b.dataset.lt==='reset'){if(b.dataset.sure){P.done={};P.last=null;saveP();b.textContent='Progress reset';delete b.dataset.sure;$('#ltool').outerHTML=toolHTML();return}b.dataset.sure=1;b.textContent='Tap again to reset';return}
+  if(b.dataset.lt==='reset'){if(b.dataset.sure){P.done={};P.last=null;P.sk=null;saveP();b.textContent='Progress reset';delete b.dataset.sure;$('#ltool').outerHTML=toolHTML();return}b.dataset.sure=1;b.textContent='Tap again to reset';return}
   if(b.dataset.run){const[ci,ni,i]=b.dataset.run.split('.').map(Number);tsc.hidden=true;$('#mst').hidden=true;runNode(ci,ni,i);return}
   if(b.dataset.lt==='test'){tsc.hidden=true;$('#mst').hidden=true;const out=[];for(const x of ALLN){let r;try{r=await runNode(x.ci,x.ni,0,{fast:true});r=r&&!r.abort?'pass':'stopped'}catch(err){r='fail: '+err.message}out.push([x.n.id,x.n.n,r]);}
     await leave();openTool();await sleep(50);$('#ltres').innerHTML=`<ul class="ltr2">${out.map(([id,n,r])=>`<li class="${r==='pass'?'ok':'no'}"><code>${id}</code> ${esc(n)}: ${esc(r)}</li>`).join('')}</ul>`;$('#ltres').scrollIntoView({block:'center'})}});

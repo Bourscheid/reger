@@ -153,7 +153,7 @@ function badges(){}
 /* toolbar button, after play */
 {const tb=$('#tbar'),pl=$('#play');if(tb){const cb=document.createElement('button');cb.id='ctlb';cb.setAttribute('aria-label','Controller');
   cb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 20v-6M11 20v-6M15 20v-6M19 20v-6M6.5 8h2M10.5 8h2"/><circle cx="16.5" cy="8" r="1.2"/></svg>';
-  if(pl&&pl.parentNode===tb)pl.after(cb);else tb.append(cb);cb.onclick=openCtl}}
+  tb.prepend(cb);cb.onclick=openCtl}}
 
 /* channel items for the long-press menus on nodes and on sounds inside a group */
 const ctx=$('#ctx');if(ctx)new MutationObserver(()=>{if(ctx.hidden)ctx.classList.remove('chg')}).observe(ctx,{attributes:true,attributeFilter:['hidden']});

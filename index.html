@@ -841,19 +841,17 @@ body.libo:not(.pal) #libp #fxtok,body.libo:not(.pal2) #libp #ptok{display:none!i
 body.libo #libp .tok,body.libo #libp .stok,body.libo #libp .ftok{touch-action:pan-y!important;width:62px;height:62px}
 body.libo #libp #trayMsg{display:none}body.libo #toast{top:calc(var(--sit) + 16px)!important;bottom:auto!important}body.libo:not([data-view=kit]) #libp #subtok{display:none!important}
 /* library: a sheet floating on the right above the toolbar (beside it in landscape) and reaching the top of the screen. The toolbar stays.
-   One column lists the categories; opening one adds a second column with its devices. Each column scrolls up and down */
+   It lists the categories in one column; opening one shows only that category's devices, two to a row, with a floating back arrow at the bottom. Lists scroll up and down */
 body.libo #libp{left:auto!important;right:var(--libr,calc(10px + var(--sir)))!important;top:calc(10px + var(--sit))!important;bottom:var(--libb,96px)!important;height:auto!important;max-height:none!important;width:112px!important;max-width:none!important;border-radius:22px!important;border:1px solid #2a2f36!important;padding:0!important;transform:none;transition:width .22s cubic-bezier(.2,.8,.2,1),transform .25s,opacity .2s;animation:libIn .24s cubic-bezier(.2,.8,.2,1)}
 body.libo.pal:not([data-view=kit]) #libp,body.libo.pal2:not([data-view=kit]) #libp{width:224px!important}
 @keyframes libIn{from{opacity:0;transform:translateX(24px)}}
 body.libo.libdrag #libp{transform:translateX(calc(100% + 30px))!important;opacity:0}
 body.libo #libp .libhead{display:none!important}
-body.libo #libp .libfoot{order:-1;padding:12px 12px 10px!important;border-top:0!important;border-bottom:1px solid #2a2f36;background:transparent!important}
-body.libo #libp .libfoot .libt{height:auto!important;min-height:0}body.libo #libp .libfoot .libx,body.libo #libp .libfoot .libbk{display:none!important}
-body.libo #libp .libt h3{font-size:11px!important;line-height:1.3;white-space:normal}
 body.libo #libp .libbody{display:flex!important;flex-direction:row;align-items:stretch;overflow:hidden!important;padding:0!important}
 body.libo #libp #tokens,body.libo #libp #subtok,body.libo #libp #fxtok,body.libo #libp #ptok{grid-template-columns:1fr!important;width:112px;flex:none!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:14px 0 40px!important;row-gap:30px!important;align-content:start}
-body.libo.pal:not([data-view=kit]) #libp #tokens,body.libo.pal2:not([data-view=kit]) #libp #tokens{display:grid!important}
-body.libo #libp #fxtok,body.libo #libp #ptok{border-left:1px solid #2a2f36}
+body.libo #libp #fxtok,body.libo #libp #ptok{grid-template-columns:1fr 1fr!important;width:100%;flex:1 1 auto!important;padding:14px 4px 96px!important}
+body.libo #libp .libfoot{display:none!important}
+#libp .libback{display:none}body.libo.pal:not([data-view=kit]) #libp .libback,body.libo.pal2:not([data-view=kit]) #libp .libback{display:grid;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;width:52px;height:52px;border-radius:50%;border:1px solid #2a2f36;background:rgba(26,29,34,.96);color:var(--ink);place-items:center;padding:0;box-shadow:0 8px 22px rgba(0,0,0,.55)}
 body.libo #libp .tok.on{box-shadow:0 0 0 2px #08080a,0 0 0 4px var(--sc)!important}body.libo #libp .tok.on .tl{color:var(--ink)}
 .nlab{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font:600 10px var(--mono);font-style:normal;color:var(--mute);white-space:nowrap;pointer-events:none;letter-spacing:.02em}
 #tutc .tqz{display:flex;gap:8px;align-items:center;margin-top:10px}
@@ -2496,7 +2494,7 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   const tb=document.createElement('div');tb.id='tbar';tb.setAttribute('role','toolbar');tb.setAttribute('aria-label','Tools');
   const lb=document.createElement('button');lb.id='libb';lb.setAttribute('aria-label','Library');lb.setAttribute('aria-pressed','false');
   lb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M8.5 4v16"/><path d="M13 5l4 15M17.2 4.2l3.8 15"/></svg>';
-  tb.append($('#back'),lb,$('#play'));tr.prepend(lib);tr.append(tb);top.insertBefore($('#mix'),document.querySelector('#top .bpm'));top.insertBefore($('#pre'),$('#mix'));
+  tb.append($('#back'),$('#play'),lb);tr.prepend(lib);tr.append(tb);top.insertBefore($('#mix'),document.querySelector('#top .bpm'));top.insertBefore($('#pre'),$('#mix'));
   const LQ2=matchMedia('(orientation:landscape) and (max-height:700px)'),placeScn=()=>{const sc=$('#scn');if(sc.parentNode!==stage)stage.append(sc)};placeScn();LQ2.addEventListener?LQ2.addEventListener('change',placeScn):LQ2.addListener(placeScn);
   const placeLib=()=>{const t=$('#tbar');if(!t)return;const r=t.getBoundingClientRect(),B=document.body.style;if(r.height>r.width){B.setProperty('--libr',(innerWidth-r.left+10)+'px');B.setProperty('--libb','calc(10px + var(--sib))')}else{B.setProperty('--libr','calc(10px + var(--sir))');B.setProperty('--libb',(innerHeight-r.top+10)+'px')}};
   addEventListener('resize',placeLib);
@@ -2515,6 +2513,7 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   hd.addEventListener('pointermove',e=>{if(!hg)return;const now=performance.now();hg.v=(e.clientY-hg.y)/Math.max(1,now-hg.t);hg.y=e.clientY;hg.t=now;const h=Math.max(90,Math.min(innerHeight*.9,hg.h0-(e.clientY-hg.y0)));lib.style.height=h+'px';lib.style.maxHeight='none'});
   const hEnd=()=>{if(!hg)return;const h=lib.offsetHeight,g=hg;hg=null;lib.classList.remove('rsz');if(h<170||(g.v>.9&&h<g.h0)){shut()}else lib.style.height=h+'px'};
   hd.addEventListener('pointerup',hEnd);hd.addEventListener('pointercancel',hEnd);
+  const bk=document.createElement('button');bk.className='libback';bk.setAttribute('aria-label','Back to the library');bk.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';lib.append(bk);bk.onclick=()=>foot.querySelector('.libbk').click();
   lib.addEventListener('pointerdown',()=>{libDownT=performance.now()},true);
   lib.addEventListener('touchmove',e=>{if((td_&&td_.g)||(ft&&ft.g)||(pt&&pt.g)||(st_&&st_.g)||((td_||ft||pt||st_)&&performance.now()-libDownT>220))e.preventDefault()},{passive:false});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('libo'))shut()});
@@ -2588,9 +2587,9 @@ const lvlT={};
 const lvl={};
 function meter(c,p,r,frac,col,hot){c.save();c.lineWidth=3;c.lineCap='round';
   if(frac>0){c.strokeStyle=col;c.globalAlpha=hot?1:.55;if(GLOW&&!RM){c.shadowColor=col;c.shadowBlur=hot?16:6}c.beginPath();c.arc(p.x,p.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,frac));c.stroke()}c.restore()}
-/* a group's loop ring follows its rounded-square shape: one segment per bar along the outline, starting at the top centre */
+/* a group's loop ring follows its rounded-square shape, its corners concentric with the node's (26% of a 72px node, plus the gap): one segment per bar along the outline, starting at the top centre */
 function boxPath(c,p,h,rr){c.beginPath();c.moveTo(p.x,p.y-h);c.lineTo(p.x+h-rr,p.y-h);c.arc(p.x+h-rr,p.y-h+rr,rr,-Math.PI/2,0);c.lineTo(p.x+h,p.y+h-rr);c.arc(p.x+h-rr,p.y+h-rr,rr,0,Math.PI/2);c.lineTo(p.x-h+rr,p.y+h);c.arc(p.x-h+rr,p.y+h-rr,rr,Math.PI/2,Math.PI);c.lineTo(p.x-h,p.y-h+rr);c.arc(p.x-h+rr,p.y-h+rr,rr,Math.PI,Math.PI*1.5);c.closePath()}
-function segBox(c,p,r,B,cb,col,hot){c.save();c.lineWidth=4;c.lineCap='butt';const h=r*.96,rr=h*.38,L=8*h-8*rr+2*Math.PI*rr,g=L/B,gap=B>1?Math.min(r*.14,g*.2):0;
+function segBox(c,p,r,B,cb,col,hot){c.save();c.lineWidth=4;c.lineCap='butt';const h=r*.96,cc=r*36/46,rr=Math.min(h,.26*2*cc+(h-cc)),L=8*h-8*rr+2*Math.PI*rr,g=L/B,gap=B>1?Math.min(r*.14,g*.2):0;
   for(let i=0;i<B;i++){c.strokeStyle=i===cb?(hot?'#ffffff':col):'rgba(255,255,255,.17)';c.setLineDash([0,i*g+gap/2,g-gap,L]);boxPath(c,p,h,rr);c.stroke()}c.restore()}
 function segRing(c,p,r,B,cb,col,hot,box){if(box)return segBox(c,p,r,B,cb,col,hot);c.save();c.lineWidth=4;c.lineCap='butt';const g=Math.PI*2/B,gap=B>1?Math.min(.14,g*.2):0;for(let i=0;i<B;i++){const a0=-Math.PI/2+i*g+gap/2;c.strokeStyle=i===cb?(hot?'#ffffff':col):'rgba(255,255,255,.17)';c.beginPath();c.arc(p.x,p.y,r,a0,a0+g-gap);c.stroke()}c.restore()}
 function draw(prog){draw0(prog)}

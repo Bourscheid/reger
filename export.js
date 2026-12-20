@@ -1,5 +1,5 @@
 /* Reger: export (MIDI, Ableton Live Set, DAWproject) */
-(()=>{const N=window.__REGER,$=s=>document.querySelector(s),{kindOf,subDef,baseOf,midiOf,pjFlush,toast}=N;
+(()=>{const N=window.__REGER,$=s=>document.querySelector(s),{clipK,kindOf,subDef,baseOf,midiOf,pjFlush,toast}=N;
 /* ---------- export the open project: MIDI, Ableton Live Set, DAWproject ---------- */
 
 const GM={kick:36,rim:37,snare:38,clap:39,ch:42,tl:45,oh:46,tm:47,crash:49,th:50,ride:51,tamb:54,cow:56,conga:63,shk:70};
@@ -10,13 +10,13 @@ const fileBase=()=>pjName().replace(/[^\p{L}\p{N} ._-]+/gu,' ').replace(/\s+/g,'
 /* the tracks: every instrument sound is a track; each node's drums share one track (GM drum notes, like a Drum Rack) */
 function expTracks(){const S=N.S,T=[];
   S.nodes.forEach(nd=>{if(!nd.kit)return;const keys=Object.keys(nd.kit).filter(k=>nd.placed&&nd.placed[k]),bars=nd.bars||4;
-    const dk=keys.filter(k=>kindOf(k)==='drums'&&nd.kit[k].steps&&nd.kit[k].steps.some(Boolean));
+    const dk=keys.filter(k=>clipK(nd.kit[k])==='steps'&&nd.kit[k].steps&&nd.kit[k].steps.some(Boolean));
     if(dk.length)T.push({nd,keys:dk,drum:true,bars,name:dk.length===1?subDef(dk[0]).n:(nd.type==='mix'?'Mix drums':'Drums')});
-    keys.filter(k=>kindOf(k)!=='drums'&&nd.kit[k].notes&&nd.kit[k].notes.length).forEach(k=>T.push({nd,keys:[k],drum:false,bars,name:nd.kit[k].pn||subDef(k).n}))});
+    keys.filter(k=>clipK(nd.kit[k])==='notes'&&nd.kit[k].notes.length).forEach(k=>T.push({nd,keys:[k],drum:false,bars,name:nd.kit[k].pn||subDef(k).n}))});
   return T}
 /* notes of one loop, in beats; on(key) says whether that sound plays */
 function loopNotes(t,on){const out=[];t.keys.forEach(k=>{if(!on(k))return;const n=t.nd.kit[k],st=4/n.res,N=n.res*t.bars;
-    if(t.drum){const p=GM[baseOf(k)]??36;for(let i=0;i<N;i++){const v=n.steps[i];if(v)out.push({p,t:i*st,d:st,v:Math.max(1,Math.min(127,Math.round(v)))})}}
+    if(t.drum){const p=kindOf(k)==='drums'?(GM[baseOf(k)]??36):60+(n.tune||0);for(let i=0;i<N;i++){const v=n.steps[i];if(v)out.push({p,t:i*st,d:st,v:Math.max(1,Math.min(127,Math.round(v)))})}}
     else n.notes.forEach(o=>{if(o.s>=N)return;const p=midiOf(n,o.deg);if(p<0||p>127)return;out.push({p,t:o.s*st,d:Math.max(.05,Math.min(o.len,N-o.s)*st),v:Math.max(1,Math.min(127,Math.round(o.vel??100)))})})});
   return out}
 const keyOn=(t,st)=>k=>st?!(st.p)&&!(st.m&&st.m[k]):!t.nd.paused&&!t.nd.kit[k].mute;

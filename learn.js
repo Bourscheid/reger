@@ -566,7 +566,7 @@ async function nav(to){const i=to.indexOf(':'),k=i<0?to:to.slice(0,i),a=i<0?'':t
   await toMain();if(k==='main')return;
   if(k==='settings'){R.openMst();await sleep(250);return}
   if(k==='group'||k==='clip'){const n=k==='group'?(R.S.nodes.find(x=>x.id===a)||R.S.nodes.find(x=>x.type===a)):R.S.nodes.find(x=>x.placed&&x.placed[a]);if(!n)return;
-    R.openKit0(n);await waitFor(()=>R.view==='kit');await sleep(350);if(k==='clip'){if(R.kindOf(a)==='drums')R.openEd(a);else R.openBass(n,a);await sleep(350)}}}
+    R.openKit0(n);await waitFor(()=>R.view==='kit');await sleep(350);if(k==='clip'){R.openClip(n,a);await sleep(350)}}}
 /* block taps outside the demanded element while a demand waits */
 let GATE=null;
 /* during a lesson only what it asks for can be touched: the highlighted targets (and controller keys or pads), the task's own targets and the lesson's bubble and bar. Clicks the lesson makes itself are not trusted events and pass. A blocked tap during a task counts as a mistake */

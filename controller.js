@@ -1,6 +1,6 @@
 /* Reger: controller (MIDI channels, keys, pads, knobs, recording) */
 (()=>{const N=window.__REGER;if(!N)return;const $=s=>document.querySelector(s);{const l=document.createElement('link');l.rel='stylesheet';l.href='controller.css';document.head.append(l)}{const l=document.createElement('link');l.rel='stylesheet';l.href='knobs.css';document.head.append(l);const k=document.createElement('script');k.src='knobs.js';document.body.append(k)}
-const {kindOf,subDef,baseOf,midiOf,toast,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS}=N;
+const {clipK,kindOf,subDef,baseOf,midiOf,toast,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS}=N;
 const PADD=['kick','snare','clap','rim','ch','oh','tl','crash','tm','th','ride','cow','shk','tamb','conga'];
 const GMN={kick:36,rim:37,snare:38,clap:39,ch:42,tl:45,oh:46,tm:47,crash:49,th:50,ride:51,tamb:54,cow:56,conga:63,shk:70};
 const NOTE=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],nn=m=>NOTE[m%12]+(Math.floor(m/12)-2);
@@ -8,8 +8,8 @@ const C=()=>{const S=N.S;if(!S.ctl)S.ctl={};const c=S.ctl;c.ch=c.ch||{};c.km=c.k
 let saveT=0;const later=()=>{clearTimeout(saveT);saveT=setTimeout(save,300)};
 /* ---------- channels ---------- */
 function sources(){const L=[];N.S.nodes.forEach(nd=>{if(!nd.kit)return;const ks=Object.keys(nd.kit);
-  if(ks.some(k=>kindOf(k)==='drums'))L.push({id:nd.id+'|drums',nd,drum:true,name:nd.type==='mix'?'Mix drums':'Drums'});
-  ks.filter(k=>kindOf(k)!=='drums'&&(nd.placed&&nd.placed[k])).forEach(k=>L.push({id:nd.id+'|'+k,nd,key:k,drum:false,name:nd.kit[k].pn||subDef(k).n}))});
+  if(ks.some(k=>clipK(nd.kit[k])==='steps'&&(kindOf(k)==='drums'||(nd.placed&&nd.placed[k]))))L.push({id:nd.id+'|drums',nd,drum:true,name:nd.type==='mix'?'Mix drums':'Drums'});
+  ks.filter(k=>clipK(nd.kit[k])==='notes'&&(nd.placed&&nd.placed[k])).forEach(k=>L.push({id:nd.id+'|'+k,nd,key:k,drum:false,name:nd.kit[k].pn||subDef(k).n}))});
   /* nothing on the table yet: play preview sounds until Record puts real ones there (not in lessons, which bring their own) */
   if(!N.learning&&N.ctlTemp){const T=N.ctlTemp();if(!L.some(s=>s.drum))L.push({id:'tmp|drums',nd:T.d,drum:true,name:'Drums · preview',tmp:1});if(!L.some(s=>!s.drum))L.push({id:'tmp|electric',nd:T.i,key:'electric',drum:false,name:'Electric · preview',tmp:1})}
   return L}
@@ -27,7 +27,7 @@ const now=()=>audio().currentTime+.005;
 const tickNow=()=>N.tk-(N.nt-N.ac.currentTime)/td();
 function drumFor(src,m){const k=Object.keys(GMN).find(x=>GMN[x]===m);if(!k)return null;const keys=Object.keys(src.nd.kit).filter(x=>baseOf(x)===k);return keys.find(x=>src.nd.placed&&src.nd.placed[x])||keys[0]||null}
 function trigDrum(src,key,vel){if(!key||!src.nd.kit[key])return;hit(src.nd,key,now(),vel);N.emit&&N.emit('drum',{node:src.nd.id,key,vel});rec({src,key,vel})}
-function startNote(src,m,vel){const n0=src.nd.kit[src.key],t=now(),n=eff(n0,src.nd.id+'|'+src.key,t);const vh=voice(n,t,8,hz(m),vel,bus(src.nd.id,src.key,n));return{vh,src,m,vel,t0:N.playing?tickNow():null}}
+function startNote(src,m,vel){if(kindOf(src.key)==='drums'){hit(src.nd,src.key,now(),vel,m-60);return{vh:null,src,m,vel,t0:N.playing?tickNow():null}}const n0=src.nd.kit[src.key],t=now(),n=eff(n0,src.nd.id+'|'+src.key,t);const vh=voice(n,t,8,hz(m),vel,bus(src.nd.id,src.key,n));return{vh,src,m,vel,t0:N.playing?tickNow():null}}
 function endNote(h){if(!h)return;const ac=N.ac;if(h.vh&&h.vh.p){try{const t=ac.currentTime,r=Math.max(.04,Math.min(1.5,(h.src.nd.kit[h.src.key].r)||.15));h.vh.p.cancelScheduledValues(t);h.vh.p.setValueAtTime(h.vh.p.value,t);h.vh.p.setTargetAtTime(0,t,r/4)}catch(e){}}
   if(h.t0!=null)rec({src:h.src,m:h.m,vel:h.vel,t0:h.t0,t1:tickNow()})}
 /* ---------- recording ---------- */
@@ -157,7 +157,7 @@ function badges(){}
 
 /* channel items for the long-press menus on nodes and on sounds inside a group */
 const ctx=$('#ctx');if(ctx)new MutationObserver(()=>{if(ctx.hidden)ctx.classList.remove('chg')}).observe(ctx,{attributes:true,attributeFilter:['hidden']});
-window.__chItems=(nid,key,anchor)=>{const L=chans().filter(s=>s.nd.id===nid&&(!key||(kindOf(key)==='drums'?s.drum:s.key===key)));
+window.__chItems=(nid,key,anchor)=>{const L=chans().filter(s=>s.nd.id===nid&&(!key||(clipK(s.nd.kit[key])==='steps'?s.drum:s.key===key)));
   return L.map(s=>({l:(L.length>1||key?s.name+' · ':'')+'Channel '+s.ch+' ▾',f:()=>setTimeout(()=>{const r=anchor.getBoundingClientRect();
     const used=new Set(chans().filter(x=>x.id!==s.id).map(x=>x.ch));const items=Array.from({length:16},(_,i)=>({l:`<span class="${i+1===s.ch?'on':''}${used.has(i+1)?' u':''}">${i+1}</span>`,f:()=>{C().ch[s.id]=i+1;later();badges();toast(`${s.name} → channel ${i+1}`)}}));
     ctx.classList.add('chg');N.menu(r.left+r.width/2,r.top,items);ctx.querySelectorAll('button>span').forEach(sp=>{sp.className.split(' ').filter(Boolean).forEach(c=>sp.parentNode.classList.add('c'+c))})},0)}))};

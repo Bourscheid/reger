@@ -2615,8 +2615,8 @@ function mwUpd(rms,now){const e=Math.min(1,rms*3);if(RM||!playing){mwSlow=e;retu
   if(e>.04&&e>mwSlow*1.35+.02&&now-mwLast>70){MW.push({t:now,a:Math.min(1,e*1.4)});mwLast=now;if(MW.length>24)MW.shift()}mwSlow+=(e-mwSlow)*.12}
 function mwDraw(c,X,Y,now){const r0=15*Z;c.save();
   for(let i=MW.length-1;i>=0;i--){const w=MW[i],k=(now-w.t)/1400;if(k>=1){MW.splice(i,1);continue}const e=1-Math.pow(1-k,3);
-    c.strokeStyle=`rgba(242,240,255,${(.3*w.a*(1-k)).toFixed(3)})`;c.lineWidth=Math.max(.5,(1+1.5*w.a)*(1-k)*Z);c.beginPath();c.arc(X,Y,r0+e*(60+170*w.a)*Z,0,Math.PI*2);c.stroke()}
-  if(an&&playing&&!RM){const N=96,L=abuf.length,amp=Math.min(1,lv*2);c.strokeStyle=`rgba(242,240,255,${(.06+.2*amp).toFixed(3)})`;c.lineWidth=1.2*Z;c.beginPath();
+    c.strokeStyle=`rgba(242,240,255,${(.2*(1-k)).toFixed(3)})`;c.lineWidth=Math.max(.5,(1+1.5*w.a)*(1-k)*Z);c.beginPath();c.arc(X,Y,r0+e*(60+170*w.a)*Z,0,Math.PI*2);c.stroke()}
+  if(an&&playing&&!RM){const N=96,L=abuf.length,amp=Math.min(1,lv*2);c.strokeStyle=`rgba(242,240,255,.2)`;c.lineWidth=1.2*Z;c.beginPath();
     for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,v=abuf[Math.floor(j%N/N*L)]||0,r=r0+5*Z+v*26*Z;j?c.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r):c.moveTo(X+Math.cos(a)*r,Y+Math.sin(a)*r)}c.closePath();c.stroke()}
   c.restore()}
 /* beat bar: one per top bar (table and group, controller), updated every frame from the transport */

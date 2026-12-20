@@ -654,6 +654,7 @@ body.mapping #nodes .node,body.mapping #fxl .fxn,body.mapping #master{outline:2p
 <style>#cam{position:absolute;inset:0}</style>
 <style>.node.paused .core,.node.paused.off .core{background:#08080a;border:2.5px solid var(--c);filter:none;opacity:1;box-shadow:none}.node.paused .nic{color:var(--c)}.node.paused::after{display:none}</style>
 <style>#master{width:30px;height:30px;display:grid;place-items:center;color:#08080a}#master svg{display:block!important;width:12px;height:12px;pointer-events:none}#master svg path{transform:translateX(1px)}</style>
+<style>/* master: a plain white circle; the canvas draws its sound waves */#master{background:#f2f0ff!important;border:0!important;box-shadow:none!important;color:transparent}#master svg{display:none!important}</style>
 <style>
 #scn{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;gap:8px;padding:0 14px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
 #scn::-webkit-scrollbar{display:none}
@@ -1153,7 +1154,7 @@ function start(){audio();if(playing)return;playing=true;emit('play');tk=0;nt=ac.
 function stop(){if(playing)emit('stop');playing=false;sceneQ=null;setTimeout(()=>typeof renderScenes==='function'&&renderScenes());clearInterval(tm);cur=-1;vq=[];hq=[];uq=[];if(applyPend())refreshUI();uiPlay()}
 const toggle=()=>playing?stop():start();
 const IC={play:'<svg viewBox="0 0 20 20"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg>',stop:'<svg viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="12" rx="2" fill="currentColor"/></svg>'};
-function uiPlay(){document.querySelectorAll('.bbar .bplay').forEach(bp=>{bp.innerHTML=playing?BSTOP:BPLAY;bp.setAttribute('aria-label',playing?'Stop':'Play')});$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').innerHTML=playing?IC.stop:IC.play;$('#master').setAttribute('aria-label',playing?'Master. Tap to stop, double-tap for master controls':'Master. Tap to play, double-tap for master controls');}
+function uiPlay(){document.querySelectorAll('.bbar .bplay').forEach(bp=>{bp.innerHTML=playing?BSTOP:BPLAY;bp.setAttribute('aria-label',playing?'Stop':'Play')});$('#play').innerHTML=playing?IC.stop:IC.play;$('#play').setAttribute('aria-label',playing?'Stop':'Play');$('#master').setAttribute('aria-label','Master. Tap for master settings');}
 
 /* ---------- layout ---------- */
 const stage=$('#stage'),cv=$('#cv'),cx2=cv.getContext('2d'),nodesEl=$('#nodes'),subsEl=$('#subs'),master=$('#master');
@@ -1320,11 +1321,11 @@ const stEnd=e=>{document.body.classList.remove('libdrag');if(!st_)return;const r
   st_=null};
 stok.addEventListener('pointerup',stEnd);stok.addEventListener('pointercancel',stEnd);
 subsEl.addEventListener('click',e=>{if(subsEl.dataset.skip){delete subsEl.dataset.skip;return}const el=e.target.closest('.sub');if(el)openClip(curNode,el.dataset.d)});
-master.addEventListener('click',()=>mapM?openPick('m'):tapOr('master',toggle,()=>openMas()));
+master.addEventListener('click',()=>mapM?openPick('m'):openMas());
 const mas=$('#mas'),masbody=$('#masbody');
 function openMas(){const R=S.ret;masbody.innerHTML=`<h3 class="sh">Mixer</h3><div class="row"><label>Volume</label><input type="range" data-r="mv" min="0" max="1" step="0.01" value="${R.mv}"><output>${pc(R.mv)}</output></div><div class="row"><label>Pan</label><input type="range" data-r="mp" min="-1" max="1" step="0.01" value="${R.mp||0}"><output>${panf(R.mp||0)}</output></div><h3 class="sh">Return A · Reverb</h3><div class="row"><label>Decay</label><input type="range" data-r="rvDecay" min="0.3" max="10" step="0.1" value="${R.rvDecay}"><output>${(+R.rvDecay).toFixed(1)} s</output></div><div class="row"><label>Level</label><input type="range" data-r="rvVol" min="0" max="1" step="0.01" value="${R.rvVol}"><output>${pc(R.rvVol)}</output></div>`+
   `<h3 class="sh">Return B · Delay</h3><div class="row"><span class="lab">Time</span><div class="seg" data-r="dlSync">${[[1,'1/16'],[2,'1/8'],[3,'3/16'],[4,'1/4']].map(([v,l])=>`<button data-v="${v}" aria-pressed="${R.dlSync==v}">${l}</button>`).join('')}</div></div><div class="row"><label>Feedback</label><input type="range" data-r="dlFb" min="0" max="0.9" step="0.01" value="${R.dlFb}"><output>${pc(R.dlFb)}</output></div><div class="row"><label>Level</label><input type="range" data-r="dlVol" min="0" max="1" step="0.01" value="${R.dlVol}"><output>${pc(R.dlVol)}</output></div>`+
-  `<div class="acts"><button id="masPlay">${playing?'Stop':'Play'}</button></div><p class="note">Tap the master to play or stop; double-tap for these controls. Every sound sends to the returns with the Send A and Send B knobs in its Device page. Modulators can be mapped to the master volume.</p>`;mas.hidden=false}
+  `<div class="acts"><button id="masPlay">${playing?'Stop':'Play'}</button></div><p class="note">Tap the master for these controls. Every sound sends to the returns with the Send A and Send B knobs in its Device page. Modulators can be mapped to the master volume.</p>`;mas.hidden=false}
 masbody.addEventListener('input',e=>{const i=e.target,k=i.dataset.r;if(!k)return;S.ret[k]=+i.value;i.nextElementSibling.textContent=k==='mp'?panf(+i.value):k==='rvDecay'?(+i.value).toFixed(1)+' s':pc(+i.value);retUpd();save()});
 masbody.addEventListener('change',e=>{if(e.target.dataset.r==='rvDecay'&&conv)mkIR()});
 masbody.addEventListener('click',e=>{if(e.target.id==='masPlay'){toggle();e.target.textContent=playing?'Stop':'Play';return}const b=e.target.closest('.seg[data-r] button');if(!b)return;S.ret.dlSync=+b.dataset.v;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));retUpd();save()});
@@ -2606,7 +2607,18 @@ function draw0(prog,KC){
   if(view==='main')S.nodes.forEach(n=>{const p=pos(n),T=nodeT(n);path(p,S.fx,n.id,n,!n.paused,T.c,lvl[n.id],n.id);segRing(c,p,46*Z,n.bars||4,cb(n),T.c,now-(hitT[n.id]||0)<110,n.type!=='one')});
   else if(view==='kit'&&curNode){const b=cb(curNode);placedList(curNode).forEach(d=>{const k=curNode.kit[d.id],p=subXY(d),on=hasC(k)&&!k.mute,o=soundOff(curNode,d.id)||{x:0,y:0};path(p,curNode.fx,d.id,o,on,kc(d.id),lvl[curNode.id+':'+d.id],curNode.id+':'+d.id);segRing(c,p,37*Z,curNode.bars||4,on?b:-1,kc(d.id),on&&now-(hitT[curNode.id+':'+d.id]||0)<110)})}
   pulses.length=0;for(const k in lvl){lvl[k]*=.9;if(lvl[k]<.01)delete lvl[k]}for(const k in lvlT){lvlT[k]*=.975;if(lvlT[k]<.01)delete lvlT[k]}
-  if(an){an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];const rms=Math.sqrt(s/abuf.length);lv+=(Math.min(1,rms*3)-lv)*.3;master.style.setProperty('--lv',RM?0:lv.toFixed(3))}}
+  if(an){an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];const rms=Math.sqrt(s/abuf.length);lv+=(Math.min(1,rms*3)-lv)*.3;master.style.setProperty('--lv',RM?0:lv.toFixed(3));mwUpd(rms,now)}
+  if(view==='main')mwDraw(c,X,Y,now)}
+/* master waves: rings leave the master on each transient (louder hits go further and brighter), and a ring around it traces the live waveform */
+const MW=[];let mwSlow=0,mwLast=0;
+function mwUpd(rms,now){const e=Math.min(1,rms*3);if(RM||!playing){mwSlow=e;return}
+  if(e>.04&&e>mwSlow*1.35+.02&&now-mwLast>70){MW.push({t:now,a:Math.min(1,e*1.4)});mwLast=now;if(MW.length>24)MW.shift()}mwSlow+=(e-mwSlow)*.12}
+function mwDraw(c,X,Y,now){const r0=15*Z;c.save();
+  for(let i=MW.length-1;i>=0;i--){const w=MW[i],k=(now-w.t)/1400;if(k>=1){MW.splice(i,1);continue}const e=1-Math.pow(1-k,3);
+    c.strokeStyle=`rgba(242,240,255,${(.85*w.a*(1-k)).toFixed(3)})`;c.lineWidth=Math.max(.6,(1.5+3*w.a)*(1-k)*Z);c.beginPath();c.arc(X,Y,r0+e*(60+170*w.a)*Z,0,Math.PI*2);c.stroke()}
+  if(an&&playing&&!RM){const N=96,L=abuf.length,amp=Math.min(1,lv*2);c.strokeStyle=`rgba(242,240,255,${(.15+.5*amp).toFixed(3)})`;c.lineWidth=1.2*Z;c.beginPath();
+    for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,v=abuf[Math.floor(j%N/N*L)]||0,r=r0+5*Z+v*26*Z;j?c.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r):c.moveTo(X+Math.cos(a)*r,Y+Math.sin(a)*r)}c.closePath();c.stroke()}
+  c.restore()}
 /* beat bar: one per top bar (table and group, controller), updated every frame from the transport */
 const BBT='<i class="b1"></i><i></i><i></i><i></i><b></b>';let bbL=[];
 function bbMount(){for(const host of [document.getElementById('top'),document.querySelector('#ctl .ctop')]){if(host&&!host.querySelector(':scope>.bbt')){const d=document.createElement('div');d.className='bbt';d.setAttribute('aria-hidden','true');d.innerHTML=BBT;host.append(d);bbL=[]}}

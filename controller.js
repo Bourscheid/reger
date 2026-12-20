@@ -9,7 +9,10 @@ let saveT=0;const later=()=>{clearTimeout(saveT);saveT=setTimeout(save,300)};
 /* ---------- channels ---------- */
 function sources(){const L=[];N.S.nodes.forEach(nd=>{if(!nd.kit)return;const ks=Object.keys(nd.kit);
   if(ks.some(k=>kindOf(k)==='drums'))L.push({id:nd.id+'|drums',nd,drum:true,name:nd.type==='mix'?'Mix drums':'Drums'});
-  ks.filter(k=>kindOf(k)!=='drums'&&(nd.placed&&nd.placed[k])).forEach(k=>L.push({id:nd.id+'|'+k,nd,key:k,drum:false,name:nd.kit[k].pn||subDef(k).n}))});return L}
+  ks.filter(k=>kindOf(k)!=='drums'&&(nd.placed&&nd.placed[k])).forEach(k=>L.push({id:nd.id+'|'+k,nd,key:k,drum:false,name:nd.kit[k].pn||subDef(k).n}))});
+  /* nothing on the table yet: play preview sounds until Record puts real ones there (not in lessons, which bring their own) */
+  if(!N.learning&&N.ctlTemp){const T=N.ctlTemp();if(!L.some(s=>s.drum))L.push({id:'tmp|drums',nd:T.d,drum:true,name:'Drums · preview',tmp:1});if(!L.some(s=>!s.drum))L.push({id:'tmp|electric',nd:T.i,key:'electric',drum:false,name:'Electric · preview',tmp:1})}
+  return L}
 /* c.ch holds only channels picked by hand; the rest are worked out each time, so drums default to channel 10 and instruments to 1 and up */
 function chans(){const c=C();if(c.chv!==2){c.ch={};c.chv=2}const L=sources(),used=new Set();L.forEach(s=>{if(c.ch[s.id])used.add(c.ch[s.id])});
   L.forEach(s=>{if(c.ch[s.id]){s.ch=c.ch[s.id];return}const order=s.drum?[10,11,12,13,14,15,16,1,2,3,4,5,6,7,8,9]:[1,2,3,4,5,6,7,8,9,11,12,13,14,15,16];
@@ -29,7 +32,7 @@ function endNote(h){if(!h)return;const ac=N.ac;if(h.vh&&h.vh.p){try{const t=ac.c
   if(h.t0!=null)rec({src:h.src,m:h.m,vel:h.vel,t0:h.t0,t1:tickNow()})}
 /* ---------- recording ---------- */
 let recOn=false;
-function rec(e){if(!recOn||!N.playing)return;const nd=e.src.nd;const bars=nd.bars||4,NBt=bars*32;
+function rec(e){if(!recOn||!N.playing||e.src.tmp)return;const nd=e.src.nd;const bars=nd.bars||4,NBt=bars*32;
   if(e.key){const k=nd.kit[e.key],div=32/k.res,pt=((tickNow()%NBt)+NBt)%NBt,i=Math.round(pt/div)%(k.res*bars);k.steps[i]=Math.max(k.steps[i]||0,e.vel);if(k.chance)k.chance[i]=1;nd.placed=nd.placed||{};if(!nd.placed[e.key])nd.placed[e.key]={auto:1}}
   else{const k=nd.kit[e.src.key],div=32/k.res,NB=k.res*bars,s=Math.round((((e.t0%NBt)+NBt)%NBt)/div)%NB,len=Math.max(1,Math.min(NB,Math.round((e.t1-e.t0)/div))),deg=degOf(k,e.m);if(deg==null)return;
     k.notes=k.notes.filter(o=>!(o.s===s&&o.deg===deg));k.notes.push({id:Math.random().toString(36).slice(2,9),s,len,deg,vel:e.vel,chance:1})}

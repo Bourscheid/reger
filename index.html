@@ -371,6 +371,12 @@ body.lin .nc,body:not(.lin) .nl{display:none}
 .tool button{height:44px;padding:0 14px;border-radius:12px;background:#1e242b;font-weight:600}
 #bed select,#ed select,.addfx{flex:1;height:44px;background:#1e242b;color:var(--ink);border:0;border-radius:12px;padding:0 10px;font:16px 'IBM Plex Mono',sans-serif}
 </style>
+<style>
+.dvx .dvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.dvx .dvo{display:grid;justify-items:center;gap:6px;padding:10px 6px;border-radius:14px;background:#15181d;border:1px solid #2a2f36;color:var(--ink);font:600 12px var(--mono)}
+.dvx .dvo .dvi{width:40px;height:40px;display:grid;place-items:center}.dvx .dvo .dvi svg{width:28px;height:28px}
+.dvx .dvo.on{border-color:var(--wire,#a9a3ff);background:#1d1f2e}
+</style>
 <section id="pres" hidden aria-label="Projects">
   <div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Projects<small>Everything saves as you go</small></h2><button class="rb" id="preClose" aria-label="Close">✕</button></div><div id="prebody" style="display:grid;gap:14px"></div></div>
 </section>
@@ -2746,6 +2752,30 @@ Object.assign(window.__REGER,{mergeNodes,openOne:n=>{curNode=n;const k=oneKey(n)
   const sp=document.createElement('span');sp.className='lsp';edh.prepend(sp);const g=document.createElement('button');g.className='rb cset';g.setAttribute('aria-label','Clip settings');
   g.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>';
   edh.append(g);g.onclick=()=>{sh.hidden=false};sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.csxX'))sh.hidden=true});
+  new MutationObserver(()=>{if(sec.hidden)sh.hidden=true}).observe(sec,{attributes:true,attributeFilter:['hidden']})});
+/* device settings: a gear in the drum and instrument screens' top bar opens a sheet to replace the device with another of its kind (a drum by
+   another drum, an instrument by another instrument). The clip stays: steps or notes, grid, loop, groove, key and scale, level, pan, sends and effects */
+function replaceDev(node,old,nb){if(!node||!node.kit[old]||baseOf(old)===nb)return null;const tr=node.kit[old],drum=kindOf(old)==='drums',nk=uniqKey(node,nb);let nt;
+  if(drum){nt=track();['res','steps','chance','groove','mute','vol','pan','fx','sa','sb'].forEach(f=>{if(tr[f]!==undefined)nt[f]=JSON.parse(JSON.stringify(tr[f]))})}
+  else{nt=instDefaults(nb);const dev=new Set([...Object.keys(IDEF[tr.snd]||{}),'snd','mode','glide','a','d','s','r','pn','ip']);Object.keys(tr).forEach(f=>{if(!dev.has(f))nt[f]=JSON.parse(JSON.stringify(tr[f]))})}
+  node.placed[nk]=node.placed[old]||{auto:1};delete node.placed[old];
+  if(String(old).includes('~')||node.type==='one')delete node.kit[old];else node.kit[old]=freshTrack(0,old);node.kit[nk]=nt;
+  if(S.ctl&&S.ctl.ch){const a=node.id+'|'+old;if(S.ctl.ch[a]){S.ctl.ch[node.id+'|'+nk]=S.ctl.ch[a];delete S.ctl.ch[a]}}
+  /* modulator mappings follow the device when the new one has the same parameter; the rest are dropped */
+  S.mods.forEach(m=>{m.maps=m.maps.filter(mp=>{if(mp.tg!=='n'||mp.n!==node.id||mp.k!==old)return true;if(mp.p!=null&&nt[mp.p]===undefined)return false;mp.k=nk;return true})});
+  try{rebuildMidx()}catch(e){}save();try{renderNodes()}catch(e){}if(view==='kit'){try{renderSubs()}catch(e){}}return nk}
+[['ed','drums'],['bed','inst']].forEach(([sid,kind])=>{const sec=$('#'+sid),edh=sec.querySelector('.edh'),sh=document.createElement('div');sh.className='csx dvx';sh.hidden=true;
+  sh.innerHTML='<div class="csp" role="dialog" aria-label="Device settings"><div class="csh"><h3>Device settings</h3><button class="bcl csxX" aria-label="Close settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="cnote dvn"></p><div class="dvl"></div></div>';
+  sec.append(sh);const g=document.createElement('button');g.className='rb dset';g.setAttribute('aria-label','Device settings');g.title='Device settings';
+  g.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>';
+  const cs=edh.querySelector('.cset');if(cs)cs.before(g);else edh.append(g);
+  const cur=()=>kind==='drums'?{node:curNode,key:edId}:{node:bNode,key:bId};
+  const fill=()=>{const {key}=cur(),b=baseOf(key),L=kind==='drums'?DRUMS.map(d=>({id:d.id,n:d.n})):INSTS.map(d=>({id:d.id,n:d.n}));
+    sh.querySelector('.dvn').textContent=`Replace ${subDef(key).n} with another ${kind==='drums'?'drum':'instrument'}. The clip stays.`;
+    sh.querySelector('.dvl').innerHTML=L.map(d=>`<button class="dvo${d.id===b?' on':''}" data-dv="${d.id}" aria-pressed="${d.id===b}"><span class="dvi">${ic(d.id)}</span><b>${d.n}</b></button>`).join('')};
+  g.onclick=()=>{fill();sh.hidden=false};
+  sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('.csxX')){sh.hidden=true;return}const o=e.target.closest('[data-dv]');if(!o)return;const {node,key}=cur(),nb=o.dataset.dv;if(nb===baseOf(key)){sh.hidden=true;return}
+    const was=subDef(key).n,nk=replaceDev(node,key,nb);if(!nk)return;sh.hidden=true;if(kind==='drums'){openEd(nk)}else openBass(node,nk);toast(`${was} replaced by ${subDef(nk).n}`)});
   new MutationObserver(()=>{if(sec.hidden)sh.hidden=true}).observe(sec,{attributes:true,attributeFilter:['hidden']})});
 /* ---------- group: the top bar shows the group and a settings button (name, color, channel), the bottom bar holds Close and a knob button (mixer, mute/solo, macros), the scenes bar hides ---------- */
 {const SLD=$('#bed .cset').innerHTML,XI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';

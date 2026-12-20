@@ -102,7 +102,7 @@ function chSheet(sec){const L=chans(),cur=secCh(sec),lab={knobs:'Knobs',pads:'Pa
   spn.querySelector('.cdone').onclick=()=>{closeSheet();render()};sheet.hidden=false}
 /* pads */
 function padList(){const ch=secCh('pads'),L=onCh(ch),F=full('pads'),b=F?0:C().bank;const d=L.find(s=>s.drum),ins=L.find(s=>!s.drum);
-  return Array.from({length:F?16:8},(_,i)=>{const j=b*8+i;if(d){const base=PADD[j];if(!base)return{lab:'',off:1};const k=drumFor(d,GMN[base]);const pl=k&&d.nd.placed&&d.nd.placed[k];return{lab:subDef(base).s||subDef(base).n,go:()=>trigDrum(d,k,vel()),src:d,dim:!pl,ic:k||base}}
+  return Array.from({length:F?16:8},(_,i)=>{const j=b*8+i;if(d){const base=PADD[j];if(!base)return{lab:'',off:1};const k=drumFor(d,GMN[base]);const pl=k&&d.nd.placed&&d.nd.placed[k];return{lab:subDef(base).s||subDef(base).n,go:()=>trigDrum(d,k,vel()),src:d,dim:!pl||!!d.tmp,ic:k||base}}
     if(ins){const k=ins.nd.kit[ins.key],m=midiOf(k,j);return{lab:nn(m),m,src:ins,ic:ins.key}}return{lab:'',off:1}})}
 /* keys */
 /* lessons can start the keyboard on a given note (LH.base), label keys their own way (LH.label) and leave only some keys playable (LH.only) */

@@ -715,7 +715,7 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
 /* ---------- Learn screen: one saga map ---------- */
 const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.setAttribute('aria-label','Learn');
 scr.innerHTML=`<div class="sgtop"><h2>Reger</h2><span class="sgstk" role="status"></span></div><div class="sheet"><div id="lrbody"></div></div>
-<div class="bbar ltabs" role="toolbar" aria-label="Screens"><button class="ltab on" aria-current="page" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button><button class="ltab" data-go="ctl" aria-label="Controller" title="Controller">${I.ctl}</button></div>`;document.body.append(scr);
+<div class="bbar ltabs" role="toolbar" aria-label="Screens"><button class="ltab on" aria-current="page" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button></div>`;document.body.append(scr);
 /* one saga map for every chapter, climbing from the bottom like a patch on the table: a chapter is a white hub,
    its topics are coloured nodes and its lessons smaller nodes, all wired in order. Lit wires lead to what's open */
 const CC=['#b88cff','#ff6a3d','#3d7bff','#ff4fa3','#ffc93d','#3ddc84'],ccOf=ci=>CC[ci%CC.length];

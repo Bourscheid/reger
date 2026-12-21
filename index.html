@@ -175,11 +175,11 @@ body.pal #fxtok{display:flex}#ptok{display:none;gap:6px;overflow-x:auto;max-widt
 <style>
 #stage{position:relative;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 50%,var(--n-08a) 0,var(--n-06a) 45%,var(--bg) 75%)}
 #cv{position:absolute;inset:0;width:100%;height:100%}
-#master{position:absolute;width:92px;height:92px;border-radius:50%;transform:translate(-50%,-50%) scale(calc(1 + var(--lv,0)*.25));background:radial-gradient(circle,var(--orange-89) 0,var(--orange-62) 38%,var(--red-27) 100%);box-shadow:0 0 calc(20px + var(--lv,0)*70px) color-mix(in srgb,var(--orange-62) 55%,transparent);z-index:2;display:grid;place-items:center;color:var(--n-05a);font-size:12px;font-weight:700;letter-spacing:.02em}
+#master{position:absolute;width:92px;height:92px;border-radius:50%;transform:translate(-50%,-50%) scale(calc(1 + var(--lv,0)*.25));background:radial-gradient(circle,var(--orange-89) 0,var(--orange-62) 38%,var(--red-27) 100%);box-shadow:none;z-index:2;display:grid;place-items:center;color:var(--n-05a);font-size:12px;font-weight:700;letter-spacing:.02em}
 #master svg{width:22px;height:22px}
 .node,.sub{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;align-content:center;z-index:3;touch-action:none}
 .node{width:72px;height:72px;--c:var(--dr)}
-.node .core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,var(--n-100)) 0,var(--c) 45%,color-mix(in srgb,var(--c) 45%,var(--n-00)) 100%);box-shadow:0 6px 20px color-mix(in srgb,var(--shade) 50%,transparent),0 0 0 3px color-mix(in srgb,var(--n-100) 6%,transparent)}
+.node .core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 70%,var(--n-100)) 0,var(--c) 45%,color-mix(in srgb,var(--c) 45%,var(--n-00)) 100%);box-shadow:0 0 0 3px color-mix(in srgb,var(--n-100) 6%,transparent)}
 .node b,.node small{position:relative;color:var(--n-05b);line-height:1.1}
 .node b{font-size:14px}.node small{font-size:11px;font-weight:600;opacity:.75}
 .node.spawn .core{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -187,7 +187,7 @@ body.pal #fxtok{display:flex}#ptok{display:none;gap:6px;overflow-x:auto;max-widt
 .dn{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:10px;font-weight:700}
 .nic{position:relative;display:grid;place-items:center;color:var(--n-05b)}.nic .ic{width:28px;height:28px}.nic .dn{right:-10px;bottom:-4px}
 .node .core{transition:transform .18s,box-shadow .18s}
-.node.recv .core{transform:scale(1.22);box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 35%,transparent),0 6px 20px color-mix(in srgb,var(--shade) 50%,transparent)}
+.node.recv .core{transform:scale(1.22);box-shadow:0 0 0 8px color-mix(in srgb,var(--c) 35%,transparent)}
 .fxn{transition:transform .18s,box-shadow .18s}.fxn.recv{transform:translate(-50%,-50%) scale(1.2);box-shadow:0 0 0 8px color-mix(in srgb,var(--pink-65) 30%,transparent)}
 @keyframes sheetUp{from{transform:translateY(48px);opacity:0}to{transform:none;opacity:1}}
 #bed:not([hidden]),#fxed:not([hidden]),#mst:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
@@ -466,36 +466,36 @@ input[type=range]:focus-visible{outline:1px solid var(--ink)}
 #top,#tray{background:var(--n-04)}
 #crumb{font:600 14px var(--mono);text-transform:lowercase;white-space:nowrap}
 .node{width:72px;height:72px}
-.node .core{border-radius:50%;background:var(--n-04);border:2.5px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 22%,transparent)}
+.node .core{border-radius:50%;background:var(--n-04);border:2.5px solid var(--c);box-shadow:none}
 .node b{font:600 11px var(--mono);text-transform:lowercase;color:color-mix(in srgb,var(--c) 45%,var(--n-100))}
 .node small{font:10px var(--mono);color:var(--mute);opacity:1}
 .nic{color:color-mix(in srgb,var(--c) 45%,var(--n-100))}
 .node.paused .core{filter:none;border-style:dashed;box-shadow:none;opacity:.5}.node.paused::after{color:var(--mute)}
-.node.recv .core{transform:scale(1.15);box-shadow:0 0 0 3px var(--n-04),0 0 0 5px var(--c),0 0 26px var(--c)}
+.node.recv .core{transform:scale(1.15);box-shadow:0 0 0 3px var(--n-04),0 0 0 5px var(--c)}
 .sub,body[data-view=kit] .sub{border-radius:50%;background:var(--n-04);border:2px solid var(--n-22);color:var(--mute)}
-.sub.has,body[data-view=kit] .sub.has{background:var(--n-04);border-color:var(--sc);color:color-mix(in srgb,var(--sc) 40%,var(--n-100));box-shadow:0 0 12px color-mix(in srgb,var(--sc) 50%,transparent)}
-.sub.hit{background:color-mix(in srgb,var(--sc) 35%,var(--n-04))!important;color:var(--n-100)!important;box-shadow:0 0 22px var(--sc)}
-.fxn{width:64px;height:78px;border-radius:16px;background:var(--n-04);border:1.5px solid var(--n-87);color:var(--n-97);font:600 11px var(--mono);text-transform:lowercase;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 8px 10px;box-shadow:0 0 12px color-mix(in srgb,var(--n-87) 18%,transparent)}
+.sub.has,body[data-view=kit] .sub.has{background:var(--n-04);border-color:var(--sc);color:color-mix(in srgb,var(--sc) 40%,var(--n-100));box-shadow:none}
+.sub.hit{background:color-mix(in srgb,var(--sc) 35%,var(--n-04))!important;color:var(--n-100)!important;box-shadow:none}
+.fxn{width:64px;height:78px;border-radius:16px;background:var(--n-04);border:1.5px solid var(--n-87);color:var(--n-97);font:600 11px var(--mono);text-transform:lowercase;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:8px 8px 10px;box-shadow:none}
 .fxn::before{content:none}.fxn .kn{width:46px;height:22px;align-self:center}
-.fxn.grp{width:70px;height:70px;border-color:var(--magenta-74);box-shadow:0 0 0 3px var(--n-04),0 0 0 4.5px color-mix(in srgb,var(--magenta-74) 60%,transparent),0 0 16px color-mix(in srgb,var(--magenta-74) 35%,transparent);align-items:center;justify-content:center;gap:2px;color:var(--magenta-89)}
+.fxn.grp{width:70px;height:70px;border-color:var(--magenta-74);box-shadow:0 0 0 3px var(--n-04),0 0 0 4.5px color-mix(in srgb,var(--magenta-74) 60%,transparent);align-items:center;justify-content:center;gap:2px;color:var(--magenta-89)}
 .fxn.gi{width:60px;height:72px}
 .fxn.off{opacity:.4;background:var(--n-04);color:var(--mute);box-shadow:none;border-style:dashed}
-.fxn.recv{box-shadow:0 0 0 3px var(--n-04),0 0 0 5px var(--magenta-74),0 0 24px var(--magenta-74)}
+.fxn.recv{box-shadow:0 0 0 3px var(--n-04),0 0 0 5px var(--magenta-74)}
 .fxn small{font:10px var(--mono);color:var(--mute)}
-.fxh{border-radius:50%;background:var(--n-04);border:2.5px solid var(--magenta-74);width:18px;height:18px;box-shadow:0 0 10px var(--magenta-74)}
-#master{background:var(--n-04);border:2.5px solid var(--n-97);color:var(--n-97);box-shadow:0 0 16px color-mix(in srgb,var(--n-97) 35%,transparent),0 0 calc(var(--lv,0)*40px) color-mix(in srgb,var(--amber-65) 50%,transparent)}
-.tok,.stok,.ftok{border-radius:50%;background:var(--n-04);border:2px solid var(--sc,var(--n-25));color:color-mix(in srgb,var(--sc,var(--n-53)) 40%,var(--n-100));font:600 10px var(--mono);text-transform:lowercase;box-shadow:0 0 10px color-mix(in srgb,var(--sc,var(--n-00)) 30%,transparent)}
+.fxh{border-radius:50%;background:var(--n-04);border:2.5px solid var(--magenta-74);width:18px;height:18px;box-shadow:none}
+#master{background:var(--n-04);border:2.5px solid var(--n-97);color:var(--n-97);box-shadow:none}
+.tok,.stok,.ftok{border-radius:50%;background:var(--n-04);border:2px solid var(--sc,var(--n-25));color:color-mix(in srgb,var(--sc,var(--n-53)) 40%,var(--n-100));font:600 10px var(--mono);text-transform:lowercase;box-shadow:none}
 .tok{background:var(--n-04)}
 .ftok{border-radius:16px;--sc:var(--magenta-74)}.ftok.back{--sc:var(--n-25);border-radius:50%;color:var(--ink);box-shadow:none}
 .stok.fxp{border-radius:16px;background:var(--n-04);--sc:var(--magenta-74);color:var(--magenta-89);border-color:var(--magenta-74)}
 .stok .ic{color:color-mix(in srgb,var(--sc) 40%,var(--n-100))}
-#play{border-radius:50%;background:var(--n-04);border:2.5px solid var(--dr);color:var(--dr);box-shadow:0 0 12px color-mix(in srgb,var(--orange-56) 45%,transparent)}
+#play{border-radius:50%;background:var(--n-04);border:2.5px solid var(--dr);color:var(--dr);box-shadow:none}
 .bpm,#quant,#mix{border-radius:22px}#mix{font:600 12px var(--mono);text-transform:lowercase}
 #crumb .back,.rb,.acts button,.tool button,.dvh button,.zm button{border-radius:22px}
 .edh h2{font:600 20px var(--mono);text-transform:lowercase}
 .seg{border-radius:22px}.seg button{border-radius:18px}
-.seg button[aria-pressed=true]{box-shadow:0 0 12px var(--acc,var(--dr))}
-input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-8px;border-radius:50%;background:var(--n-04);border:2.5px solid var(--acc,var(--dr));box-shadow:0 0 10px var(--acc,var(--dr))}
+.seg button[aria-pressed=true]{box-shadow:none}
+input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-8px;border-radius:50%;background:var(--n-04);border:2.5px solid var(--acc,var(--dr));box-shadow:none}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--n-04);border:2.5px solid var(--acc,var(--dr))}
 .dev{border-radius:16px}
 #bed,#mst,#fxed{background:var(--n-04)}
@@ -654,7 +654,7 @@ body.mapping #nodes .node,body.mapping #fxl .fxn,body.mapping #master{outline:2p
 #mded .pk+.sh,#mded .sh.ss{margin-top:4px}#mded .sh.ss{color:var(--mute);font-size:11px}
 </style>
 <style>
-#ctx{position:fixed;z-index:70;display:flex;flex-direction:column;min-width:160px;padding:6px;border-radius:14px;background:var(--n-10c);border:1px solid var(--n-19);box-shadow:0 12px 32px color-mix(in srgb,var(--shade) 55%,transparent)}
+#ctx{position:fixed;z-index:70;display:flex;flex-direction:column;min-width:160px;padding:6px;border-radius:14px;background:var(--n-10c);border:1px solid var(--n-19);box-shadow:none}
 #ctx[hidden]{display:none}
 #ctx button{height:44px;padding:0 14px;text-align:left;border-radius:10px;background:none;color:var(--ink);font:600 14px var(--mono)}
 #ctx button:active{background:var(--n-16b)}#ctx button:disabled{opacity:.35}
@@ -700,13 +700,13 @@ body #top .bpm input{width:48px;height:44px;text-align:center}
 body #top #play{display:grid!important;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;margin:0}
 body #tray{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(14px + var(--sib))!important;transform:translateX(-50%);width:auto!important;max-width:calc(100vw - 20px);height:auto!important;min-height:0!important;
   padding:0!important;background:none!important;border:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important;overflow:visible!important;z-index:20}
-#libp{display:none;max-width:calc(100vw - 20px);box-sizing:border-box;background:color-mix(in srgb,var(--n-08) 96%,transparent);border:1px solid var(--n-19);border-radius:22px;padding:12px 12px 4px;box-shadow:0 14px 34px color-mix(in srgb,var(--shade) 55%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#libp{display:none;max-width:calc(100vw - 20px);box-sizing:border-box;background:color-mix(in srgb,var(--n-08) 96%,transparent);border:1px solid var(--n-19);border-radius:22px;padding:12px 12px 4px;box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.libo #libp,body.pal #libp,body.pal2 #libp{display:block}
 body #libp #tokens{display:flex!important;flex-direction:row!important;gap:14px!important;justify-content:flex-start!important;overflow-x:auto;padding:0 2px 32px!important;max-height:none!important}
 body #libp #subtok,body #libp #fxtok,body #libp #ptok{flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;gap:14px!important;padding:0 2px 32px!important;max-height:none!important;justify-content:flex-start!important}
 body #libp .tok,body #libp .stok,body #libp .ftok{touch-action:pan-x!important}
 body.pal #libp #tokens,body.pal2 #libp #tokens,body[data-view=kit] #libp #tokens,body[data-view=fxg] #libp #tokens{display:none!important}
-#tbar{display:flex;align-items:center;gap:4px;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--n-08) 96%,transparent);border:1px solid var(--n-19);box-shadow:0 10px 28px color-mix(in srgb,var(--shade) 50%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#tbar{display:flex;align-items:center;gap:4px;padding:5px;border-radius:30px;background:color-mix(in srgb,var(--n-08) 96%,transparent);border:1px solid var(--n-19);box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #tbar button{width:48px;height:48px;margin:0!important;padding:0;border-radius:50%;display:grid;place-items:center;background:none;border:0;color:var(--ink);font-size:24px}
 #tbar button:active{background:var(--n-16b)}
 #libb[aria-pressed=true]{background:var(--ink)!important;color:var(--n-04)!important}
@@ -741,7 +741,7 @@ body #top #scn{order:3;flex:1 1 100%!important;width:100%}
 <style>
 /* portrait: scenes float over the canvas, under the top bar */
 #stage>#scn{position:absolute!important;top:10px!important;left:10px!important;right:auto!important;bottom:auto!important;transform:none;flex-direction:row!important;display:flex!important;width:max-content;max-width:calc(100% - 20px);
-  padding:0!important;gap:0!important;border-radius:12px;background:color-mix(in srgb,var(--n-08) 96%,transparent);border:1px solid var(--n-19);box-shadow:0 10px 28px color-mix(in srgb,var(--shade) 50%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow-x:auto;z-index:15}
+  padding:0!important;gap:0!important;border-radius:12px;background:color-mix(in srgb,var(--n-08) 96%,transparent);border:1px solid var(--n-19);box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);overflow-x:auto;z-index:15}
 #stage>#scn .scp:first-child{border-radius:11px 0 0 11px}#stage>#scn .scp:last-child{border-radius:0 11px 11px 0}#stage>#scn .scp+.scp{margin-left:-1px;margin-top:0}
 @media (orientation:landscape) and (max-height:700px){
   #stage>#scn{flex-direction:column!important;width:auto;max-width:none;max-height:calc(100% - 20px);overflow-x:hidden;overflow-y:auto;top:10px!important;left:10px!important}
@@ -812,7 +812,7 @@ body[data-pg=snd] .bbar .pen{visibility:hidden}
 </style>
 <style>
 .edh .tbulb{flex:none}.edh .tbulb.none{display:none}
-#tutc{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--sib));z-index:45;max-width:520px;margin:0 auto;background:var(--n-09d);border:1px solid var(--n-20);border-radius:18px;box-shadow:0 18px 40px color-mix(in srgb,var(--shade) 60%,transparent);padding:14px 16px 12px;animation:sheetUp .25s cubic-bezier(.2,.8,.2,1)}
+#tutc{position:fixed;left:12px;right:12px;bottom:calc(84px + var(--sib));z-index:45;max-width:520px;margin:0 auto;background:var(--n-09d);border:1px solid var(--n-20);border-radius:18px;box-shadow:none;padding:14px 16px 12px;animation:sheetUp .25s cubic-bezier(.2,.8,.2,1)}
 #tutc[hidden]{display:none}
 #tutc .tth{display:flex;align-items:center;gap:8px;color:var(--amber-68)}#tutc .tn{flex:1;font:600 12px var(--mono);color:var(--mute);letter-spacing:.06em}
 #tutc .tx{width:36px;height:36px;border-radius:10px;color:var(--ink);background:var(--n-14a)}
@@ -864,7 +864,7 @@ body.libo #libp .libbody{display:flex!important;flex-direction:row;align-items:s
 body.libo #libp #tokens,body.libo #libp #subtok,body.libo #libp #fxtok,body.libo #libp #ptok{grid-template-columns:1fr!important;width:112px;flex:none!important;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:14px 0 20px!important;row-gap:30px!important;align-content:start}
 body.libo #libp #fxtok,body.libo #libp #ptok{grid-template-columns:1fr 1fr!important;width:100%;flex:1 1 auto!important;padding:14px 4px 96px!important}
 body.libo #libp .libfoot{display:none!important}
-#libp .libback{display:none}body.libo.pal:not([data-view=kit]) #libp .libback,body.libo.pal2:not([data-view=kit]) #libp .libback{display:grid;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;width:52px;height:52px;border-radius:50%;border:1px solid var(--n-19);background:color-mix(in srgb,var(--n-12a) 96%,transparent);color:var(--ink);place-items:center;padding:0;box-shadow:0 8px 22px color-mix(in srgb,var(--shade) 55%,transparent)}
+#libp .libback{display:none}body.libo.pal:not([data-view=kit]) #libp .libback,body.libo.pal2:not([data-view=kit]) #libp .libback{display:grid;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:4;width:52px;height:52px;border-radius:50%;border:1px solid var(--n-19);background:color-mix(in srgb,var(--n-12a) 96%,transparent);color:var(--ink);place-items:center;padding:0;box-shadow:none}
 body.libo #libp .tok.on{box-shadow:0 0 0 2px var(--n-04),0 0 0 4px var(--sc)!important}body.libo #libp .tok.on .tl{color:var(--ink)}
 /* library dock: drag the grip to dock the sheet at the bottom (default, above the toolbar), top, right or left. JS sets --libL/R/T/B per dock.
    Top and bottom docks are horizontal: one row of categories, two rows of devices, scrolling sideways, with the back arrow on the left. While open, the top bar and scenes hide */
@@ -888,7 +888,7 @@ body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#tokens,#subtok,#fxtok
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok){grid-template-rows:1fr 1fr!important}
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(.tok,.stok,.ftok){touch-action:pan-x!important}
 body.libo.pal:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp .libback,body.libo.pal2:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp .libback{left:12px;top:50%;bottom:auto;transform:translateY(-50%)}
-body.libmv #libp{transition:none!important;animation:none!important;opacity:.9;box-shadow:0 18px 40px color-mix(in srgb,var(--shade) 60%,transparent)}
+body.libmv #libp{transition:none!important;animation:none!important;opacity:.9;box-shadow:none}
 
 /* the sheet fits its items: it grows from its anchored edge (bottom for the side docks, right for the top and bottom docks) up to the room available, then scrolls */
 body.libo[data-libdock] #libp{display:flex!important;flex-direction:column}
@@ -938,7 +938,7 @@ body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
 *{scrollbar-width:thin;scrollbar-color:var(--n-32a) transparent}
 ::-webkit-scrollbar{width:8px;height:8px;background:transparent}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--n-32a);border-radius:4px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:var(--indigo-82)}
-#libzone{position:fixed;z-index:60;pointer-events:none;display:none;border-radius:4px;background:var(--indigo-82);box-shadow:0 0 18px color-mix(in srgb,var(--indigo-82) 80%,transparent)}
+#libzone{position:fixed;z-index:60;pointer-events:none;display:none;border-radius:4px;background:var(--indigo-82);box-shadow:none}
 body.libmv #libzone{display:block}
 #libzone[data-d=r]{right:4px;top:15%;bottom:15%;width:4px}#libzone[data-d=l]{left:4px;top:15%;bottom:15%;width:4px}
 #libzone[data-d=t]{top:4px;left:15%;right:15%;height:4px}#libzone[data-d=b]{bottom:4px;left:15%;right:15%;height:4px}
@@ -2608,7 +2608,7 @@ const wEnd=e=>{if(!wd||e.pointerId!==wd.id)return;const me=wd;wd=null;wTgt(null)
   if(Math.hypot(P.x-b.x,P.y-b.y)<44||Math.hypot(P.x-me.g.x,P.y-me.g.y)<30)return;
   setUnp(tid,{h:last?null:w.ch[k].id,ue:toU(P)});done(`${nm} unplugged · drop its plug on the centre or an effect to reconnect`)};
 stage.addEventListener('pointerup',wEnd);stage.addEventListener('pointercancel',wEnd);
-{const st=document.createElement('style');st.textContent='.fxn.wtgt,#master.wtgt{box-shadow:0 0 0 3px var(--hi),0 0 18px color-mix(in srgb,var(--hi) 50%,transparent)!important}';document.head.append(st)}
+{const st=document.createElement('style');st.textContent='.fxn.wtgt,#master.wtgt{box-shadow:0 0 0 3px var(--hi)!important}';document.head.append(st)}
 stage.addEventListener('pointerdown',e=>{bgp=e.target===cv?{x:e.clientX,y:e.clientY}:null});
 stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clientX-bgp.x,e.clientY-bgp.y);bgp=null;if(mapM&&mv<=8){const m=mapM;endMap();openMod(m);return}if(mv>8||view==='main')return;const r=stage.getBoundingClientRect(),d=view==='fxg'?Math.hypot(e.clientX-r.left-CX(),e.clientY-r.top-CY()):Math.hypot(e.clientX-r.left-W/2,e.clientY-r.top-H/2);if(d>(view==='fxg'?gB():kB()))back()});
 
@@ -2992,7 +2992,7 @@ const TUT={
  'tg.hat':['tg','<b>Offbeat hats.</b> Placed on the “and” between each beat so they interlock with the toms rather than doubling them — syncopation is what makes the groove bounce.','A <b>Saturator</b> adds weight, which becomes audible as the release gets longer.','In the tutorial the hi-hat release is mapped to a knob and performed. Here a slow Wander LFO opens and closes the release over minutes, from tight ticks to longer hiss.'],
  'tg.tl':['tg','<b>The low tom line.</b> Improvised on a MIDI controller in the video, then quantised to the grid for a rigid, “stilted” feel.','With the mid tom it forms the main breaky pattern; the kick and hats are arranged around it rather than the other way round.','Scene 1 plays just toms and hats, so you can hear this line on its own.'],
  'tg.tm':['tg','<b>The mid tom line.</b> Answers the low tom on the off-steps, so the two toms read as one melodic drum phrase.','Its hits shift in bars 2 and 4, keeping the four-bar phrase alive.','Try retuning it in Device to hear how much the groove’s character depends on the tom pitches.'],
- 'tg.chord':['tg','<b>The Analog chord.</b> A minor chord recorded live in the video with MIDI Capture, then quantised. Here it is F minor — the video never names the key.','The sound is made snappy: short decay, low sustain and a filter envelope, so each stab is a short burst rather than a pad.','A <b>free-running LFO</b> moves the filter: not synced to the tempo, so it drifts against the groove and no two bars sound the same.','The video maps the filter cutoff and release to knobs and performs them, starting tame and getting more intense. A second slow LFO does that here. Reverb on the channel gives it space.']};
+ 'tg.chord':['tg','<b>The Analog chord.</b> A minor chord recorded live in the video with MIDI Capture, then quantised. Here it is F minor — the video never names the key.','The sound is made snappy: short decay, low sustain and a filter envelope, so each stab is a short burst rather than a pad.','A <b>free-running LFO</b> moves the filter:not synced to the tempo, so it drifts against the groove and no two bars sound the same.','The video maps the filter cutoff and release to knobs and performs them, starting tame and getting more intense. A second slow LFO does that here. Reverb on the channel gives it space.']};
 function tutOf(tr){return tr&&tr.tut&&TUT[tr.tut]?TUT[tr.tut]:null}
 let tutS=null;
 function tutShow(){const d=document.getElementById('tutc');if(!tutS){d.hidden=true;return}const{steps,i}=tutS,R=steps.find(x=>x&&x.ref),src=TSRC[R?R.ref:steps[0]],n=steps.length;

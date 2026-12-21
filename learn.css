@@ -334,7 +334,7 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
  html body #ed:not([hidden]),html body #bed:not([hidden]){padding-left:var(--sil)!important}
  html body.libo #libp{padding-left:var(--sil)!important;padding-right:var(--sir)!important}
  html body .csp{padding-right:max(16px,var(--sir))!important}
- html body #lrs,html body #lcm,html body #led,html body #ltsc{padding-left:max(16px,var(--sil));padding-right:calc(130px + var(--sir))}
+ html body #lrs,html body #lcm,html body #ltsc{padding-left:max(16px,var(--sil));padding-right:calc(130px + var(--sir))}
  html body #lrn .lskip{right:calc(12px + var(--sir))}
 }
 
@@ -369,14 +369,36 @@ svg.li{stroke-width:var(--stroke)}svg.li *{vector-effect:non-scaling-stroke}
 :is(.sgstk,.lstk) svg.li path{fill:currentColor}
 
 /* eye designer: above the character maker, which can open it */
-#led{z-index:32}
-#led .ledcv{position:relative;width:100%;aspect-ratio:2/1;max-height:300px;border-radius:18px;overflow:hidden;touch-action:none;background:var(--n-06d)}
-#led .ledpv{width:100%;height:100%;display:block}
-#led .ledplay{position:absolute;right:10px;bottom:10px;height:34px;padding:0 14px}
-#led .ledh{fill:color-mix(in srgb,var(--la) 30%,transparent);stroke:var(--la);stroke-width:1.5px;vector-effect:non-scaling-stroke;cursor:grab}
-#led .ledp{fill:transparent;stroke-dasharray:3 3}
-#led .ledg{stroke:var(--la);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-dasharray:2 4;opacity:.6;pointer-events:none}
-#led .lchip svg{width:72px;height:36px}
-#led .ledsub{margin:14px 0 2px;font:600 11px var(--mono);color:var(--la);text-transform:uppercase;letter-spacing:.08em}
-#led .lseg .ld{height:32px;padding:0 12px;font-size:12px}
-#led .ltr .ld:disabled{opacity:.4}
+/* eye designer: the eyes fill the screen; the bar on top, the toolbar below and the sheets float over them */
+#led{z-index:32;padding:0;overflow:hidden;background:var(--n-04)}
+#led .ledpv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#led .lei{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:var(--ink);background:var(--n-12a);border:1px solid var(--n-19);flex:none;padding:0;cursor:pointer}
+#led .lei[aria-pressed=true]{background:var(--la);border-color:var(--la);color:var(--n-05b)}#led .lei:disabled{opacity:.35;cursor:default}
+#led .ledtop{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px max(14px,var(--sir)) 10px max(14px,var(--sil));padding-top:max(10px,var(--sit));background:color-mix(in srgb,var(--n-06) 92%,transparent);border-bottom:1px solid var(--n-19);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#led .ledttl{flex:1;min-width:0;display:grid;line-height:1.2;padding:0 4px}#led .ledttl b{font:600 14px var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#led .ledttl small{font:11px var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#led .ledtb{position:absolute;left:50%;transform:translateX(-50%);bottom:max(14px,var(--sib));z-index:2;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:8px 10px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;border-radius:20px;background:color-mix(in srgb,var(--n-06) 94%,transparent);border:1px solid var(--n-19);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#led .ledtb[hidden]{display:none}
+#led .ledsl{display:flex;align-items:center;gap:6px;color:var(--ink);min-width:0;height:44px}#led .ledsl input{width:clamp(64px,20vw,150px);accent-color:var(--la);margin:0}
+#led .ledtl{font:600 11px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em;padding:0 4px}
+#led .ledsep{width:1px;align-self:stretch;background:var(--n-19);margin:0 2px}
+#led .ledh,#led .ledg{pointer-events:none}#led .ledh0{fill:transparent;cursor:grab}
+#led .ledh{fill:color-mix(in srgb,var(--la) 35%,transparent);stroke:var(--la);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+#led .ledha{fill:transparent;stroke-width:2px}#led .ledp{fill:transparent;stroke-dasharray:3 3}
+#led .ledg{fill:none;stroke:var(--la);stroke-width:1px;vector-effect:non-scaling-stroke;stroke-dasharray:2 4;opacity:.6}
+#led .ledh.on,#led .ledg.on{stroke-width:2.5px;opacity:1}
+#led.play .ledhs{display:none}
+#led .ledsh{position:absolute;left:0;right:0;bottom:0;z-index:3;max-height:58%;display:flex;flex-direction:column;box-sizing:border-box;padding:14px max(16px,var(--sir)) max(14px,var(--sib)) max(16px,var(--sil));background:color-mix(in srgb,var(--n-06) 97%,transparent);border-top:1px solid var(--n-19);border-radius:20px 20px 0 0;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#led .ledsh[hidden]{display:none}
+#led .ledsp{overflow-y:auto;min-height:0;width:100%;max-width:640px;margin:0 auto}
+#led .ledshh{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-bottom:8px}#led .ledshh h3{margin:0;font:600 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+#led .ledls{display:grid;gap:6px}
+#led .ledrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px;border-radius:14px;border:1px solid var(--n-19);background:var(--n-08e);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#led .ledrow.on{border-color:var(--la);background:var(--n-09e)}
+#led .ledrow>svg{width:64px;height:36px;flex:none;border-radius:9px}
+#led .ledrow span{flex:1;min-width:0;font:13px var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#led .ledrow>i{font:10px var(--mono);color:var(--la);font-style:normal}
+#led .ledra{display:none;gap:6px}#led .ledrow.show .ledra{display:flex}@media (hover:hover){#led .ledrow:hover .ledra{display:flex}}
+#led .ledra .lei{width:38px;height:38px;border-radius:11px}#led .ledra .lei.sure{background:var(--red-56);border-color:var(--red-56);color:var(--n-100)}
+#led .ledf{display:grid;gap:6px;margin-bottom:12px}#led .ledf span{font:12px var(--mono);color:var(--mute)}
+#led .ledf input{height:42px;border-radius:12px;border:1px solid var(--n-19);background:var(--n-08e);color:var(--ink);padding:0 12px;font:14px var(--mono)}
+#led .ledjs{display:inline-flex;align-items:center;gap:8px}

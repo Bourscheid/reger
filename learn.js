@@ -513,14 +513,14 @@ function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.
   return'M'+pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join('L')+'Z'}
 const EYX=5.4;
 /* ---------- eyes: one rigged eye, and every expression is a start and an end frame of that rig ----------
-   A rig, per eye, in units of the eye's radius: open (0 shut, 1 as the lids say), scale, pupil x / y / size and how far it follows a look,
+   A rig, per eye, in units of the eye's radius: open (0 shut, 1 as the lids say), scale, distance moved outward (dx), pupil x / y / size and how far it follows a look,
    and two lids. Each lid is a line across the eye: position, angle (degrees) and curve (bulging away from the eye's centre);
    the eye shows between them. A lid's line draws its edge in ink (for shut eyes like ‿ or > <); trimmed, it only runs where the lids
    haven't crossed. The eyeball can be hidden for eyes that are only lines. Expressions keep the pupil's shape (round, or a rectangle
    with round corners), how long the move from start to end takes, and whether it loops back and forth. */
-const RIG0={open:1,scale:1,px:0,py:0,ps:.59,look:.59,up:{p:-1.15,a:0,k:0,ink:0},lo:{p:1.15,a:0,k:0,ink:0},ball:true,trim:true};
+const RIG0={open:1,scale:1,dx:0,px:0,py:0,ps:.59,look:.59,up:{p:-1.15,a:0,k:0,ink:0},lo:{p:1.15,a:0,k:0,ink:0},ball:true,trim:true};
 const rig=o=>{const r=clone(RIG0);if(o)for(const k in o){if(k==='up'||k==='lo')Object.assign(r[k],o[k]);else r[k]=o[k]}return r};
-const MIRK=['px','up.a','lo.a'],mirR=r=>{const m=clone(r);m.px=-m.px;m.up.a=-m.up.a;m.lo.a=-m.lo.a;return m};
+const MIRK=['px','dx','up.a','lo.a'],mirR=r=>{const m=clone(r);m.px=-m.px;m.dx=-(m.dx||0);m.up.a=-m.up.a;m.lo.a=-m.lo.a;return m};
 const symF=o=>{const L=rig(o);return{L,R:mirR(L)}},twoF=(l,r)=>({L:rig(l),R:rig(r)});
 const PUP0={shape:'round',w:1,h:1,r:.5};
 const EXD=(id,n,b,more)=>Object.assign({id,n,pupil:clone(PUP0),dur:220,loop:false,a:id==='neutral'?clone(b):symF({}),b},more||{});
@@ -547,11 +547,11 @@ const saveE=()=>{try{localStorage.setItem(EKEY,JSON.stringify(EYS))}catch(e){}};
 const EXOLD={round:'neutral',dot:'neutral',tall:'neutral'};
 const exGet=id=>EYS.list.find(e=>e.id===id)||EYS.list[0];
 const exId=(C,ex)=>{const id=ex||EXOLD[C.eyes.style]||C.eyes.style||'neutral';return exGet(id).id};
-const lerpR=(A,B,t)=>{const o=clone(B),L=(a,b)=>a+(b-a)*t;for(const k of['open','scale','px','py','ps','look'])o[k]=L(A[k],B[k]);for(const l of['up','lo'])for(const k of['p','a','k','ink'])o[l][k]=L(A[l][k],B[l][k]);o.ball=L(+A.ball,+B.ball);o.trim=t<.5?A.trim:B.trim;return o};
+const lerpR=(A,B,t)=>{const o=clone(B),L=(a,b)=>a+(b-a)*t;for(const k of['open','scale','dx','px','py','ps','look'])o[k]=L(A[k]||0,B[k]||0);for(const l of['up','lo'])for(const k of['p','a','k','ink'])o[l][k]=L(A[l][k],B[l][k]);o.ball=L(+A.ball,+B.ball);o.trim=t<.5?A.trim:B.trim;return o};
 /* where an expression's move is after ms: eased, once or back and forth */
 const eyeT=(X,ms)=>{const d=Math.max(30,X.dur||220);let u=ms/d;if(X.loop){u=u%2;if(u>1)u=2-u}else u=Math.min(1,u);return(1-Math.cos(u*Math.PI))/2};
 let EYID=0;const f2=n=>n.toFixed(2);
-function eyeOne(x0,y0,Rb,r,pu,sw,ink,W){const R=Rb*r.scale,ta=Math.tan(r.up.a*Math.PI/180),tb=Math.tan(r.lo.a*Math.PI/180),o=Math.max(0,Math.min(1,r.open));
+function eyeOne(x0,y0,Rb,r,pu,sw,ink,W){x0+=(r.dx||0)*Rb;const R=Rb*r.scale,ta=Math.tan(r.up.a*Math.PI/180),tb=Math.tan(r.lo.a*Math.PI/180),o=Math.max(0,Math.min(1,r.open));
   const U0=x=>R*(r.up.p+ta*x/R-r.up.k*(1-(x/R)**2)),L0=x=>R*(r.lo.p+tb*x/R+r.lo.k*(1-(x/R)**2));
   const U=x=>{const u=U0(x),m=(u+L0(x))/2;return m+(u-m)*o},Lo=x=>{const l=L0(x),m=(U0(x)+l)/2;return m+(l-m)*o};
   const P=a=>a.map(([x,y])=>`${f2(x0+x)},${f2(y0+y)}`).join(' '),top=[],bot=[];
@@ -935,83 +935,134 @@ cm.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-tog')){const v=!(gp(ed(),p)!==false&&!!gp(ed(),p));cmSet(p,v);if(p==='legs'){cmCtl();return}b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off';return}
   const v=JSON.parse(b.dataset.v);cmSet(p,v);if(p==='bodySame'||p==='eyes.style'||p==='vlfo.shape'){cmCtl();cmPv();return}if(p==='wave.type')drawWed();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.closest('.lsw')){const ci=b.parentElement.querySelector('input[type=color]');if(ci)ci.value=v}});
 
-/* ---------- eye designer (teaching tool): rig each expression's start and end frames; the characters use these eyes ---------- */
-let EDX='neutral',EFR='b',ESIDE='both',EPLAY=0,EDraf=0,EDG=null;
+/* ---------- eye designer (teaching tool): rig each expression's start and end frames; the characters use these eyes ----------
+   The eyes fill the screen with their handles; the bar on top, the toolbar below and the sheets float over them.
+   Both eyes always move together (mirrored), except during a drag while a second finger touches the screen, or Ctrl / Cmd is held:
+   then only the dragged eye's handle moves. */
+let EDX='neutral',EFR='b',EPLAY=0,EDraf=0,EDG=null,ETB='def',ESH=null,ECLIP=null;
+const EI={layers:SV('<path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/>'),
+  anim:SV('<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>'),
+  copy:SV('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>'),
+  paste:SV('<rect x="5" y="5" width="14" height="16" rx="2.5"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/>'),
+  more:SV('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
+  plus:SV('<path d="M12 5v14M5 12h14"/>'),minus:SV('<path d="M5 12h14"/>'),
+  dup:SV('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M14 11v6M11 14h6M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>'),
+  del:SV('<path d="M4 7h16M10 7V4.5h4V7M6.5 7l1 13h9l1-13"/>'),reset:SV('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>'),
+  round:SV('<circle cx="12" cy="12" r="7"/>'),rect:SV('<rect x="6.5" y="4" width="11" height="16" rx="3.5"/>'),line:SV('<path d="M3 15c4-6.5 14-6.5 18 0"/>'),
+  play:SV('<path d="M7 5v14l12-7z"/>'),stop:SV('<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>'),
+  loop:SV('<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11.5V10a4 4 0 0 1 4-4h13"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 12.5V14a4 4 0 0 1-4 4h-13"/>'),
+  fa:SV('<path d="M6 5v14M18 6v12l-8-6z"/>'),fb:SV('<path d="M18 5v14M6 6v12l8-6z"/>'),
+  eye:SV('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  size:SV('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3"/>'),
+  dist:SV('<circle cx="5.5" cy="12" r="3"/><circle cx="18.5" cy="12" r="3"/><path d="M10 12h4"/>'),
+  dur:SV('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/>'),
+  json:SV('<path d="M8 4c-2 0-2.5 1-2.5 3v2c0 1.5-1 3-2.5 3 1.5 0 2.5 1.5 2.5 3v2c0 2 .5 3 2.5 3M16 4c2 0 2.5 1 2.5 3v2c0 1.5 1 3 2.5 3-1.5 0-2.5 1.5-2.5 3v2c0 2-.5 3-2.5 3"/>')};
 const edS=document.createElement('section');edS.id='led';edS.hidden=true;edS.setAttribute('aria-label','Eye designer');
-edS.innerHTML=`<div class="sheet"><div class="edh"><span style="width:44px"></span><h2>Eyes<small>Designer</small></h2><span style="width:44px"></span></div>
-<div class="ledcv"><svg class="ledpv" aria-label="Eyes preview"></svg><button class="ld ledplay" data-ed="play">Play</button></div>
-<p class="lhint2">Drag a pupil to move it, or a lid's handle to raise or lower it. Play runs the move from the start frame to the end frame.</p>
-<h4>Expressions</h4><div class="lcml ledl"></div>
-<div class="row ltr"><button class="ld" data-ed="new">New expression</button><button class="ld" data-ed="dup">Duplicate</button><button class="ld" data-ed="del">Delete</button><button class="ld" data-ed="reset">Reset</button></div>
-<div class="ledc"></div>
-<h4>JSON</h4><div class="row ltr"><button class="ld" data-ed="jsonall">Copy all eyes as JSON</button></div><div class="ljson" hidden><textarea readonly rows="8" aria-label="Eyes JSON"></textarea><p class="note"></p></div>
-</div><div class="bbar" role="toolbar" aria-label="Screen"><button class="bcl" id="ledClose" aria-label="Close">${I.x}</button></div>`;document.body.append(edS);
-const edX=()=>exGet(EDX),edEyes=()=>ESIDE==='left'?['L']:ESIDE==='right'?['R']:['L','R'];
-/* the preview: the current character's eyes on its own colour, big; handles for the frame being edited */
-function edGeo(){const C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=Math.max(2*g+R*4.6,R*9),h=w*.5;return{C,g,y,R,w,h}}
-function edPv(t){const v=edS.querySelector('.ledpv'),{C,g,y,R,w,h}=edGeo(),X=edX();v.setAttribute('viewBox',`${f2(CX-w/2)} ${f2(y-h/2)} ${f2(w)} ${f2(h)}`);
-  let hs='';if(t==null){t=EFR==='a'?0:1;edEyes().forEach(k=>{const r=X[EFR][k],x0=CX+(k==='R'?g:-g),Rs=R*r.scale;
-    const sd=k==='R'?1:-1,hx=x0+sd*Rs*1.35;hs+=`<line x1="${f2(x0-Rs*1.35)}" x2="${f2(x0+Rs*1.35)}" y1="${f2(y+Rs*(r.up.p-r.up.k))}" y2="${f2(y+Rs*(r.up.p-r.up.k))}" class="ledg"/><line x1="${f2(x0-Rs*1.35)}" x2="${f2(x0+Rs*1.35)}" y1="${f2(y+Rs*(r.lo.p+r.lo.k))}" y2="${f2(y+Rs*(r.lo.p+r.lo.k))}" class="ledg"/>`;
-    hs+=`<circle class="ledh" data-h="up" data-eye="${k}" cx="${f2(hx)}" cy="${f2(y+Rs*(r.up.p-r.up.k))}" r="${f2(R*.2)}"/><circle class="ledh" data-h="lo" data-eye="${k}" cx="${f2(hx)}" cy="${f2(y+Rs*(r.lo.p+r.lo.k))}" r="${f2(R*.2)}"/>`;
-    if(r.ball)hs+=`<circle class="ledh ledp" data-h="pup" data-eye="${k}" cx="${f2(x0+r.px*Rs)}" cy="${f2(y+r.py*Rs)}" r="${f2(Math.max(R*.22,r.ps*Rs*.5))}"/>`})}
-  v.innerHTML=`<rect x="${f2(CX-w/2)}" y="${f2(y-h/2)}" width="${f2(w)}" height="${f2(h)}" fill="${tc(C.head)}"/><g class="leyes">${eyesSVG(C,EDX,t)}</g><g class="ledhs">${hs}</g>`}
-function edList(){const L=edS.querySelector('.ledl'),C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=2*g+R*3.2,h=R*3.2;
-  L.innerHTML=EYS.list.map(x=>`<button class="lchip${x.id===EDX?' on':''}" data-ex="${x.id}"><svg viewBox="${f2(CX-w/2)} ${f2(y-h/2)} ${f2(w)} ${f2(h)}"><rect x="${f2(CX-w/2)}" y="${f2(y-h/2)}" width="${f2(w)}" height="${f2(h)}" rx="${f2(h*.3)}" fill="${tc(C.head)}"/>${eyesSVG(C,x.id,1)}</svg><span>${esc(x.n)}</span>${EPRE.some(p=>p.id===x.id)?'':'<i>yours</i>'}</button>`).join('')}
-const ERX=[['Name','text','n'],['Pupil shape','seg','pupil.shape',[['round','Round'],['rect','Rounded rectangle']]],['Pupil width','range','pupil.w',.3,2,.01,X=>X.pupil.shape==='rect'],['Pupil height','range','pupil.h',.3,2,.01,X=>X.pupil.shape==='rect'],['Corners','range','pupil.r',0,1,.01,X=>X.pupil.shape==='rect'],
-  ['Duration','range','dur',30,3000,10],['Loop','toggle','loop']];
-const ERG=[['Open','range','open',0,1,.01],['Eye size','range','scale',.5,1.5,.01],['Pupil X','range','px',-1,1,.01],['Pupil Y','range','py',-1,1,.01],['Pupil size','range','ps',.1,1,.01],['Pupil follow','range','look',0,1,.01],
-  ['Upper lid'],['Position','range','up.p',-1.6,1.6,.01],['Angle','range','up.a',-60,60,1],['Curve','range','up.k',-1,1,.01],['Line','range','up.ink',0,1,.01],
-  ['Lower lid'],['Position','range','lo.p',-1.6,1.6,.01],['Angle','range','lo.a',-60,60,1],['Curve','range','lo.k',-1,1,.01],['Line','range','lo.ink',0,1,.01],
-  ['Eyeball'],['Eyeball','toggle','ball'],['Trim lines','toggle','trim']];
-function edCtl(){const X=edX(),r=X[EFR][ESIDE==='right'?'R':'L'],row=(lab,h)=>`<div class="lcr"><label>${lab}</label>${h}</div>`;
-  const ctl=(L,o,attr)=>L.map(([lab,t,p,a,b,st,w])=>{if(!t)return`<h5 class="ledsub">${lab}</h5>`;if(w&&!w(X))return'';const v=gp(o,p);
-    if(t==='text')return row(lab,`<input type="text" data-${attr}="${p}" value="${esc(v)}" maxlength="24">`);
-    if(t==='seg')return row(lab,`<div class="lseg">${a.map(([k,n])=>`<button data-${attr}="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div>`);
-    if(t==='range')return row(lab,`<input type="range" data-${attr}="${p}" min="${a}" max="${b}" step="${st}" value="${v}"><output>${p==='dur'?Math.round(v)+' ms':+(+v).toFixed(2)}</output>`);
-    if(t==='toggle')return row(lab,`<button class="ld" data-${attr}="${p}" data-tog aria-pressed="${!!v}">${v?'On':'Off'}</button>`)}).join('');
-  edS.querySelector('.ledc').innerHTML=`<h4>Expression</h4>${ctl(ERX,X,'x')}<h4>Rig</h4>
-    ${row('Frame',`<div class="lseg">${[['a','Start'],['b','End']].map(([k,n])=>`<button data-fr="${k}" aria-pressed="${EFR===k}">${n}</button>`).join('')}<button class="ld" data-ed="copyfr">Copy to ${EFR==='a'?'end':'start'}</button></div>`)}
-    ${row('Eyes',`<div class="lseg">${[['both','Symmetric'],['left','Left'],['right','Right']].map(([k,n])=>`<button data-side="${k}" aria-pressed="${ESIDE===k}">${n}</button>`).join('')}</div>`)}
-    ${ctl(ERG,r,'r')}`;
-  const B=edS.querySelectorAll('[data-ed=del],[data-ed=reset]'),bi=EPRE.some(p=>p.id===X.id);B[0].disabled=bi;B[1].disabled=!bi}
-let edSaveT=0;const edCommit=(full)=>{clearTimeout(edSaveT);edSaveT=setTimeout(()=>{saveE();edList();lessonChar();if(!cm.hidden){cmPv();cmList();if(full)cmCtl()}},120)};
-/* a rig change: in Symmetric, the other eye gets the mirror (pupil x and lid angles flip) */
-function edSet(eye,p,v){const F=edX()[EFR];spth(F[eye],p,v);if(ESIDE==='both'){const o=eye==='L'?'R':'L';spth(F[o],p,MIRK.includes(p)?-v:v)}}
-function openED(id){if(id)EDX=exGet(EXOLD[id]||id).id;EFR='b';ESIDE='both';EPLAY=0;edS.hidden=false;edList();edCtl();edPv();
-  cancelAnimationFrame(EDraf);const f=now=>{if(edS.hidden)return;if(EPLAY){const X=edX(),ms=now-EPLAY;if(!X.loop&&ms>X.dur+700){EPLAY=0;edS.querySelector('.ledplay').textContent='Play';edPv()}else edPv(eyeT(X,ms))}EDraf=requestAnimationFrame(f)};EDraf=requestAnimationFrame(f)}
-const edStop=()=>{if(EPLAY){EPLAY=0;edS.querySelector('.ledplay').textContent='Play'}};
-edS.addEventListener('input',e=>{const t=e.target,X=edX();let v=t.type==='range'?+t.value:t.value;
-  if(t.dataset.x){if(t.dataset.x==='n'){X.n=v.trim()||X.n;edCommit(true);return}spth(X,t.dataset.x,v);const o=t.nextElementSibling;if(o)o.textContent=t.dataset.x==='dur'?Math.round(v)+' ms':+(+v).toFixed(2);edStop();edPv();edCommit();return}
-  if(t.dataset.r){edStop();edEyes().slice(0,1).forEach(k=>edSet(k,t.dataset.r,v));const o=t.nextElementSibling;if(o)o.textContent=+(+v).toFixed(2);edPv();edCommit()}});
-edS.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const X=edX();
-  if(b.id==='ledClose'){edS.hidden=true;edStop();if(!cm.hidden){cmCtl();cmPv();cmList()}return}
-  if(b.dataset.ex){EDX=b.dataset.ex;edStop();edList();edCtl();edPv();return}
-  if(b.dataset.fr){EFR=b.dataset.fr;edStop();edCtl();edPv();return}
-  if(b.dataset.side){ESIDE=b.dataset.side;edCtl();edPv();return}
-  const k=b.dataset.ed;
-  if(k==='play'){if(EPLAY){edStop();edPv();return}EPLAY=performance.now();b.textContent=X.loop?'Stop':'Playing';return}
-  if(k==='copyfr'){const o=EFR==='a'?'b':'a';X[o]=clone(X[EFR]);edPv();edCommit();b.textContent='Copied';setTimeout(()=>edCtl(),700);return}
-  if(k==='new'||k==='dup'){const n=EYS.list.filter(x=>!EPRE.some(p=>p.id===x.id)).length+1,id='x'+Math.random().toString(36).slice(2,9);
-    const N=k==='new'?EXD(id,'Expression '+n,symF({})):Object.assign(clone(X),{id,n:(X.n+' copy').slice(0,24)});if(k==='new')N.a=symF({});EYS.list.push(N);EDX=id;EFR='b';edList();edCtl();edPv();edCommit(true);return}
-  if(k==='del'){if(EPRE.some(p=>p.id===X.id))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.sure;b.textContent='Delete'},2500);return}
-    EYS.list=EYS.list.filter(x=>x!==X);EDX='neutral';delete b.dataset.sure;b.textContent='Delete';edList();edCtl();edPv();edCommit(true);return}
-  if(k==='reset'){const p=EPRE.find(p=>p.id===X.id);if(!p)return;EYS.list[EYS.list.indexOf(X)]=clone(p);edList();edCtl();edPv();edCommit(true);return}
-  if(k==='jsonall'){const txt=JSON.stringify({v:1,list:EYS.list},(k,v)=>typeof v==='number'?+v.toFixed(3):v,2),box=edS.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.textContent;
-    ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make these the default eyes.';b.textContent='Copied';setTimeout(()=>{b.textContent=lab},1400)},
+const eb=(k,lab,ic,more='')=>`<button class="lei" data-ed="${k}" aria-label="${lab}" title="${lab}"${more}>${ic}</button>`;
+edS.innerHTML=`<svg class="ledpv" aria-label="Eyes preview"></svg>
+<div class="ledtop" role="toolbar" aria-label="Eye designer">${eb('close','Close',I.x)}<div class="ledttl"><b></b><small></small></div>
+${eb('list','Expressions',EI.layers,' aria-pressed="false"')}${eb('anim','Animation',EI.anim,' aria-pressed="false"')}${eb('copy','Copy pose',EI.copy)}${eb('paste','Paste pose',EI.paste)}${eb('act','Actions',EI.more,' aria-pressed="false"')}</div>
+<div class="ledtb" role="toolbar" aria-label="Tools"></div><div class="ledsh" hidden><div class="ledsp"></div></div>`;document.body.append(edS);
+const edX=()=>exGet(EDX),edF=()=>edX()[EFR],isPre=X=>EPRE.some(p=>p.id===X.id);
+/* the eyes, big, centred on the whole screen in the current character's colour */
+function edGeo(){const C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=Math.max(2*g+R*3.6,R*7),h=R*6.2;return{C,g,y,R,w,h}}
+const edX0=(k,r,g,R)=>CX+(k==='R'?g:-g)+(r.dx||0)*R;
+/* a lid's own line (before open / close blends the lids together) at x across the eye, and the part its curve adds */
+const lidK=(l,r,Rs,x)=>(l==='up'?-1:1)*Rs*r[l].k*(1-(x/Rs)**2),lidY=(l,r,Rs,x)=>Rs*r[l].p+Math.tan(r[l].a*Math.PI/180)*x+lidK(l,r,Rs,x);
+/* where each lid's handles sit, out from the eye's centre: position in the middle, curve halfway out, angle past the outer edge */
+const LHX={p:0,k:.6,a:1.25};
+function edPv(t){const v=edS.querySelector('.ledpv'),{C,g,y,R,w,h}=edGeo(),X=edX();v.setAttribute('viewBox',`${f2(CX-w/2)} ${f2(y-h/2)} ${f2(w)} ${f2(h)}`);v.style.background=tc(C.head);
+  let hs='',hit='';const play=t!=null;edS.classList.toggle('play',play);
+  if(!play){t=EFR==='a'?0:1;const u=Math.max(w/(v.clientWidth||1),h/(v.clientHeight||1)),hr=Math.max(R*.15,5*u),H0=22*u;
+    ['L','R'].forEach(k=>{const r=X[EFR][k],x0=edX0(k,r,g,R),Rs=R*r.scale,sd=k==='R'?1:-1;
+      if(r.ball){const cx=x0+r.px*Rs,cy=y+r.py*Rs,pr=r.ps*Rs;hs=`<circle class="ledh ledp${ETB==='pup'?' on':''}" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(Math.max(pr,hr))}"/>`+hs;hit=`<circle class="ledh0" data-h="pup" data-eye="${k}" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(Math.max(pr,H0))}"/>`+hit}
+      ['up','lo'].forEach(l=>{const on=ETB===l?' on':'',pts=[];for(let i=0;i<=24;i++){const x=-Rs*1.25+Rs*2.5*i/24;pts.push(`${f2(x0+x)},${f2(y+lidY(l,r,Rs,x))}`)}
+        hs+=`<polyline class="ledg${on}" points="${pts.join(' ')}"/>`;
+        for(const kd of['a','k','p']){const x=sd*LHX[kd]*Rs,cx=x0+x,cy=y+lidY(l,r,Rs,x),q=kd==='p'?hr*1.25:hr;
+          hs+=kd==='k'?`<rect class="ledh ledhk${on}" x="${f2(cx-q)}" y="${f2(cy-q)}" width="${f2(q*2)}" height="${f2(q*2)}" rx="${f2(q*.35)}"/>`:`<circle class="ledh ledh${kd}${on}" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(q)}"/>`;
+          hit+=`<circle class="ledh0" data-h="${l}.${kd}" data-eye="${k}" cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(H0)}"/>`}})})}
+  v.innerHTML=`<g class="leyes">${eyesSVG(C,EDX,t)}</g><g class="ledhs">${hs}${hit}</g>`}
+/* the toolbar below: sliders for the whole eye; pupil or lid tools once one is tapped; or the animation tools */
+function edTB(){const tb=edS.querySelector('.ledtb'),X=edX(),r=X[EFR].R,ib=(k,lab,ic,pr)=>`<button class="lei" data-tb="${k}" aria-label="${lab}" title="${lab}"${pr==null?'':` aria-pressed="${!!pr}"`}>${ic}</button>`,
+    sl=(p,lab,ic,a,b,st,v)=>`<label class="ledsl" title="${lab}">${ic}<input type="range" data-rs="${p}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${lab}"></label>`,sep='<i class="ledsep"></i>';
+  tb.hidden=!!ESH;let h;
+  if(ETB==='pup')h=`<span class="ledtl">Pupil</span>`+ib('round','Round pupil',EI.round,X.pupil.shape!=='rect')+ib('rect','Rectangle pupil',EI.rect,X.pupil.shape==='rect')+sep+ib('ps-','Smaller pupil',EI.minus)+ib('ps+','Bigger pupil',EI.plus);
+  else if(ETB==='up'||ETB==='lo')h=`<span class="ledtl">${ETB==='up'?'Upper lid':'Lower lid'}</span>`+ib('ink','Lid line',EI.line,r[ETB].ink>.5);
+  else if(ETB==='anim')h=ib('play',EPLAY?'Stop':'Play',EPLAY?EI.stop:EI.play)+ib('loop','Loop',EI.loop,X.loop)+sep+ib('fa','Edit the start frame',EI.fa,EFR==='a')+ib('fb','Edit the end frame',EI.fb,EFR==='b')+sep+sl('dur','Duration',EI.dur,30,3000,10,X.dur);
+  else h=sl('open','Open and close',EI.eye,0,1,.01,r.open)+sl('scale','Eye size',EI.size,.5,1.5,.01,r.scale)+sl('dx','Eye distance',EI.dist,-.6,1.5,.01,r.dx||0);
+  tb.innerHTML=h;tb.dataset.k=ETB}
+function edTop(){const X=edX(),q=k=>edS.querySelector(`.ledtop [data-ed=${k}]`);edS.querySelector('.ledttl b').textContent=X.n;edS.querySelector('.ledttl small').textContent=EFR==='a'?'Start frame':'End frame';
+  q('list').setAttribute('aria-pressed',ESH==='list');q('act').setAttribute('aria-pressed',ESH==='act');q('anim').setAttribute('aria-pressed',ETB==='anim');q('paste').disabled=!ECLIP}
+/* the sheets: every expression (tap one to edit it; hover it, or touch and hold, for duplicate, reset and delete), and the actions */
+function edSheet(){const sh=edS.querySelector('.ledsh'),sp=sh.querySelector('.ledsp');sh.hidden=!ESH;if(!ESH){sp.innerHTML='';return}const X=edX();
+  if(ESH==='list'){const C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=2*g+R*3.4,hh=R*3.2,rb=(k,lab,ic)=>`<button class="lei" data-ra="${k}" aria-label="${lab}" title="${lab}">${ic}</button>`;
+    sp.innerHTML=`<div class="ledshh"><h3>Expressions</h3>${eb('new','New expression',EI.plus)}</div><div class="ledls">${EYS.list.map(x=>{const pre=isPre(x);return`<div class="ledrow${x.id===EDX?' on':''}" data-ex="${x.id}"><svg viewBox="${f2(CX-w/2)} ${f2(y-hh/2)} ${f2(w)} ${f2(hh)}"><rect x="${f2(CX-w/2)}" y="${f2(y-hh/2)}" width="${f2(w)}" height="${f2(hh)}" fill="${tc(C.head)}"/>${eyesSVG(C,x.id,1)}</svg><span>${esc(x.n)}</span>${pre?'':'<i>yours</i>'}<div class="ledra">${rb('dup','Duplicate',EI.dup)}${pre?rb('reset','Reset',EI.reset):rb('del','Delete',EI.del)}</div></div>`}).join('')}</div>`;
+    const on=sp.querySelector('.ledrow.on');if(on)on.scrollIntoView({block:'nearest'})}
+  else sp.innerHTML=`<div class="ledshh"><h3>Actions</h3></div><label class="ledf"><span>Expression name</span><input type="text" class="ledname" value="${esc(X.n)}" maxlength="24"></label>
+    <button class="ld ledjs" data-ed="jsonall">${EI.json}<span>Copy all eyes JSON</span></button><div class="ljson" hidden><textarea readonly rows="6" aria-label="Eyes JSON"></textarea><p class="note"></p></div>`}
+const edAll=()=>{edTop();edTB();edSheet();edPv()};
+let edSaveT=0;const edCommit=(full)=>{clearTimeout(edSaveT);edSaveT=setTimeout(()=>{saveE();lessonChar();if(!cm.hidden){cmPv();cmList();if(full)cmCtl()}},120)};
+/* a rig change on one eye; the other eye gets the mirror (pupil x, lid angles and distance flip), unless solo */
+function edSet(eye,p,v,solo){const F=edF();spth(F[eye],p,v);if(!solo){const o=eye==='L'?'R':'L';spth(F[o],p,MIRK.includes(p)?-v:v)}}
+function openED(id){if(id)EDX=exGet(EXOLD[id]||id).id;EFR='b';EPLAY=0;ETB='def';ESH=null;EDG=null;edS.hidden=false;edAll();requestAnimationFrame(()=>edPv());
+  cancelAnimationFrame(EDraf);const f=now=>{if(edS.hidden)return;if(EPLAY){const X=edX(),ms=now-EPLAY;if(!X.loop&&ms>X.dur+700){EPLAY=0;edTB();edPv()}else edPv(eyeT(X,ms))}EDraf=requestAnimationFrame(f)};EDraf=requestAnimationFrame(f)}
+const edStop=()=>{if(EPLAY){EPLAY=0;if(ETB==='anim')edTB();edPv()}};
+addEventListener('resize',()=>{if(!edS.hidden&&!EPLAY)edPv()});
+edS.addEventListener('input',e=>{const t=e.target,X=edX();
+  if(t.classList.contains('ledname')){X.n=t.value.trim()||X.n;edTop();edCommit(true);return}
+  if(t.dataset.rs){const p=t.dataset.rs,v=+t.value;if(p==='dur'){X.dur=v;edCommit();return}edStop();edSet(p==='dx'?'R':'L',p,v);edPv();edCommit()}});
+edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target.closest('.ledrow'),X=edX();
+  if(row&&!b){if(row._lp){row._lp=0;return}EDX=row.dataset.ex;EFR='b';edStop();edAll();return}
+  if(!b)return;const k=b.dataset.ed,t=b.dataset.tb,ra=b.dataset.ra;
+  if(k==='close'){edS.hidden=true;edStop();if(!cm.hidden){cmCtl();cmPv();cmList()}return}
+  if(k==='list'||k==='act'){ESH=ESH===k?null:k;edTop();edTB();edSheet();return}
+  if(k==='anim'){ESH=null;ETB=ETB==='anim'?'def':'anim';edStop();edAll();return}
+  if(k==='copy'){ECLIP=clone(X[EFR]);edTop();toast('Pose copied');return}
+  if(k==='paste'){if(!ECLIP)return;X[EFR]=clone(ECLIP);edStop();edAll();edCommit();toast('Pose pasted');return}
+  if(k==='new'){const id='x'+Math.random().toString(36).slice(2,9),N=EXD(id,'Expression '+(EYS.list.filter(x=>!isPre(x)).length+1),symF({}));EYS.list.push(N);EDX=id;EFR='b';edStop();edAll();edCommit(true);return}
+  if(ra){const T=exGet(b.closest('[data-ex]').dataset.ex);
+    if(ra==='dup'){const id='x'+Math.random().toString(36).slice(2,9);EYS.list.splice(EYS.list.indexOf(T)+1,0,Object.assign(clone(T),{id,n:(T.n+' copy').slice(0,24)}));EDX=id}
+    else if(ra==='reset'){const p=EPRE.find(p=>p.id===T.id);if(!p)return;EYS.list[EYS.list.indexOf(T)]=clone(p)}
+    else if(ra==='del'){if(isPre(T))return;if(!b.classList.contains('sure')){b.classList.add('sure');b.title='Tap again to delete';setTimeout(()=>{b.classList.remove('sure');b.title='Delete'},2500);return}
+      EYS.list=EYS.list.filter(x=>x!==T);if(EDX===T.id)EDX='neutral'}
+    edStop();edAll();edCommit(true);return}
+  if(k==='jsonall'){const txt=JSON.stringify({v:1,list:EYS.list},(k,v)=>typeof v==='number'?+v.toFixed(3):v,2),box=edS.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.querySelector('span');
+    ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make these the default eyes.';lab.textContent='Copied';setTimeout(()=>{lab.textContent='Copy all eyes JSON'},1400)},
     fail=()=>{note.textContent='Copying is blocked here: select the text above and copy it.';ta.focus();ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{ta.focus();ta.select();try{document.execCommand('copy')?ok():fail()}catch(_){fail()}})}catch(_){fail()}return}
-  if(b.dataset.x){if(b.hasAttribute('data-tog')){const v=!gp(X,b.dataset.x);spth(X,b.dataset.x,v);b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off'}else{spth(X,b.dataset.x,JSON.parse(b.dataset.v));edCtl()}edStop();edPv();edCommit();return}
-  if(b.dataset.r){const eye=edEyes()[0];if(b.hasAttribute('data-tog')){const v=!gp(X[EFR][eye],b.dataset.r);edSet(eye,b.dataset.r,v);b.setAttribute('aria-pressed',v);b.textContent=v?'On':'Off'}edStop();edPv();edCommit();return}});
-/* handles: drag a pupil, or a lid up and down */
-{const pt=(e)=>{const v=edS.querySelector('.ledpv'),m=v.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:p.x,y:p.y}};
-  edS.addEventListener('pointerdown',e=>{const h=e.target.closest('.ledh');if(!h)return;e.preventDefault();edStop();EDG={h:h.dataset.h,eye:h.dataset.eye,id:e.pointerId};try{h.setPointerCapture(e.pointerId)}catch(_){}});
-  edS.addEventListener('pointermove',e=>{if(!EDG||e.pointerId!==EDG.id)return;const{g,y,R}=edGeo(),r=edX()[EFR][EDG.eye],x0=CX+(EDG.eye==='R'?g:-g),Rs=R*r.scale,p=pt(e),cl=(v,a)=>+Math.max(-a,Math.min(a,v)).toFixed(2);
-    if(EDG.h==='pup'){edSet(EDG.eye,'px',cl((p.x-x0)/Rs,1));edSet(EDG.eye,'py',cl((p.y-y)/Rs,1))}
-    else if(EDG.h==='up')edSet(EDG.eye,'up.p',cl((p.y-y)/Rs+r.up.k,1.6));else edSet(EDG.eye,'lo.p',cl((p.y-y)/Rs-r.lo.k,1.6));edPv()});
-  const end=e=>{if(!EDG||e.pointerId!==EDG.id)return;EDG=null;edCtl();edCommit()};edS.addEventListener('pointerup',end);edS.addEventListener('pointercancel',end)}
+  if(t==='round'||t==='rect'){X.pupil.shape=t;edTB();edPv();edCommit(true);return}
+  if(t==='ps-'||t==='ps+'){const d=t==='ps+'?.06:-.06;['L','R'].forEach(s=>{const r=X[EFR][s];r.ps=+Math.max(.1,Math.min(1,r.ps+d)).toFixed(2)});edPv();edCommit();return}
+  if(t==='ink'){const l=ETB;edSet('L',l+'.ink',X[EFR].R[l].ink>.5?0:1);edTB();edPv();edCommit();return}
+  if(t==='play'){if(EPLAY){edStop();return}EPLAY=performance.now();edTB();return}
+  if(t==='loop'){X.loop=!X.loop;edTB();edCommit();return}
+  if(t==='fa'||t==='fb'){EFR=t==='fa'?'a':'b';edStop();edAll();return}});
+/* handles: drag a pupil, or a lid's position, angle or curve; a tap picks the pupil or lid for the toolbar; a tap off the eyes goes back to the eye sliders */
+{const pv=edS.querySelector('.ledpv'),pt=e=>{const m=pv.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:p.x,y:p.y}};let tapD=null;
+  edS.addEventListener('pointerdown',e=>{
+    if(EDG&&e.pointerId!==EDG.id){EDG.solo=true;return}
+    const row=e.target.closest('.ledrow');if(row&&!e.target.closest('button')){clearTimeout(edS._lp);edS._lp=setTimeout(()=>{edS.querySelectorAll('.ledrow.show').forEach(x=>x.classList.remove('show'));row.classList.add('show');row._lp=1},480);return}
+    const h=e.target.closest('.ledh0');
+    if(h){e.preventDefault();edStop();EDG={h:h.dataset.h,eye:h.dataset.eye,id:e.pointerId,sx:e.clientX,sy:e.clientY,mv:false,solo:e.ctrlKey||e.metaKey};try{pv.setPointerCapture(e.pointerId)}catch(_){}return}
+    if(e.target.closest('.ledpv'))tapD={id:e.pointerId,x:e.clientX,y:e.clientY}});
+  edS.addEventListener('pointermove',e=>{if(e.target.closest&&e.target.closest('.ledrow'))clearTimeout(edS._lp);if(!EDG||e.pointerId!==EDG.id)return;
+    if(!EDG.mv&&Math.hypot(e.clientX-EDG.sx,e.clientY-EDG.sy)<4)return;EDG.mv=true;if(e.ctrlKey||e.metaKey)EDG.solo=true;
+    const{g,y,R}=edGeo(),r=edF()[EDG.eye],x0=edX0(EDG.eye,r,g,R),Rs=R*r.scale,p=pt(e),cl=(v,a)=>+Math.max(-a,Math.min(a,v)).toFixed(3),S=(k,v)=>edSet(EDG.eye,k,v,EDG.solo),sd=EDG.eye==='R'?1:-1;
+    if(EDG.h==='pup'){S('px',cl((p.x-x0)/Rs,1));S('py',cl((p.y-y)/Rs,1))}
+    else{const[l,kd]=EDG.h.split('.'),ly=p.y-y,L=r[l];
+      const ta=Math.tan(L.a*Math.PI/180),x=sd*LHX[kd]*Rs;
+      if(kd==='p')S(l+'.p',cl((ly-lidK(l,r,Rs,0))/Rs,1.6));
+      else if(kd==='k')S(l+'.k',cl((l==='up'?-1:1)*(ly-Rs*L.p-ta*x)/(Rs*(1-(x/Rs)**2)),1));
+      else S(l+'.a',cl(Math.atan((ly-Rs*L.p-lidK(l,r,Rs,x))/x)*180/Math.PI,60))}
+    edPv()});
+  const end=e=>{clearTimeout(edS._lp);
+    if(EDG&&e.pointerId===EDG.id){const G=EDG;EDG=null;if(!(ETB==='anim'&&G.mv))ETB=G.h==='pup'?'pup':G.h.split('.')[0];ESH=null;edAll();if(G.mv)edCommit();return}
+    if(tapD&&tapD.id===e.pointerId){const m=Math.hypot(e.clientX-tapD.x,e.clientY-tapD.y);tapD=null;if(m>6||e.type!=='pointerup')return;
+      const{g,y,R}=edGeo(),F=edF(),p=pt(e),inEye=['L','R'].some(k=>{const r=F[k];return Math.hypot(p.x-edX0(k,r,g,R),p.y-y)<R*r.scale});
+      if(inEye&&!ESH)return;ESH=null;if(ETB!=='def'){ETB='def';edStop()}edAll()}};
+  edS.addEventListener('pointerup',end);edS.addEventListener('pointercancel',end)}
 
 /* a fast run proves each lesson's steps work end to end; it also checks every check step really passes after its solve */
-window.__learn={get CHS(){return CHS},openCM,CH,PROJ,runNode,leave,openLearn,startPlace,chOpen,nOpen,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
+window.__learn={get CHS(){return CHS},openCM,openED,CH,PROJ,runNode,leave,openLearn,startPlace,chOpen,nOpen,get P(){return P},tEl,pos16,state:()=>RUN&&{ci:RUN.ci,ni:RUN.ni,i:RUN.i,miss:RUN.miss,skips:RUN.skips,do:(CH[RUN.ci].nodes[RUN.ni].steps[RUN.i]||{}).do}};
 /* Learn is the app's home screen: it opens on launch (add ?table to the address to start on the table) */
 window.__learnPin=()=>{if(PIN&&!scr.hidden){const t=$('#lrbody .sg.cur .sgn');if(t)t.scrollIntoView({block:'center'});else scr.scrollTop=scr.scrollHeight;sgfPick()}};
 if(!/[?&]table\b/.test(location.search))openLearn();

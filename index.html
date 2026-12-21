@@ -12,9 +12,11 @@
 <link rel="stylesheet" href="theme.css">
 <script>/* appearance, set before the first paint: theme (reger, neon) and mode (dark, light, auto = follow the system) */
 (()=>{const D=document.documentElement,mq=matchMedia('(prefers-color-scheme: light)');let o={};try{o=JSON.parse(localStorage.getItem('reger.theme')||'{}')||{}}catch(e){}
-  const A=window.__appear={theme:o.theme||'reger',mode:o.mode||'dark',apply(){D.dataset.theme=A.theme;D.dataset.mode=A.mode==='auto'?(mq.matches?'light':'dark'):A.mode;
+  /* themes: id, name, native mode (the mode its reference looks like), tile style (solid fills, or dark tints with coloured icons) and preview swatches (background, then the six device categories) */
+  const TH=[{id:'reger',n:'Reger',mode:'dark',tiles:'solid',sw:["#08080a", "#b88cff", "#ff6a3d", "#3d7bff", "#ff4fa3", "#ffc93d", "#3ddc84"]},{id:'neon',n:'Neon',mode:'dark',tiles:'tint',sw:["#060606", "#d04aff", "#ff8d3a", "#3adcff", "#ff3ec9", "#ffe53a", "#37ff33"]},{id:'cavern',n:'Cavern',mode:'dark',tiles:'tint',sw:["#07060d", "#94afde", "#f0b884", "#3fb0f5", "#c861c2", "#b4aee6", "#39ac8b"]},{id:'occult',n:'Occult',mode:'dark',tiles:'tint',sw:["#010101", "#9b70dd", "#c46c3c", "#7272ff", "#ff8080", "#c6d86a", "#81de70"]},{id:'phosphor',n:'Phosphor',mode:'dark',tiles:'tint',sw:["#150e0c", "#e9b7d4", "#ec7c4c", "#5c8ade", "#d7614f", "#f0d68e", "#85cf63"]},{id:'pinball',n:'Pinball',mode:'dark',tiles:'tint',sw:["#010101", "#ff98ff", "#ff2e2e", "#3d5cff", "#ff58d9", "#ffd2ff", "#6182ff"]},{id:'lavender',n:'Lavender',mode:'light',tiles:'solid',sw:["#b3badf", "#6547bb", "#b8541c", "#2a4fb8", "#b52f4e", "#8f620c", "#356a16"]},{id:'pastel',n:'Pastel',mode:'light',tiles:'solid',sw:["#edf0fb", "#9d82e1", "#e27c56", "#5a88e2", "#e16fab", "#cc9c3c", "#3ba57f"]},{id:'sprite',n:'Sprite',mode:'light',tiles:'solid',sw:["#fefefe", "#5f6dce", "#f0788c", "#36aac4", "#e9657f", "#9a8ae0", "#39af98"]}];
+  const A=window.__appear={themes:TH,theme:TH.some(t=>t.id===o.theme)?o.theme:'reger',mode:o.mode||'dark',apply(){D.dataset.theme=A.theme;D.dataset.tiles=(TH.find(t=>t.id===A.theme)||TH[0]).tiles;D.dataset.mode=A.mode==='auto'?(mq.matches?'light':'dark'):A.mode;
     const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(D).getPropertyValue('--n-04').trim()||'#0a0c0f';dispatchEvent(new Event('reger-theme'))},
-    set(k,v){A[k]=v;try{localStorage.setItem('reger.theme',JSON.stringify({theme:A.theme,mode:A.mode}))}catch(e){}A.apply()}};
+    set(k,v){A[k]=v;if(k==='theme'&&A.mode!=='auto')A.mode=(TH.find(t=>t.id===v)||TH[0]).mode;try{localStorage.setItem('reger.theme',JSON.stringify({theme:A.theme,mode:A.mode}))}catch(e){}A.apply()}};
   A.apply();mq.addEventListener&&mq.addEventListener('change',()=>{if(A.mode==='auto')A.apply()})})();
 </script>
 <meta name="apple-mobile-web-app-title" content="Reger">
@@ -962,22 +964,29 @@ svg.ic{stroke-width:var(--stroke);overflow:visible}svg.ic *{vector-effect:non-sc
 .node.one.off .core{border-width:var(--stroke)}
 /* the table's dots are drawn as particles on the canvas (pfDraw) */
 #stage{background-image:none!important}
-/* ===== Neon theme: dark tiles tinted by their color, bright neon icons (roguelike terminal look) ===== */
-html[data-theme=neon]{--tile:12%;--rim:42%}
-html[data-theme=neon][data-mode=light]{--tile:14%;--rim:55%}
-html[data-theme=neon] .node .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--c) var(--rim),transparent);box-shadow:none}
-html[data-theme=neon] .node .nic,html[data-theme=neon] .node b{color:var(--c)}
-html[data-theme=neon] .node.one.off .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--c) var(--rim),transparent)}
+/* ===== Tinted tiles (Neon, Cavern, Occult, Phosphor, Pinball): dark tiles tinted by their colour, bright icons. Neon adds a glow to icons ===== */
+html[data-tiles=tint]{--tile:12%;--rim:42%}
+html[data-tiles=tint][data-mode=light]{--tile:14%;--rim:55%}
+html[data-tiles=tint] .node .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--c) var(--rim),transparent);box-shadow:none}
+html[data-tiles=tint] .node .nic,html[data-tiles=tint] .node b{color:var(--c)}
+html[data-tiles=tint] .node.one.off .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--c) var(--rim),transparent)}
 html[data-theme=neon] .node .nic .ic{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
-html[data-theme=neon] .node.paused .core{filter:saturate(.25) brightness(.7)}
-html[data-theme=neon] .sub.has,html[data-theme=neon] body[data-view=kit] .sub.has{background:color-mix(in srgb,var(--sc) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--sc) var(--rim),transparent);color:var(--sc)}
+html[data-tiles=tint] .node.paused .core{filter:saturate(.25) brightness(.7)}
+html[data-tiles=tint] .sub.has,html[data-tiles=tint] body[data-view=kit] .sub.has{background:color-mix(in srgb,var(--sc) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--sc) var(--rim),transparent);color:var(--sc)}
 html[data-theme=neon] .sub.has .ic{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--sc) 55%,transparent))}
-html[data-theme=neon] .fxn{--fc:var(--cat-afx)}html[data-theme=neon] .fxn.mid{--fc:var(--cat-mfx)}html[data-theme=neon] #mdl .fxn{--fc:var(--cat-mod)}
-html[data-theme=neon] #fxl .fxn,html[data-theme=neon] #mdl .fxn,html[data-theme=neon] .fxn.ghost{background:color-mix(in srgb,var(--fc) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--fc) var(--rim),transparent);color:var(--fc)}
+html[data-tiles=tint] .fxn{--fc:var(--cat-afx)}html[data-tiles=tint] .fxn.mid{--fc:var(--cat-mfx)}html[data-tiles=tint] #mdl .fxn{--fc:var(--cat-mod)}
+html[data-tiles=tint] #fxl .fxn,html[data-tiles=tint] #mdl .fxn,html[data-tiles=tint] .fxn.ghost{background:color-mix(in srgb,var(--fc) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--fc) var(--rim),transparent);color:var(--fc)}
 html[data-theme=neon] :is(#fxl,#mdl) .fxn .ic{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--fc) 55%,transparent))}
-html[data-theme=neon] :is(#fxl,#mdl) .fxn.off{border-style:dashed;opacity:.6}
-html[data-theme=neon] :is(#tray,#libp) .stok.fxp .ic,html[data-theme=neon] :is(#tray,#libp) .stok.fxp.mid .ic{color:var(--sc)}
-html[data-theme=neon] .sg.st.done .sgn,html[data-theme=neon] .sg.tp .sgn{--f:color-mix(in srgb,var(--cc) var(--tile),var(--n-04));color:var(--cc);border-color:color-mix(in srgb,var(--cc) var(--rim),transparent)}
+html[data-tiles=tint] :is(#fxl,#mdl) .fxn.off{border-style:dashed;opacity:.6}
+html[data-tiles=tint] :is(#tray,#libp) .stok.fxp .ic,html[data-tiles=tint] :is(#tray,#libp) .stok.fxp.mid .ic{color:var(--sc)}
+html[data-tiles=tint] .sg.st.done .sgn,html[data-tiles=tint] .sg.tp .sgn{--f:color-mix(in srgb,var(--cc) var(--tile),var(--n-04));color:var(--cc);border-color:color-mix(in srgb,var(--cc) var(--rim),transparent)}
+/* Settings: themes as colour palettes */
+#mapp .thpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:12px}
+#mapp .thpal button{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:var(--n-07a);border:var(--stroke) solid var(--line);color:var(--mute);font:600 11px var(--mono);text-align:left;cursor:pointer}
+#mapp .thpal button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+#mapp .thsw{display:flex;height:34px;border-radius:7px;overflow:hidden;border:var(--stroke) solid color-mix(in srgb,var(--ink) 15%,transparent)}
+#mapp .thsw i{flex:2.2}#mapp .thsw b{flex:1}
+#mapp .thpal em{font-style:normal;padding:0 2px}
 </style>
 <script>
 {
@@ -2871,9 +2880,10 @@ Object.assign(window.__REGER,{mergeNodes,openOne:n=>{curNode=n;openClip(n,oneKey
   if(p&&p.data&&sig(p.data.nodes)===sig(demoSet())){p.data=JSON.parse(JSON.stringify(PJBLANK));savePJ();if(p.id===PJCURID)loadPreset(p.data,p.n)}}}catch(e){console.warn(e)}}
 addEventListener('reger-theme',()=>{try{renderNodes();if(view==='kit'&&curNode)renderSubs();renderFx();renderMods();renderG();refreshUI();if(typeof drawPR==='function'&&!bed.hidden&&bN)bDraw()}catch(e){}apSync()});
 /* Settings: Appearance */
-function apSync(){const A=window.__appear;document.querySelectorAll('#mapp .seg button').forEach(b=>b.setAttribute('aria-pressed',A[b.parentNode.dataset.ap]===b.dataset.v))}
-{const w=document.createElement('div');w.id='mapp';w.innerHTML=`<h3 class="sh">Appearance</h3><div class="row"><span class="lab">Theme</span><div class="seg" data-ap="theme"><button data-v="reger">Reger</button><button data-v="neon">Neon</button></div></div><div class="row"><span class="lab">Mode</span><div class="seg" data-ap="mode"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="auto">Auto</button></div></div>`;
-  $('#mtrans').previousElementSibling.before(w);w.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(b)window.__appear.set(b.parentNode.dataset.ap,b.dataset.v)});apSync()}
+function apSync(){const A=window.__appear;document.querySelectorAll('#mapp [data-ap]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',A[g.dataset.ap]===b.dataset.v)))}
+{const A=window.__appear,w=document.createElement('div');w.id='mapp';
+  w.innerHTML=`<h3 class="sh">Appearance</h3><div class="thpal" data-ap="theme" role="group" aria-label="Theme">${A.themes.map(t=>`<button data-v="${t.id}" aria-label="${t.n} theme"><span class="thsw"><i style="background:${t.sw[0]}"></i>${t.sw.slice(1).map(c=>`<b style="background:${c}"></b>`).join('')}</span><em>${t.n}</em></button>`).join('')}</div><div class="row"><span class="lab">Mode</span><div class="seg" data-ap="mode"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="auto">Auto</button></div></div>`;
+  $('#mtrans').previousElementSibling.before(w);w.addEventListener('click',e=>{const b=e.target.closest('[data-ap] button');if(b)A.set(b.closest('[data-ap]').dataset.ap,b.dataset.v)});apSync()}
 {const sc=document.createElement('script');sc.src='learn.js';document.body.append(sc)}{const sc=document.createElement('script');sc.src='controller.js';document.body.append(sc)}
 /* clip settings sheet: everything except the grid moves here; the top bar shows the name and a settings button */
 [['bed','#bName']].forEach(([sid,hn])=>{const sec=$('#'+sid),edh=sec.querySelector('.edh'),sh=document.createElement('div');sh.className='csx';sh.hidden=true;

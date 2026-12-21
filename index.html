@@ -1426,7 +1426,7 @@ nodesEl.addEventListener('pointermove',e=>{if(!nd)return;const dx=e.clientX-nd.s
   if(nd.m){nd.n.x=clampX(nd.ox+dx/Z);nd.n.y=clampY(nd.oy+dy/Z);const p=pos(nd.n);nd.el.style.left=p.x+'px';nd.el.style.top=p.y+'px';schedSpatial();{const tg=S.nodes.find(o=>o!==nd.n&&Math.hypot(pos(o).x-p.x,pos(o).y-p.y)<52);setRecv(tg?nodesEl.querySelector(`[data-id="${tg.id}"]`):null)}const tr=tray.getBoundingClientRect();tray.classList.toggle('over',inRect(e,tray))}});
 const endNode=e=>{if(!nd)return;setRecv(null);const{n,m}=nd;clearTimeout(nd.lt);nd.el.classList.remove('hold');document.body.classList.remove('dragging');if(nd.long){nd=null;return}
   if(m){n.x=clampX(n.x);n.y=clampY(n.y);if(tray.classList.contains('over')&&e.type==='pointerup'){S.nodes=S.nodes.filter(x=>x!==n);renderNodes();toast('Node removed')}
-    else if(e.type==='pointerup'){const p=pos(n),tg=S.nodes.find(o=>o!==n&&Math.hypot(pos(o).x-p.x,pos(o).y-p.y)<52);if(tg)mergeNodes(n,tg)}save()}
+    else if(e.type==='pointerup'){const p=pos(n),tg=S.nodes.find(o=>o!==n&&Math.hypot(pos(o).x-p.x,pos(o).y-p.y)<52);if(tg)mergeNodes(n,tg);else{spaceOut(n,n.type==='one'?36:40,pos);renderNodes()}}save()}
   else if(e.type==='pointerup'&&mapM)openPick('n',n);
   else if(e.type==='pointerup')tapOr('n'+n.id,()=>{if(n.type==='one'){if(zBusy)return;zoomInto(pos(n),()=>{curNode=n;openClip(n,oneKey(n))},false)}else if(n.kit)openKit(n)},()=>toggleNode(n))
   tray.classList.remove('over');nd=null};
@@ -1980,6 +1980,13 @@ const knobs=f=>`<svg class="kn" viewBox="0 0 46 22" fill="none" stroke-width="3"
 const fxEl=$('#fxl');
 const fxLayer=()=>view==='main'?S.fx:curNode?(curNode.fx=curNode.fx||[]):[];
 const fxXY=f=>({x:CX()+f.x*Z,y:CY()+f.y*Z});
+/* a dropped node, effect or modulator keeps clear of the others (and the master), so the wire and both jacks between them always show */
+function spObs(o){const L=[];if(view==='main'){L.push([{x:CX(),y:CY()},8]);S.nodes.forEach(n=>n!==o&&L.push([pos(n),n.type==='one'?36:40]));S.mods.forEach(m=>m!==o&&L.push([fxXY(m),30]))}
+  else if(view==='kit'&&curNode)placedList(curNode).forEach(d=>L.push([subXY(d),29]));if(view==='main'||view==='kit')fxLayer().forEach(f=>f!==o&&L.push([fxXY(f),f.t==='grp'?33:30]));return L}
+function spaceOut(o,r,xy){const GAP=34;for(let it=0;it<8;it++){let moved=false;const p=xy(o);
+  for(const[q,rq]of spObs(o)){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy),min=(r+rq+GAP)*Z;if(d>=min)continue;
+    const ux=d>.5?dx/d:Math.cos(it*2.4),uy=d>.5?dy/d:Math.sin(it*2.4),k=min-d+.5;o.x+=ux*k/Z;o.y+=uy*k/Z;p.x+=ux*k;p.y+=uy*k;moved=true}
+  if(!moved)return}}
 function renderFx(){if(typeof renderMods==='function')setTimeout(renderMods);fxEl.innerHTML=fxLayer().map(f=>`<button class="fxn${f.on===false?' off':''}${f.cap?'':' idle'}${f.t==='grp'?' grp':''}${isM(f.t)?' mid':''}" data-id="${f.id}" aria-label="${f.t==='grp'?'FX chain of '+f.items.length+' effects. Tap to open, double-tap to bypass':FXN[f.t]+'. Tap to edit, double-tap to bypass'}">${f.t==='grp'?'fx':icx(f.t)}</button>`).join('');placeFx()}
 function placeFx(){const L=fxLayer(),m=Math.min(W,H);fxEl.querySelectorAll('.fxn').forEach(el=>{const f=L.find(x=>x.id===el.dataset.id);if(!f)return;const p=fxXY(f);el.style.left=p.x+'px';el.style.top=p.y+'px'});
   fxEl.querySelectorAll('.fxh').forEach(el=>{const f=L.find(x=>x.id===el.dataset.h);if(!f)return;const p=fxXY(f),R=f.r*m,a=f.ha??Math.PI/4;el.style.left=p.x+R*Math.cos(a)+'px';el.style.top=p.y+R*Math.sin(a)+'px'})}
@@ -2020,7 +2027,7 @@ fxEl.addEventListener('pointermove',e=>{if(!fd)return;const r=stage.getBoundingC
 const fxEnd=e=>{if(!fd)return;setRecv(null);const me=fd;fd=null;clearTimeout(me.t);if(me.el)me.el.classList.remove('hold');document.body.classList.remove('dragging');if(me.long){tray.classList.remove('over');return}
   if(me.h){renderFx();save();return}
   if(me.m){const L=fxLayer();if(tray.classList.contains('over')&&e.type==='pointerup'){L.splice(L.indexOf(me.f),1);renderFx();schedSpatial();toast(`${FXN[me.f.t]} removed`)}
-    else if(me.f.cap&&orderChain(me.f.cap))toast('MIDI effects go before audio effects, like in Live');save()}
+    else{if(e.type==='pointerup'&&(view==='main'||view==='kit')){spaceOut(me.f,me.f.t==='grp'?33:30,fxXY);placeFx()}if(me.f.cap&&orderChain(me.f.cap))toast('MIDI effects go before audio effects, like in Live')}save()}
   else if(e.type==='pointerup'&&mapM&&view==='main')openPick('f',me.f);
   else if(e.type==='pointerup'){const f=me.f;tapOr('f'+f.id,()=>f.t==='grp'?openGroup(f):openFxEd(f),()=>{f.on=f.on===false;buzz();toast(`${FXN[f.t]} ${f.on?'on':'bypassed'}`);renderFx();schedSpatial();save()})}
   tray.classList.remove('over')};
@@ -2236,7 +2243,7 @@ mdEl.addEventListener('pointermove',e=>{if(!mdd||mdd.long)return;const dx=e.clie
 const mdEnd=e=>{if(!mdd)return;const me=mdd;mdd=null;clearTimeout(me.t);document.body.classList.remove('dragging');if(me.long){tray.classList.remove('over');return}
   if(me.mv){wTgt(null);const r=stage.getBoundingClientRect(),t=e.type==='pointerup'&&!tray.classList.contains('over')?modTgt({x:e.clientX-r.left,y:e.clientY-r.top}):null;
     if(t&&t.kd!=='m'){me.m.x=me.ox;me.m.y=me.oy;placeMods();save();tray.classList.remove('over');if(me.m.maps.length>=8){toast('Up to 8 mappings per modulator');return}buzz();mapM=me.m;openPick(t.kd,t.o);return}
-    if(tray.classList.contains('over')&&e.type==='pointerup'){S.mods.splice(S.mods.indexOf(me.m),1);rebuildMidx();renderMods();retUpd();schedSpatial();toast(`${MDN[me.m.t]} removed`)}save()}
+    if(tray.classList.contains('over')&&e.type==='pointerup'){S.mods.splice(S.mods.indexOf(me.m),1);rebuildMidx();renderMods();retUpd();schedSpatial();toast(`${MDN[me.m.t]} removed`)}else if(e.type==='pointerup'){spaceOut(me.m,30,fxXY);placeMods()}save()}
   else if(e.type==='pointerup'){const m=me.m;if(mapM){toast('Pick a node, effect or the master');return}tapOr('d'+m.id,()=>openMod(m),()=>{m.on=m.on===false;buzz();toast(`${MDN[m.t]} ${m.on?'on':'off'}`);renderMods();if(!m.on){retUpd();schedSpatial()}save()})}
   tray.classList.remove('over')};
 mdEl.addEventListener('pointerup',mdEnd);mdEl.addEventListener('pointercancel',mdEnd);
@@ -2290,13 +2297,18 @@ function modWires(){const M={x:CX(),y:CY()},R=[];if(view!=='main')return R;S.mod
 function drawMods(c){if(view!=='main'||!S.mods.length)return;const T=ac?ac.currentTime:performance.now()/1000,M={x:CX(),y:CY()};
   S.mods.forEach(m=>{const p=fxXY(m),on=m.on!==false,span=modSpan(m),seen=new Set();
     m.maps.forEach(mp=>{let q=null;const id=mp.tg+(mp.n||mp.f||'');if(seen.has(id))return;seen.add(id);
-      if(mp.tg==='n'){const n=S.nodes.find(x=>x.id===mp.n);if(n)q=pos(n)}else if(mp.tg==='f'){const f=S.fx.find(x=>x.id===mp.f);if(f)q=fxXY(f);else{const n=S.nodes.find(x=>(x.fx||[]).some(y=>y.id===mp.f));if(n)q=pos(n)}}else q=M;
+      /* qr: the target's edge (a radius, or a rounded square's edge by direction) and qc its colour, for its jack; the master gets none */
+      let qr=0,qc=null;const nodeJ=n=>{q=pos(n);qc=nodeT(n).c;qr=n.type==='one'?36*Z:(ux,uy)=>36*Z/Math.pow(Math.abs(ux)**4.2+Math.abs(uy)**4.2,1/4.2)};
+      if(mp.tg==='n'){const n=S.nodes.find(x=>x.id===mp.n);if(n)nodeJ(n)}else if(mp.tg==='f'){const f=S.fx.find(x=>x.id===mp.f);if(f){q=fxXY(f);qr=(f.t==='grp'?33:30)*Z;qc=f.t==='grp'?TK('--magenta-74'):isM(f.t)?TK('--cat-mfx'):TK('--cat-afx')}else{const n=S.nodes.find(x=>(x.fx||[]).some(y=>y.id===mp.f));if(n)nodeJ(n)}}else q=M;
       if(!q)return;if(wd&&wd.mod&&wd.m_&&wd.mod.m===m&&wd.mod.id===id){const dx=wd.f.x-p.x,dy=wd.f.y-p.y,L=Math.hypot(dx,dy)||1,a={x:p.x+dx/L*32*Z,y:p.y+dy/L*32*Z};c.save();c.lineCap='round';c.strokeStyle=TK('--cat-mod');c.lineWidth=SW();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(wd.f.x,wd.f.y);c.stroke();c.restore();plug(c,a,wd.f);return}
-      const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,r0=32*Z,r1=(mp.tg==='m'?16:mp.tg==='f'?34:42)*Z;if(L<r0+r1+4)return;
-      c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=TKA('--green-55',0.22);c.lineWidth=1.5;c.beginPath();c.moveTo(p.x+dx/L*r0,p.y+dy/L*r0);c.lineTo(q.x-dx/L*r1,q.y-dy/L*r1);c.stroke();
-      if(on){const sg=mp.amt<0?-1:1,A=13*Z,u0=r0/L,u1=1-r1/L;c.strokeStyle=TK('--cat-mod');c.lineWidth=SW();c.beginPath();
+      const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,r0=30*Z,r1=qc?(typeof qr==='function'?qr(-dx/L,-dy/L):qr):16*Z;if(L<r0+r1+4)return;
+      /* jacks: a ring in the modulator's colour on its edge, one in the target's colour on the target's edge; the dots take the wire's colour */
+      const A0={x:p.x+dx/L*r0,y:p.y+dy/L*r0},B0={x:q.x-dx/L*r1,y:q.y-dy/L*r1},dc=on?TK('--cat-mod'):TKA('--green-55',0.22);
+      c.save();c.lineCap='round';c.lineJoin='round';jackBase(c,A0,TK('--cat-mod'));if(qc)jackBase(c,B0,qc);
+      c.strokeStyle=TKA('--green-55',0.22);c.lineWidth=WW();c.beginPath();c.moveTo(A0.x,A0.y);c.lineTo(B0.x,B0.y);c.stroke();
+      if(on){const sg=mp.amt<0?-1:1,A=13*Z,u0=r0/L,u1=1-r1/L;c.strokeStyle=TK('--cat-mod');c.lineWidth=WW();c.beginPath();
         for(let s_=0;s_<=1.0001;s_+=1/Math.max(24,Math.floor(L/3))){const u=u0+(u1-u0)*s_,v=modAt(m,T-s_*span)*sg,fade=Math.sin(Math.PI*s_)**.35,x=p.x+dx*u+nx*v*A*fade,y=p.y+dy*u+ny*v*A*fade;s_?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
-      c.restore()})})}
+      jackDot(c,A0,dc);if(qc)jackDot(c,B0,dc);c.restore()})})}
 rebuildMidx();
 
 /* ---------- long-press menus: duplicate node, copy/paste clip ---------- */
@@ -2784,20 +2796,23 @@ function qp(a,k,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*k.x+t*t*b.x,y:u*u*a.y+2*
 /* wires are cables: each one sags under its own weight into a curve (wcurve) and ends in a round jack on the edge of the shape it plugs into
    (ra / rb: the node or effect at each end; 0 for the master, a stub end or a wire being dragged, which get no jack).
    While sound flows, the audio wave rides along the curve */
-function wcurve(a,b){const L=Math.hypot(b.x-a.x,b.y-a.y);return{x:(a.x+b.x)/2,y:(a.y+b.y)/2+Math.min(L*.2,80*Z)}}
+/* the sag fades out on short wires, so a short hop is nearly straight */
+function wcurve(a,b){const L=Math.hypot(b.x-a.x,b.y-a.y),f=Math.max(0,Math.min(1,(L-30*Z)/(170*Z)));return{x:(a.x+b.x)/2,y:(a.y+b.y)/2+Math.min(L*.2,80*Z)*f}}
 function wDist(p,a,b){const k=wcurve(a,b);let d=1e9,q=a;for(let i=1;i<=16;i++){const r=qp(a,k,b,i/16);d=Math.min(d,segDist(p,q,r));q=r}return d}
-/* a jack: a ring in the colour of the shape it sits on (its rim in tinted themes), drawn under the wire, which runs into the centre dot drawn on top */
+/* a jack: a ring in the colour of the shape it sits on (its rim in tinted themes), centred on the shape's edge and drawn under the wire;
+   the wire, as thick as the centre dot, runs into that dot, which takes the wire's colour */
+const JDOT=1.6,WW=()=>JDOT*2*Z;
 function jackRim(col){if(document.documentElement.dataset.tiles!=='tint')return col;const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(col);if(!m)return col;
   const a=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rim'))/100||.42,bg=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(TK('--n-04'));
   return'#'+[1,2,3].map(i=>Math.round(parseInt(m[i],16)*a+(bg?parseInt(bg[i],16):0)*(1-a)).toString(16).padStart(2,'0')).join('')}
 function jackBase(c,p,col){const r=4.5*Z;c.save();c.setLineDash([]);c.lineWidth=SW();c.fillStyle=TK('--n-04');c.strokeStyle=jackRim(col);c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();c.stroke();c.restore()}
-function jackDot(c,p,col){c.save();c.fillStyle=jackRim(col);c.beginPath();c.arc(p.x,p.y,1.6*Z,0,Math.PI*2);c.fill();c.restore()}
+function jackDot(c,p,col){c.save();c.globalAlpha=1;c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,JDOT*Z,0,Math.PI*2);c.fill();c.restore()}
 function wire(c,a,b,col,on,joint,curve,amp,mods,ra=0,rb=0,ca,cb){let k=curve?qc(a,b):wcurve(a,b);
   /* ra / rb: a radius, or a function of the direction (a rounded square's edge) */
   const rr=(p,r)=>{if(!r)return 0;const dx=k.x-p.x,dy=k.y-p.y,l=Math.hypot(dx,dy)||1;return typeof r==='function'?r(dx/l,dy/l):r},tr=(p,r)=>{if(!r)return p;const dx=k.x-p.x,dy=k.y-p.y,l=Math.hypot(dx,dy)||1;return{x:p.x+dx/l*r,y:p.y+dy/l*r}};
-  const JR=4.5*Z+SW()/2,RA=ra?rr(a,ra)+JR:0,RB=rb?rr(b,rb)+JR:0;/* the jack touches the shape's edge, whole */if(Math.hypot(b.x-a.x,b.y-a.y)<=RA+RB+2)return;const A0=tr(a,RA),B0=tr(b,RB);a=A0;b=B0;
-  const base=on?col:TKA('--indigo-82',0.16);c.save();c.lineWidth=SW();c.lineCap='round';c.lineJoin='round';c.strokeStyle=base;
-  if(ra)jackBase(c,a,ca||col);if(rb)jackBase(c,b,cb||col);const ends=()=>{if(ra)jackDot(c,a,ca||col);if(rb)jackDot(c,b,cb||col)};
+  const RA=rr(a,ra),RB=rr(b,rb);if(Math.hypot(b.x-a.x,b.y-a.y)<=RA+RB+2)return;const A0=tr(a,RA),B0=tr(b,RB);a=A0;b=B0;
+  const base=on?col:TKA('--indigo-82',0.16);c.save();c.lineWidth=WW();c.lineCap='round';c.lineJoin='round';c.strokeStyle=base;
+  if(ra)jackBase(c,a,ca||col);if(rb)jackBase(c,b,cb||col);const ends=(dc=base)=>{if(ra)jackDot(c,a,dc);if(rb)jackDot(c,b,dc)};
   if(curve||!on||!(amp>.02)||RM){c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(k.x,k.y,b.x,b.y);c.stroke();ends();c.restore();return}
   const L=Math.hypot(b.x-a.x,b.y-a.y)*1.08||1,ph=performance.now()/1000*14;let A=Math.min(16,amp*22),kf=1;
   const M_=(mods||[]).filter(f=>f.on!==false),has=t=>M_.find(f=>f.t===t);const flt=has('af');
@@ -2814,7 +2829,7 @@ function wire(c,a,b,col,on,joint,curve,amp,mods,ra=0,rb=0,ca,cb){let k=curve?qc(
     if(has('rev'))w+= .35*Math.sin(sq*.83+ph*1.7)*Math.sin(sq*.21-ph*.3);
     const cr=has('crush');if(cr){const q=Math.max(2,cr.bits/2);w=Math.round(w*q)/q}
     w*=A*e;const P=qp(a,k,b,u),tx=2*(1-u)*(k.x-a.x)+2*u*(b.x-k.x),ty=2*(1-u)*(k.y-a.y)+2*u*(b.y-k.y),tl=Math.hypot(tx,ty)||1;c.lineTo(P.x-ty/tl*w,P.y+tx/tl*w)}
-  c.stroke();ends();c.restore()}
+  c.stroke();ends(joint||col);c.restore()}
 const lvlT={};
 const lvl={};
 function meter(c,p,r,frac,col,hot){c.save();c.lineWidth=3;c.lineCap='round';
@@ -2830,7 +2845,7 @@ function draw0(prog,KC){
   if(view==='fxg')drawG(c);else drawFx(c);drawMods(c);
   if(view==='kit'){c.setLineDash([4,7]);c.strokeStyle=TKA('--indigo-82',0.25);c.lineWidth=1.2;c.beginPath();c.arc(W/2,H/2,kB(),0,Math.PI*2);c.stroke();c.setLineDash([])}
   /* jacks sit on each shape's edge: round nodes and sounds by radius, square nodes (rounded corners) by a superellipse; effects are round */
-  const sqR=h=>(ux,uy)=>h/Math.pow(Math.pow(Math.abs(ux),4.2)+Math.pow(Math.abs(uy),4.2),1/4.2),fxR=f=>(f&&f.t==='grp'?35:30)*Z,fxC=f=>!f?null:f.t==='grp'?TK('--magenta-74'):isM(f.t)?TK('--cat-mfx'):TK('--cat-afx');
+  const sqR=h=>(ux,uy)=>h/Math.pow(Math.pow(Math.abs(ux),4.2)+Math.pow(Math.abs(uy),4.2),1/4.2),fxR=f=>(f&&f.t==='grp'?33:30)*Z,fxC=f=>!f?null:f.t==='grp'?TK('--magenta-74'):isM(f.t)?TK('--cat-mfx'):TK('--cat-afx');
   const path=(p,L,tid,from,on,col,amp,key,srcR)=>{const G_=wgeo(L,tid,from,p),ch=G_.ch,u=G_.u,pts=G_.pts;if(u)on=false;
     for(let i=0;i<pts.length-1;i++){const mods=ch.slice(0,i),tail=mods.some(f=>f.on!==false&&(f.t==='rev'||f.t==='dly'))?(lvlT[key]||0)*.85:0,A=Math.max(amp||0,tail);
       const ra=i?fxR(ch[i-1]):srcR,rb=i+1<pts.length-1?fxR(ch[i]):0,ca=i?fxC(ch[i-1]):col,cbc=i+1<pts.length-1?fxC(ch[i]):null;

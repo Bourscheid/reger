@@ -470,6 +470,20 @@ const OUTRO={
   random:['Was that me or you? Doesn’t matter, it sounded amazing. Did I break anything? Phew.','I was a kick, then a snare, then confetti. Today I’m just proud of you.','Careful, careful… okay, nothing broke! And that groove was huge.','Who am I? Not sure. But I know a good beat when I hear one, and that was one.','I could shake the whole table if I wanted to. I won’t. But your beat almost did!']};
 const outro=()=>{const L=OUTRO[curChar().id]||OUTRO.sine;return L[Math.floor(Math.random()*L.length)]};
 const lum=h=>{const n=parseInt(h.slice(1),16);return((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
+/* characters follow the app's colours: in any theme but Reger each colour maps, by its nearest palette colour, to the theme's category colour
+   (pink to audio effects, orange to drums, yellow to MIDI effects, green to modulators, blue to instruments, violet to sounds), neutrals keep their
+   place from darkest to lightest, and ink and outlines take the theme's shade. Stored colours never change, so Reger shows the originals */
+const CPAL={'#f07aa8':'--cat-afx','#ff6a3d':'--cat-drums','#ffc23d':'--cat-mfx','#a8d84a':['--cat-mod','--cat-mfx'],'#3aa860':'--cat-mod','#4fb3c9':['--cat-inst','--cat-mod'],
+  '#5b7cfa':'--cat-inst','#a46be8':'--cat-snd','#f07a5a':['--cat-afx','--cat-drums'],'#7a4b2a':['--cat-drums','--shade'],'#0d0b0f':'@dark','#1c1418':'@ink','#2a1d17':'@ink','#e9e4da':'@light','#fffdf7':'@white','#8fa3b8':'@mid'};
+const CPK=Object.keys(CPAL).map(h=>[h,parseInt(h.slice(1),16)]),TCC={};
+const hx=h=>{h=String(h||'').trim();if(/^#[0-9a-f]{3}$/i.test(h))h='#'+[...h.slice(1)].map(c=>c+c).join('');const m=/^rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(h);if(m)h='#'+[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join('');return/^#[0-9a-f]{6}/i.test(h)?h.slice(0,7).toLowerCase():null};
+const mixH=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);return'#'+[16,8,0].map(k=>Math.round((A>>k&255)*(1-t)+(B>>k&255)*t).toString(16).padStart(2,'0')).join('')};
+function tc(h){const th=document.documentElement.dataset.theme||'reger',H=hx(h);if(!H||th==='reger'||!window.__tk)return h;const key=th+(document.documentElement.dataset.mode||'')+H;if(TCC[key])return TCC[key];
+  const n=parseInt(H.slice(1),16),d=([,v])=>[16,8,0].reduce((s,k)=>s+((v>>k&255)-(n>>k&255))**2,0),near=CPK.reduce((a,b)=>d(b)<d(a)?b:a)[0],t=CPAL[near];
+  const tk=k=>hx(window.__tk(k)),A=tk('--n-04'),Z=tk('--n-100'),lo=A&&Z&&lum(A)<lum(Z)?A:Z,hi=lo===A?Z:A;let r;
+  if(t==='@dark')r=lo;else if(t==='@ink')r=tk('--shade')||lo;else if(t==='@light'||t==='@white')r=hi&&mixH(hi,lo||hi,t==='@light'?.08:0);else if(t==='@mid')r=lo&&hi&&mixH(lo,hi,.62);
+  else if(Array.isArray(t)){const a=tk(t[0]),b=tk(t[1]);r=a&&b&&mixH(a,b,.5)}else r=tk(t);return TCC[key]=r||h}
+addEventListener('reger-theme',()=>{for(const k in TCC)delete TCC[k];setTimeout(()=>document.querySelectorAll('svg').forEach(v=>{if(v._c)try{mountChar(v,v._c)}catch(e){}}),0)});
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>Math.round(Math.max(0,Math.min(255,v*f))));return'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const hash=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 /* wave value in -1..1 for phase x (one lobe per 2π) */
@@ -501,7 +515,7 @@ let EYID=0;const eclip=(shape,pup)=>{const id='lec'+(++EYID);return`<clipPath id
 /* eye expressions: the character's idle eyes, or what the tutorial script and the lesson engine ask for */
 const EXN=[['neutral','Neutral'],['content','Content'],['sleepy','Sleepy'],['angry','Angry'],['peek','Peek'],['skeptical','Skeptical'],['squint','Squint'],['happy','Happy'],['surprised','Surprised'],['blank','Blank'],['laugh','Laugh'],['cute','Cute'],['sad','Sad'],['dizzy','Dizzy'],['side','Side-eye']];
 const EXOLD={round:'neutral',dot:'neutral',tall:'neutral'};
-function eyesSVG(C,ex){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink='#1c1418',W='#fffdf7',R=5.8*s,pr=R*e.pupil,lid=C.head,sw=1.7*s,L=[[CX-g,-1],[CX+g,1]];
+function eyesSVG(C,ex){const e=C.eyes,s=e.size,g=e.gap*EYX,y=CY-1+e.y*5,ink=tc('#1c1418'),W=tc('#fffdf7'),R=5.8*s,pr=R*e.pupil,lid=tc(C.head),sw=1.7*s,L=[[CX-g,-1],[CX+g,1]];
   ex=ex||EXOLD[e.style]||e.style||'neutral';
   const f=n=>n.toFixed(2),pup=(x,yy,r,m)=>`<circle class="lpup" data-x="${f(x)}" data-y="${f(yy)}" data-m="${f(m)}" cx="${f(x)}" cy="${f(yy)}" r="${f(r)}" fill="${ink}"/>`;
   const st=d=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${f(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -530,10 +544,10 @@ const PART=(C,k)=>(C.parts||{})[k]||{};
 const ptf=(C,k)=>{const p=PART(C,k),[cx,cy]=PC(C)[k];return`translate(${((p.x||0)+cx).toFixed(2)} ${((p.y||0)+cy).toFixed(2)}) rotate(${(p.r||0).toFixed(1)}) scale(${p.s||1}) translate(${-cx} ${-cy})`};
 /* local point of part k -> character coordinates */
 const tpt=(C,k,x,y)=>{const p=PART(C,k),[cx,cy]=PC(C)[k],s=p.s||1,a=(p.r||0)*Math.PI/180,u=(x-cx)*s,v=(y-cy)*s;return[cx+(p.x||0)+u*Math.cos(a)-v*Math.sin(a),cy+(p.y||0)+u*Math.sin(a)+v*Math.cos(a)]};
-function charSVG(C){const body=C.bodySame?C.head:C.body,st=C.outline?` stroke="#2a1d17" stroke-width="1.3" stroke-linejoin="round"`:'',e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5;
+function charSVG(C){const body=tc(C.bodySame?C.head:C.body),st=C.outline?` stroke="${tc('#2a1d17')}" stroke-width="1.3" stroke-linejoin="round"`:'',e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5;
   const legs=C.legs===false?'':`<g data-part="legs" transform="${ptf(C,'legs')}"><g class="llegs"><g transform="translate(${(-3*((C.legGap??1)-1)).toFixed(2)} 0)"><path class="lleg" d="M18.4,44 V55 A2.6,2.6 0 0 0 23.6,55 V44Z" fill="${shade(body,.92)}"${st}/></g><g transform="translate(${(3*((C.legGap??1)-1)).toFixed(2)} 0)"><path class="lleg r" d="M24.4,44 V55 A2.6,2.6 0 0 0 29.6,55 V44Z" fill="${shade(body,.92)}"${st}/></g></g></g><g data-part="body" transform="${ptf(C,'body')}"><ellipse cx="24" cy="41" rx="9" ry="7.5" fill="${body}"${st}/></g>`;
-  return`${legs}<g data-part="shape" transform="${ptf(C,'shape')}"><path class="lhead" fill="${C.head}"${st}/></g><g data-part="eyes" transform="${ptf(C,'eyes')}"><g class="leyes">${eyesSVG(C)}</g></g>${C.blush?`<g data-part="blush" transform="${ptf(C,'blush')}"><ellipse cx="${CX-g-5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/><ellipse cx="${CX+g+5}" cy="${y+6.5}" rx="3.2" ry="2" fill="#f07a5a" opacity=".85"/></g>`:''}`}
-function mountChar(svg,C){svg.setAttribute('viewBox','-6 -8 60 72');svg.innerHTML=`<g class="lbob">${charSVG(C)}</g>`;svg._c=C;svg.classList.toggle('dark',lum(C.head)<.25)}
+  return`${legs}<g data-part="shape" transform="${ptf(C,'shape')}"><path class="lhead" fill="${tc(C.head)}"${st}/></g><g data-part="eyes" transform="${ptf(C,'eyes')}"><g class="leyes">${eyesSVG(C)}</g></g>${C.blush?`<g data-part="blush" transform="${ptf(C,'blush')}"><ellipse cx="${CX-g-5}" cy="${y+6.5}" rx="3.2" ry="2" fill="${tc('#f07a5a')}" opacity=".85"/><ellipse cx="${CX+g+5}" cy="${y+6.5}" rx="3.2" ry="2" fill="${tc('#f07a5a')}" opacity=".85"/></g>`:''}`}
+function mountChar(svg,C){svg.setAttribute('viewBox','-6 -8 60 72');svg.innerHTML=`<g class="lbob">${charSVG(C)}</g>`;svg._c=C;svg.classList.toggle('dark',lum(hx(tc(C.head))||C.head)<.25)}
 function animChar(svg,t,E,lx,ly){const C=svg._c;if(!C)return;svg.querySelector('.lhead').setAttribute('d',headPath(C,t,E));
   const ml=Math.hypot(lx,ly),sc=ml>1?1/ml:1;svg.querySelectorAll('.lpup').forEach(p=>{const m=+p.dataset.m;p.setAttribute('cx',(+p.dataset.x+lx*sc*m).toFixed(2));p.setAttribute('cy',(+p.dataset.y+ly*sc*m).toFixed(2))});
   /* floating: the whole character bobs and the legs dangle, trailing the bob */
@@ -826,7 +840,7 @@ function cmCtl(){const c=ed(),rows=L=>L.map(([lab,t,p,a,b,s,w])=>{if(typeof a===
   if(t==='seg')return row(`<div class="lseg">${a.map(([k,n])=>`<button data-p="${p}" data-v='${JSON.stringify(k)}' aria-pressed="${v===k}">${n}</button>`).join('')}</div>`);
   if(t==='range')return row(`<input type="range" data-p="${p}" min="${a}" max="${b}" step="${s}" value="${v}"><output>${+(+v).toFixed(2)}</output>`);
   if(t==='toggle')return row(`<button class="ld" data-p="${p}" data-tog aria-pressed="${v!==false&&!!v}">${v!==false&&v?'On':'Off'}</button>`);
-  if(t==='color')return row(`<div class="lsw">${SW.map(h=>`<button data-p="${p}" data-v='"${h}"' style="background:${h}" aria-label="${h}" aria-pressed="${v===h}"></button>`).join('')}<input type="color" data-p="${p}" value="${v}"></div>`)}).join('');
+  if(t==='color')return row(`<div class="lsw">${SW.map(h=>`<button data-p="${p}" data-v='"${h}"' style="background:${tc(h)}" aria-label="${h}" aria-pressed="${v===h}"></button>`).join('')}<input type="color" data-p="${p}" value="${v}"></div>`)}).join('');
   cm.querySelector('.lcmc').innerHTML=rows(CS);cm.querySelector('.lvox').innerHTML=rows(VS)}
 let ZM=1,PX=0,PY=0,SEL='shape';
 const PN={shape:'Shape',body:'Body',legs:'Legs',eyes:'Eyes',blush:'Blush'};

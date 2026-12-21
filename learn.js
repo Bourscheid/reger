@@ -1002,15 +1002,24 @@ function edSheet(){const sh=edS.querySelector('.ledsh'),sp=sh.querySelector('.le
     <button class="ld ledjs" data-ed="jsonall">${EI.json}<span>Copy all eyes JSON</span></button><div class="ljson" hidden><textarea readonly rows="6" aria-label="Eyes JSON"></textarea><p class="note"></p></div>`}
 const edAll=()=>{edTop();edTB();edSheet();edPv()};
 let edSaveT=0;const edCommit=(full)=>{clearTimeout(edSaveT);edSaveT=setTimeout(()=>{saveE();lessonChar();if(!cm.hidden){cmPv();cmList();if(full)cmCtl()}},120)};
-/* a rig change on one eye; the other eye gets the mirror (pupil x, lid angles and distance flip), unless solo */
-function edSet(eye,p,v,solo){const F=edF();spth(F[eye],p,v);if(!solo){const o=eye==='L'?'R':'L';spth(F[o],p,MIRK.includes(p)?-v:v)}}
+/* a rig change on one eye; the other eye follows, unless solo: its pupil goes to the same spot in that eye (both look the same way),
+   while lid angles and the distance between the eyes mirror */
+const EDMIR=['dx','up.a','lo.a'];
+function edSet(eye,p,v,solo){const F=edF();spth(F[eye],p,v);if(!solo){const o=eye==='L'?'R':'L';spth(F[o],p,EDMIR.includes(p)?-v:v)}}
+/* undo and redo (Ctrl / Cmd + Z, Shift for redo, or Ctrl + Y): a snapshot before each change; a slider's run of moves is one step */
+const EUN=[],ERE=[];let eunT=0,eunK='';
+const edSnap=()=>JSON.stringify({list:EYS.list,x:EDX,f:EFR});
+function edMark(k){const now=Date.now();if(k&&k===eunK&&now-eunT<800){eunT=now;return}eunK=k||'';eunT=now;EUN.push(edSnap());if(EUN.length>100)EUN.shift();ERE.length=0}
+function edUndo(redo){const A=redo?ERE:EUN,B=redo?EUN:ERE;if(!A.length)return;B.push(edSnap());const o=JSON.parse(A.pop());EYS.list=o.list;EDX=exGet(o.x).id;EFR=o.f;eunK='';edStop();edAll();edCommit(true);toast(redo?'Redo':'Undo')}
+addEventListener('keydown',e=>{if(edS.hidden||!(e.ctrlKey||e.metaKey)||/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName)&&document.activeElement.type!=='range')return;const k=e.key.toLowerCase();
+  if(k==='z'){e.preventDefault();edUndo(e.shiftKey)}else if(k==='y'){e.preventDefault();edUndo(true)}});
 function openED(id){if(id)EDX=exGet(EXOLD[id]||id).id;EFR='b';EPLAY=0;ETB='def';ESH=null;EDG=null;edS.hidden=false;edAll();requestAnimationFrame(()=>edPv());
   cancelAnimationFrame(EDraf);const f=now=>{if(edS.hidden)return;if(EPLAY){const X=edX(),ms=now-EPLAY;if(!X.loop&&ms>X.dur+700){EPLAY=0;edTB();edPv()}else edPv(eyeT(X,ms))}EDraf=requestAnimationFrame(f)};EDraf=requestAnimationFrame(f)}
 const edStop=()=>{if(EPLAY){EPLAY=0;if(ETB==='anim')edTB();edPv()}};
 addEventListener('resize',()=>{if(!edS.hidden&&!EPLAY)edPv()});
 edS.addEventListener('input',e=>{const t=e.target,X=edX();
-  if(t.classList.contains('ledname')){X.n=t.value.trim()||X.n;edTop();edCommit(true);return}
-  if(t.dataset.rs){const p=t.dataset.rs,v=+t.value;if(p==='dur'){X.dur=v;edCommit();return}edStop();edSet(p==='dx'?'R':'L',p,v);edPv();edCommit()}});
+  if(t.classList.contains('ledname')){edMark('name');X.n=t.value.trim()||X.n;edTop();edCommit(true);return}
+  if(t.dataset.rs){const p=t.dataset.rs,v=+t.value;edMark('rs:'+p);if(p==='dur'){X.dur=v;edCommit();return}edStop();edSet(p==='dx'?'R':'L',p,v);edPv();edCommit()}});
 edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target.closest('.ledrow'),X=edX();
   if(row&&!b){if(row._lp){row._lp=0;return}EDX=row.dataset.ex;EFR='b';edStop();edAll();return}
   if(!b)return;const k=b.dataset.ed,t=b.dataset.tb,ra=b.dataset.ra;
@@ -1018,9 +1027,9 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
   if(k==='list'||k==='act'){ESH=ESH===k?null:k;edTop();edTB();edSheet();return}
   if(k==='anim'){ESH=null;ETB=ETB==='anim'?'def':'anim';edStop();edAll();return}
   if(k==='copy'){ECLIP=clone(X[EFR]);edTop();toast('Pose copied');return}
-  if(k==='paste'){if(!ECLIP)return;X[EFR]=clone(ECLIP);edStop();edAll();edCommit();toast('Pose pasted');return}
-  if(k==='new'){const id='x'+Math.random().toString(36).slice(2,9),N=EXD(id,'Expression '+(EYS.list.filter(x=>!isPre(x)).length+1),symF({}));EYS.list.push(N);EDX=id;EFR='b';edStop();edAll();edCommit(true);return}
-  if(ra){const T=exGet(b.closest('[data-ex]').dataset.ex);
+  if(k==='paste'){if(!ECLIP)return;edMark();X[EFR]=clone(ECLIP);edStop();edAll();edCommit();toast('Pose pasted');return}
+  if(k==='new'){edMark();const id='x'+Math.random().toString(36).slice(2,9),N=EXD(id,'Expression '+(EYS.list.filter(x=>!isPre(x)).length+1),symF({}));EYS.list.push(N);EDX=id;EFR='b';edStop();edAll();edCommit(true);return}
+  if(ra){const T=exGet(b.closest('[data-ex]').dataset.ex);if(ra!=='del'||b.classList.contains('sure'))edMark();
     if(ra==='dup'){const id='x'+Math.random().toString(36).slice(2,9);EYS.list.splice(EYS.list.indexOf(T)+1,0,Object.assign(clone(T),{id,n:(T.n+' copy').slice(0,24)}));EDX=id}
     else if(ra==='reset'){const p=EPRE.find(p=>p.id===T.id);if(!p)return;EYS.list[EYS.list.indexOf(T)]=clone(p)}
     else if(ra==='del'){if(isPre(T))return;if(!b.classList.contains('sure')){b.classList.add('sure');b.title='Tap again to delete';setTimeout(()=>{b.classList.remove('sure');b.title='Delete'},2500);return}
@@ -1030,11 +1039,11 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
     ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make these the default eyes.';lab.textContent='Copied';setTimeout(()=>{lab.textContent='Copy all eyes JSON'},1400)},
     fail=()=>{note.textContent='Copying is blocked here: select the text above and copy it.';ta.focus();ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{ta.focus();ta.select();try{document.execCommand('copy')?ok():fail()}catch(_){fail()}})}catch(_){fail()}return}
-  if(t==='round'||t==='rect'){X.pupil.shape=t;edTB();edPv();edCommit(true);return}
-  if(t==='ps-'||t==='ps+'){const d=t==='ps+'?.06:-.06;['L','R'].forEach(s=>{const r=X[EFR][s];r.ps=+Math.max(.1,Math.min(1,r.ps+d)).toFixed(2)});edPv();edCommit();return}
-  if(t==='ink'){const l=ETB;edSet('L',l+'.ink',X[EFR].R[l].ink>.5?0:1);edTB();edPv();edCommit();return}
+  if(t==='round'||t==='rect'){edMark();X.pupil.shape=t;edTB();edPv();edCommit(true);return}
+  if(t==='ps-'||t==='ps+'){edMark('ps');const d=t==='ps+'?.06:-.06;['L','R'].forEach(s=>{const r=X[EFR][s];r.ps=+Math.max(.1,Math.min(1,r.ps+d)).toFixed(2)});edPv();edCommit();return}
+  if(t==='ink'){edMark();const l=ETB;edSet('L',l+'.ink',X[EFR].R[l].ink>.5?0:1);edTB();edPv();edCommit();return}
   if(t==='play'){if(EPLAY){edStop();return}EPLAY=performance.now();edTB();return}
-  if(t==='loop'){X.loop=!X.loop;edTB();edCommit();return}
+  if(t==='loop'){edMark();X.loop=!X.loop;edTB();edCommit();return}
   if(t==='fa'||t==='fb'){EFR=t==='fa'?'a':'b';edStop();edAll();return}});
 /* handles: drag a pupil, or a lid's position, angle or curve; a tap picks the pupil or lid for the toolbar; a tap off the eyes goes back to the eye sliders */
 {const pv=edS.querySelector('.ledpv'),pt=e=>{const m=pv.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:p.x,y:p.y}};let tapD=null;
@@ -1045,7 +1054,7 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
     if(h){e.preventDefault();edStop();EDG={h:h.dataset.h,eye:h.dataset.eye,id:e.pointerId,sx:e.clientX,sy:e.clientY,mv:false,solo:e.ctrlKey||e.metaKey};try{pv.setPointerCapture(e.pointerId)}catch(_){}return}
     if(e.target.closest('.ledpv'))tapD={id:e.pointerId,x:e.clientX,y:e.clientY}});
   edS.addEventListener('pointermove',e=>{if(e.target.closest&&e.target.closest('.ledrow'))clearTimeout(edS._lp);if(!EDG||e.pointerId!==EDG.id)return;
-    if(!EDG.mv&&Math.hypot(e.clientX-EDG.sx,e.clientY-EDG.sy)<4)return;EDG.mv=true;if(e.ctrlKey||e.metaKey)EDG.solo=true;
+    if(!EDG.mv&&Math.hypot(e.clientX-EDG.sx,e.clientY-EDG.sy)<4)return;if(!EDG.mv)edMark();EDG.mv=true;if(e.ctrlKey||e.metaKey)EDG.solo=true;
     const{g,y,R}=edGeo(),r=edF()[EDG.eye],x0=edX0(EDG.eye,r,g,R),Rs=R*r.scale,p=pt(e),cl=(v,a)=>+Math.max(-a,Math.min(a,v)).toFixed(3),S=(k,v)=>edSet(EDG.eye,k,v,EDG.solo),sd=EDG.eye==='R'?1:-1;
     if(EDG.h==='pup'){S('px',cl((p.x-x0)/Rs,1));S('py',cl((p.y-y)/Rs,1))}
     else{const[l,kd]=EDG.h.split('.'),ly=p.y-y,L=r[l];

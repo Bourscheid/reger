@@ -888,7 +888,7 @@ body.libo:is([data-libdock=t],[data-libdock=b]) #libp{max-width:var(--libMW)!imp
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp,body.libo.pal:is([data-libdock=r],[data-libdock=l]):not([data-view=kit]) #libp,body.libo.pal2:is([data-libdock=r],[data-libdock=l]):not([data-view=kit]) #libp{width:fit-content!important}
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp :is(#fxtok,#ptok){width:auto!important;grid-template-columns:repeat(2,104px)!important;padding:24px 6px 18px!important}
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp :is(#fxtok,#ptok):not(:has(> :nth-child(3))){grid-template-columns:104px!important}
-body.libo:is([data-libdock=t],[data-libdock=b]) #libp,body.libo.pal:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp,body.libo.pal2:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp{height:auto!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp,body.libo.pal:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp,body.libo.pal2:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp{height:auto!important;width:fit-content!important}
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#tokens,#subtok,#fxtok,#ptok){height:auto!important;grid-template-rows:auto!important;padding:22px 14px 36px!important;row-gap:38px!important}
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok){grid-template-rows:auto auto!important}
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok):not(:has(> :nth-child(3))){grid-template-rows:auto!important}
@@ -2602,6 +2602,14 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
     if(!on&&wasOn&&dotR&&document.body.classList.contains('libo')){const d=dotR;requestAnimationFrame(()=>document.querySelectorAll('#tokens .tok').forEach(e=>fly(e,d[e.dataset.t])))}
     if(on)dotR=rectsOf([...dots.querySelectorAll('.ldot')]);wasOn=on};
   new MutationObserver(dotsSync).observe(document.body,{attributes:true,attributeFilter:['class','data-view','data-libdock']});
+  /* top and bottom docks: browsers size a two-row list that flows in columns as if it were one long row, so the sheet wouldn't narrow.
+     Work out the width from the number of items instead, and the sheet (fit-content) follows */
+  const LISTS=[$('#tokens'),stok,fxtok,ptok];
+  const fitH=()=>{const hz=/[tb]/.test(document.body.dataset.libdock||'')&&document.body.classList.contains('libo');LISTS.forEach(L=>{if(!L)return;
+    if(!hz||getComputedStyle(L).display==='none'){L.style.removeProperty('width');return}const cs=getComputedStyle(L),n=[...L.children].filter(c=>getComputedStyle(c).display!=='none').length,
+      rows=Math.max(1,cs.gridTemplateRows.split(' ').filter(Boolean).length),cols=Math.max(1,Math.ceil(n/rows)),cw=parseFloat(cs.gridAutoColumns)||84,gap=parseFloat(cs.columnGap)||0;
+    L.style.setProperty('width',Math.ceil(parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+cols*cw+(cols-1)*gap)+'px','important')})};
+  new MutationObserver(fitH).observe(document.body,{attributes:true,attributeFilter:['class','data-view','data-libdock']});LISTS.forEach(L=>L&&new MutationObserver(fitH).observe(L,{childList:true}));
   new ResizeObserver(placeDots).observe(lib);addEventListener('resize',placeDots);
   dots.addEventListener('click',e=>{const b=e.target.closest('.ldot');if(!b)return;const t=b.dataset.t;buzz();
     if(t===opNow()){dotR=rectsOf([...dots.querySelectorAll('.ldot')]);foot.querySelector('.libbk').click();return}

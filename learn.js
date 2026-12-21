@@ -523,25 +523,28 @@ const rig=o=>{const r=clone(RIG0);if(o)for(const k in o){if(k==='up'||k==='lo')O
 const MIRK=['px','dx','up.a','lo.a'],mirR=r=>{const m=clone(r);m.px=-m.px;m.dx=-(m.dx||0);m.up.a=-m.up.a;m.lo.a=-m.lo.a;return m};
 const symF=o=>{const L=rig(o);return{L,R:mirR(L)}},twoF=(l,r)=>({L:rig(l),R:rig(r)});
 const PUP0={shape:'round',w:1,h:1,r:.5};
-const EXD=(id,n,b,more)=>Object.assign({id,n,pupil:clone(PUP0),dur:220,loop:false,a:id==='neutral'?clone(b):symF({}),b},more||{});
-const EPRE=[EXD('neutral','Neutral',symF({})),
-  EXD('content','Content',symF({up:{p:0,k:-1,ink:1},lo:{p:0,k:1}})),
-  EXD('sleepy','Sleepy',symF({up:{p:0},py:.27,ps:.5,look:.25})),
-  EXD('angry','Angry',symF({up:{p:-.45,a:17},px:-.15,py:.2,ps:.53,look:.25})),
-  EXD('peek','Peek',twoF({lo:{p:0},px:.35,py:-.27,ps:.5,look:.25},{lo:{p:0},px:.35,py:-.27,ps:.5,look:.25})),
-  EXD('skeptical','Skeptical',twoF({up:{p:0},px:-.2,py:.27,ps:.5,look:.25},{lo:{p:0},px:-.1,py:-.27,ps:.5,look:.25})),
-  EXD('squint','Squint',symF({up:{p:-.42},lo:{p:.42},ps:.36,look:.45})),
-  EXD('happy','Happy',symF({up:{p:0,k:1,ink:1},lo:{p:0,k:-1}})),
-  EXD('surprised','Surprised',symF({scale:1.08,ps:.3,look:.35})),
-  EXD('blank','Blank',symF({up:{p:0,ink:1},lo:{p:0}})),
-  EXD('laugh','Laugh',symF({up:{p:-.28,a:24.8,ink:1},lo:{p:.28,a:-24.8,ink:1},ball:false})),
-  EXD('cute','Cute',symF({ps:.74,look:.2})),
-  EXD('sad','Sad',symF({up:{p:-.45,a:-17},px:.15,py:.2,ps:.53,look:.25})),
-  EXD('dizzy','Dizzy',symF({up:{p:0,a:45,ink:1},lo:{p:0,a:-45,ink:1},ball:false,trim:false,scale:.85})),
-  EXD('side','Side-eye',twoF({px:-.42,look:.2},{px:-.42,look:.2}))];
+/* every eye sits the same distance apart (dx, the standard spacing) in every frame; parF builds a frame from the left eye:
+   the right eye mirrors its distance and lid angles, its pupil looks the same way; ro overrides parts of the right eye */
+const EDST=.14,parF=(o,ro)=>{const L=rig(Object.assign({dx:-EDST},o)),R=clone(L);R.dx=-L.dx;R.up.a=-L.up.a||0;R.lo.a=-L.lo.a||0;if(ro)for(const k in ro){if(k==='up'||k==='lo')Object.assign(R[k],ro[k]);else R[k]=ro[k]}return{L,R}};
+const EXD=(id,n,b,more)=>Object.assign({id,n,pupil:clone(PUP0),dur:220,loop:false,a:parF({}),b},more||{});
+const EPRE=[EXD('neutral','Neutral',parF({})),
+  EXD('content','Content',parF({scale:.96,up:{p:0,k:-1,ink:1},lo:{p:0,k:1}})),
+  EXD('sleepy','Sleepy',parF({py:.27,ps:.5,look:.25,up:{p:.202,a:.993}})),
+  EXD('angry','Angry',parF({px:-.03,py:.27,ps:.53,look:.25,up:{p:.136,a:20.771}})),
+  EXD('peek','Peek',parF({px:.285,py:-.261,ps:.5,look:.25,lo:{p:.027,a:12.749,k:-.12}})),
+  EXD('skeptical','Skeptical',parF({px:.016,py:-.094,ps:.5,look:.25,up:{p:-.276,a:.493},lo:{p:.007,a:-.245}},{up:{p:-.4,a:-5.438,k:.105},lo:{k:.12}})),
+  EXD('squint','Squint',parF({ps:.36,look:.45,up:{p:-.121,a:2.184},lo:{p:.343,a:-3.314,k:.15}})),
+  EXD('happy','Happy',parF({scale:.88,up:{p:0,k:1,ink:1},lo:{p:0,a:.139,k:-1}})),
+  EXD('surprised','Surprised',parF({scale:1.08,ps:.3,look:.35})),
+  EXD('blank','Blank',parF({up:{p:0,ink:1},lo:{p:0,a:-1.517}})),
+  EXD('laugh','Laugh',parF({up:{p:-.28,a:24.8,ink:1},lo:{p:.28,a:-24.8,ink:1},ball:false})),
+  EXD('cute','Cute',parF({ps:.77})),
+  EXD('sad','Sad',parF({px:.002,py:.199,ps:.53,look:.25,up:{p:.115,a:-13.635,k:.182}}),{dur:240}),
+  EXD('dizzy','Dizzy',parF({scale:.85,up:{p:0,a:45,ink:1},lo:{p:0,a:-45,ink:1},ball:false,trim:false})),
+  EXD('side','Side-eye',parF({px:-.333,py:-.011}))];
 const EKEY='reger.eyes';let EYS={list:[]};try{const x=JSON.parse(localStorage.getItem(EKEY));if(x&&x.list)EYS=x}catch(e){}
-/* version 2: lids bend in arcs, so Content and Happy became half circles; saved copies of those two take the new shape */
-if((EYS.pv||1)<2){EYS.list=EYS.list.filter(e=>e.id!=='content'&&e.id!=='happy');EYS.pv=2}
+/* version 3: the built-in expressions were redrawn (half-circle lids, one eye spacing): saved copies of them take the new defaults; your own stay, at the standard spacing */
+if((EYS.pv||1)<3){EYS.list=EYS.list.filter(e=>!EPRE.some(p=>p.id===e.id));EYS.list.forEach(e=>['a','b'].forEach(f=>{if(e[f]){if(e[f].L)e[f].L.dx=-EDST;if(e[f].R)e[f].R.dx=EDST}}));EYS.pv=3}
 /* built-in expressions come first (your edits to them are kept); your own follow */
 {const nf=F=>({L:rig(F&&F.L),R:rig(F&&(F.R||F.L))}),by=Object.fromEntries(EYS.list.map(e=>[e.id,e]));
   EYS.list=[...EPRE.map(p=>by[p.id]||clone(p)),...EYS.list.filter(e=>!EPRE.some(p=>p.id===e.id))].map(e=>Object.assign(e,{pupil:Object.assign(clone(PUP0),e.pupil),a:nf(e.a),b:nf(e.b||e.a),dur:e.dur||220,loop:!!e.loop}))}
@@ -999,7 +1002,7 @@ function edTop(){const X=edX(),q=k=>edS.querySelector(`.ledtop [data-ed=${k}]`);
   q('list').setAttribute('aria-pressed',ESH==='list');q('act').setAttribute('aria-pressed',ESH==='act');q('anim').setAttribute('aria-pressed',ETB==='anim');q('paste').disabled=!ECLIP}
 /* the sheets: every expression (tap one to edit it; hover it, or touch and hold, for duplicate, reset and delete), and the actions */
 function edSheet(){const sh=edS.querySelector('.ledsh'),sp=sh.querySelector('.ledsp');sh.hidden=!ESH;if(!ESH){sp.innerHTML='';return}const X=edX();
-  if(ESH==='list'){const C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=2*g+R*3.4,hh=R*3.2,rb=(k,lab,ic)=>`<button class="lei" data-ra="${k}" aria-label="${lab}" title="${lab}">${ic}</button>`;
+  if(ESH==='list'){const C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=2*g+R*(3.4+4*EDST),hh=R*3.2,rb=(k,lab,ic)=>`<button class="lei" data-ra="${k}" aria-label="${lab}" title="${lab}">${ic}</button>`;
     sp.innerHTML=`<div class="ledshh"><h3>Expressions</h3>${eb('new','New expression',EI.plus)}</div><div class="ledls">${EYS.list.map(x=>{const pre=isPre(x);return`<div class="ledrow${x.id===EDX?' on':''}" data-ex="${x.id}"><svg viewBox="${f2(CX-w/2)} ${f2(y-hh/2)} ${f2(w)} ${f2(hh)}"><rect x="${f2(CX-w/2)}" y="${f2(y-hh/2)}" width="${f2(w)}" height="${f2(hh)}" fill="${tc(C.head)}"/>${eyesSVG(C,x.id,1)}</svg><span>${esc(x.n)}</span>${pre?'':'<i>yours</i>'}<div class="ledra">${rb('dup','Duplicate',EI.dup)}${pre?rb('reset','Reset',EI.reset):rb('del','Delete',EI.del)}</div></div>`}).join('')}</div>`;
     const on=sp.querySelector('.ledrow.on');if(on)on.scrollIntoView({block:'nearest'})}
   else sp.innerHTML=`<div class="ledshh"><h3>Actions</h3></div><label class="ledf"><span>Expression name</span><input type="text" class="ledname" value="${esc(X.n)}" maxlength="24"></label>
@@ -1033,14 +1036,14 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
   if(k==='anim'){ESH=null;ETB=ETB==='anim'?'def':'anim';edStop();edAll();return}
   if(k==='copy'){ECLIP=clone(X[EFR]);edTop();toast('Pose copied');return}
   if(k==='paste'){if(!ECLIP)return;edMark();X[EFR]=clone(ECLIP);edStop();edAll();edCommit();toast('Pose pasted');return}
-  if(k==='new'){edMark();const id='x'+Math.random().toString(36).slice(2,9),N=EXD(id,'Expression '+(EYS.list.filter(x=>!isPre(x)).length+1),symF({}));EYS.list.push(N);EDX=id;EFR='b';edStop();edAll();edCommit(true);return}
+  if(k==='new'){edMark();const id='x'+Math.random().toString(36).slice(2,9),N=EXD(id,'Expression '+(EYS.list.filter(x=>!isPre(x)).length+1),parF({}));EYS.list.push(N);EDX=id;EFR='b';edStop();edAll();edCommit(true);return}
   if(ra){const T=exGet(b.closest('[data-ex]').dataset.ex);if(ra!=='del'||b.classList.contains('sure'))edMark();
     if(ra==='dup'){const id='x'+Math.random().toString(36).slice(2,9);EYS.list.splice(EYS.list.indexOf(T)+1,0,Object.assign(clone(T),{id,n:(T.n+' copy').slice(0,24)}));EDX=id}
     else if(ra==='reset'){const p=EPRE.find(p=>p.id===T.id);if(!p)return;EYS.list[EYS.list.indexOf(T)]=clone(p)}
     else if(ra==='del'){if(isPre(T))return;if(!b.classList.contains('sure')){b.classList.add('sure');b.title='Tap again to delete';setTimeout(()=>{b.classList.remove('sure');b.title='Delete'},2500);return}
       EYS.list=EYS.list.filter(x=>x!==T);if(EDX===T.id)EDX='neutral'}
     edStop();edAll();edCommit(true);return}
-  if(k==='jsonall'){const txt=JSON.stringify({v:2,list:EYS.list},(k,v)=>typeof v==='number'?+v.toFixed(3):v,2),box=edS.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.querySelector('span');
+  if(k==='jsonall'){const txt=JSON.stringify({v:3,list:EYS.list},(k,v)=>typeof v==='number'?+v.toFixed(3):v,2),box=edS.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.querySelector('span');
     ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make these the default eyes.';lab.textContent='Copied';setTimeout(()=>{lab.textContent='Copy all eyes JSON'},1400)},
     fail=()=>{note.textContent='Copying is blocked here: select the text above and copy it.';ta.focus();ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{ta.focus();ta.select();try{document.execCommand('copy')?ok():fail()}catch(_){fail()}})}catch(_){fail()}return}

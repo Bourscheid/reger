@@ -987,7 +987,9 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* colour tokens for scripts: TK('--wire') reads the current theme's colour, TKA('--wire',.3) the same with alpha. Cached until the theme changes */
 const TKC={},TK=n=>TKC[n]||(TKC[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim()||'#888888'),
   TKA=(n,a)=>{const h=TK(n),m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(h);return m?`rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${a})`:h};
-addEventListener('reger-theme',()=>{for(const k in TKC)delete TKC[k]});window.__tk=TK;
+addEventListener('reger-theme',()=>{for(const k in TKC)delete TKC[k]});
+/* line width of wires and connectors: the --stroke token (as node rims and icons), scaled with the table zoom */
+const SW=()=>(parseFloat(TK('--stroke'))||1.5)*Z;window.__tk=TK;
 const TYPES=[{id:'snd',n:'Sounds',get c(){return TK('--cat-snd')},on:1},{id:'drums',n:'Drums',get c(){return TK('--cat-drums')},on:1},{id:'inst',n:'Instruments',get c(){return TK('--cat-inst')},on:1},{id:'afx',n:'Audio FX',get c(){return TK('--cat-afx')},on:1},{id:'mfx',n:'MIDI FX',get c(){return TK('--cat-mfx')},on:1},{id:'mod',n:'Modulators',get c(){return TK('--cat-mod')},on:1}];
 const DRUMS=[['kick','Kick','Kick',0],['snare','Snare','Snare',0],['clap','Clap','Clap',0],['rim','Rimshot','Rim',0],['ch','Closed hi-hat','CH',0],['oh','Open hi-hat','OH',0],['ride','Ride','Ride',0],['crash','Crash','Crash',1],['tl','Low tom','Tom L',1],['tm','Mid tom','Tom M',1],['th','High tom','Tom H',1],['cow','Cowbell','Cow',1],['shk','Shaker','Shaker',1],['tamb','Tambourine','Tamb',1],['conga','Conga','Conga',1]].map(([id,n,s,ring])=>({id,n,s,ring}));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -2061,7 +2063,7 @@ function drawG(c){if(!fxg)return;const X=CX(),Y=CY(),n=fxg.items.length;c.setLin
   if(fxg.items.some(it=>it.gx==null))return;
   for(let i=0;i<n;i++){const A=gXY(fxg.items[i]),B=i<n-1?gXY(fxg.items[i+1]):{x:X,y:Y},mx=(A.x+B.x)/2,my=(A.y+B.y)/2,r=Math.hypot(B.x-A.x,B.y-A.y)/2;if(r<1)continue;
     const a0=Math.atan2(A.y-my,A.x-mx),d1=Math.hypot(mx+Math.cos(a0+Math.PI/2)*r-X,my+Math.sin(a0+Math.PI/2)*r-Y),d2=Math.hypot(mx+Math.cos(a0-Math.PI/2)*r-X,my+Math.sin(a0-Math.PI/2)*r-Y),cw=i===n-1||d1>=d2;
-    c.strokeStyle=c.fillStyle=fxg.items[i].on===false?TKA('--magenta-74',0.25):TK('--magenta-74');c.lineWidth=4.4;c.shadowBlur=0;c.beginPath();c.arc(mx,my,r,a0,a0+(cw?Math.PI:-Math.PI),!cw);c.stroke();
+    c.strokeStyle=c.fillStyle=fxg.items[i].on===false?TKA('--magenta-74',0.25):TK('--magenta-74');c.lineWidth=SW();c.shadowBlur=0;c.beginPath();c.arc(mx,my,r,a0,a0+(cw?Math.PI:-Math.PI),!cw);c.stroke();
     const t=a0+(cw?Math.PI/2:-Math.PI/2),px=mx+Math.cos(t)*r,py=my+Math.sin(t)*r,g=t+(cw?Math.PI/2:-Math.PI/2);
     c.beginPath();c.moveTo(px+Math.cos(g)*8,py+Math.sin(g)*8);c.lineTo(px+Math.cos(g+2.5)*8,py+Math.sin(g+2.5)*8);c.lineTo(px+Math.cos(g-2.5)*8,py+Math.sin(g-2.5)*8);c.closePath();c.fill()}c.shadowBlur=0}
 function openGroup(f){{const p=fxXY(f);irisIn(p.x,p.y)}closePal();fxPar=view==='main'?null:curNode;fxg=f;view='fxg';document.body.dataset.view='fxg';const k=$('#crumb .kit');k.textContent='FX chain';k.style.color=TK('--cat-afx');subsEl.innerHTML='';renderG();hint();toast('Drag an effect outside the ring to split it out')}
@@ -2272,10 +2274,10 @@ function drawMods(c){if(view!=='main'||!S.mods.length)return;const T=ac?ac.curre
   S.mods.forEach(m=>{const p=fxXY(m),on=m.on!==false,span=modSpan(m),seen=new Set();
     m.maps.forEach(mp=>{let q=null;const id=mp.tg+(mp.n||mp.f||'');if(seen.has(id))return;seen.add(id);
       if(mp.tg==='n'){const n=S.nodes.find(x=>x.id===mp.n);if(n)q=pos(n)}else if(mp.tg==='f'){const f=S.fx.find(x=>x.id===mp.f);if(f)q=fxXY(f);else{const n=S.nodes.find(x=>(x.fx||[]).some(y=>y.id===mp.f));if(n)q=pos(n)}}else q=M;
-      if(!q)return;if(wd&&wd.mod&&wd.m_&&wd.mod.m===m&&wd.mod.id===id){const dx=wd.f.x-p.x,dy=wd.f.y-p.y,L=Math.hypot(dx,dy)||1,a={x:p.x+dx/L*32*Z,y:p.y+dy/L*32*Z};c.save();c.lineCap='round';c.strokeStyle=TK('--cat-mod');c.lineWidth=2.6;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(wd.f.x,wd.f.y);c.stroke();c.restore();plug(c,a,wd.f);return}
+      if(!q)return;if(wd&&wd.mod&&wd.m_&&wd.mod.m===m&&wd.mod.id===id){const dx=wd.f.x-p.x,dy=wd.f.y-p.y,L=Math.hypot(dx,dy)||1,a={x:p.x+dx/L*32*Z,y:p.y+dy/L*32*Z};c.save();c.lineCap='round';c.strokeStyle=TK('--cat-mod');c.lineWidth=SW();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(wd.f.x,wd.f.y);c.stroke();c.restore();plug(c,a,wd.f);return}
       const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,r0=32*Z,r1=(mp.tg==='m'?16:mp.tg==='f'?34:42)*Z;if(L<r0+r1+4)return;
       c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle=TKA('--green-55',0.22);c.lineWidth=1.5;c.beginPath();c.moveTo(p.x+dx/L*r0,p.y+dy/L*r0);c.lineTo(q.x-dx/L*r1,q.y-dy/L*r1);c.stroke();
-      if(on){const sg=mp.amt<0?-1:1,A=13*Z,u0=r0/L,u1=1-r1/L;c.strokeStyle=TK('--cat-mod');c.lineWidth=2.6;c.beginPath();
+      if(on){const sg=mp.amt<0?-1:1,A=13*Z,u0=r0/L,u1=1-r1/L;c.strokeStyle=TK('--cat-mod');c.lineWidth=SW();c.beginPath();
         for(let s_=0;s_<=1.0001;s_+=1/Math.max(24,Math.floor(L/3))){const u=u0+(u1-u0)*s_,v=modAt(m,T-s_*span)*sg,fade=Math.sin(Math.PI*s_)**.35,x=p.x+dx*u+nx*v*A*fade,y=p.y+dy*u+ny*v*A*fade;s_?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
       c.restore()})})}
 rebuildMidx();
@@ -2762,14 +2764,14 @@ let lv=0;
 const hitT={},GLOW=false;
 function qc(a,b,bend=.2){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return{x:mx-dy*bend,y:my+dx*bend}}
 function qp(a,k,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*k.x+t*t*b.x,y:u*u*a.y+2*u*t*k.y+t*t*b.y}}
-function wire(c,a,b,col,on,joint,curve,amp,mods){const k=curve?qc(a,b):{x:(a.x+b.x)/2,y:(a.y+b.y)/2};c.save();c.lineWidth=4.4;c.lineCap='round';c.strokeStyle=on?col:TKA('--indigo-82',0.16);
+function wire(c,a,b,col,on,joint,curve,amp,mods){const k=curve?qc(a,b):{x:(a.x+b.x)/2,y:(a.y+b.y)/2};c.save();c.lineWidth=SW();c.lineCap='round';c.strokeStyle=on?col:TKA('--indigo-82',0.16);
   if(curve||!on||!(amp>.02)||RM){c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(k.x,k.y,b.x,b.y);c.stroke();c.restore();return}
   const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,ph=performance.now()/1000*14;let A=Math.min(16,amp*22),kf=1;
   const M_=(mods||[]).filter(f=>f.on!==false),has=t=>M_.find(f=>f.t===t);const flt=has('af');
   if(flt){kf=flt.type==='highpass'?1.9:flt.type==='bandpass'?1.25:.35+flt.freq*.8;A*=flt.type==='lowpass'?.6+flt.freq*.4:.7}
   const eq=has('eq');if(eq)A*=Math.max(.4,1+(eq.lo+eq.mid+eq.hi)/40);const cmp=has('comp');if(cmp)A=Math.max(A*.8,6);
   const nW=Math.max(3,L/22)*kf;
-  c.strokeStyle=joint||col;c.lineWidth=3.2;c.lineJoin='round';c.beginPath();const step=has('crush')?7:2.5;
+  c.strokeStyle=joint||col;c.lineWidth=SW();c.lineJoin='round';c.beginPath();const step=has('crush')?7:2.5;
   for(let s=0;s<=L;s+=2.5){const u=s/L,e=cmp?Math.sqrt(Math.sin(Math.PI*u)):Math.sin(Math.PI*u),sq=has('crush')?Math.floor(s/step)*step:s;
     let w=Math.sin(sq/L*Math.PI*2*nW-ph)*(.55+.45*Math.sin(sq*.09-ph*.6));
     const dr=has('sat');if(dr)w=Math.tanh(w*(1.5+dr.drive/6))/Math.tanh(1.5+dr.drive/6);
@@ -2778,7 +2780,7 @@ function wire(c,a,b,col,on,joint,curve,amp,mods){const k=curve?qc(a,b):{x:(a.x+b
     if(has('rev'))w+= .35*Math.sin(sq*.83+ph*1.7)*Math.sin(sq*.21-ph*.3);
     const cr=has('crush');if(cr){const q=Math.max(2,cr.bits/2);w=Math.round(w*q)/q}
     w*=A*e;c.lineTo(a.x+dx*u+nx*w,a.y+dy*u+ny*w)}
-  c.stroke();c.globalAlpha=.35;c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore()}
+  c.stroke();c.globalAlpha=.35;c.strokeStyle=col;c.lineWidth=SW();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore()}
 const lvlT={};
 const lvl={};
 function meter(c,p,r,frac,col,hot){c.save();c.lineWidth=3;c.lineCap='round';

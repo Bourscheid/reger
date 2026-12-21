@@ -521,7 +521,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .fxn{background:var(--pink-65) var(--ht) 0 0/4px 4px;border:0;color:var(--n-00);font:400 11px var(--px);text-transform:uppercase;box-shadow:none}
 .fxn small{color:var(--n-00);opacity:.7}
 .fxn.grp{border:0;box-shadow:0 0 0 3px var(--n-04),0 0 0 5px var(--pink-65);color:var(--n-00)}
-.fxn.off{background:var(--pink-18);color:var(--mute);border:1.5px dashed var(--pink-65)}
+.fxn.off{background:var(--pink-18);color:var(--mute);border:var(--stroke) dashed var(--pink-65)}
 .fxn.recv{box-shadow:0 0 0 3px var(--n-04),0 0 0 6px var(--ink)}
 .fxh{background:var(--n-04);border:3px solid var(--pink-65);box-shadow:none}
 #master{width:46px;height:46px;background:var(--ink);border:0;color:var(--n-00);box-shadow:none;transform:translate(-50%,-50%) scale(calc(1 + var(--lv,0)*.18))}
@@ -578,8 +578,8 @@ body[data-view=kit] #subs .sub{transform:scale(1) translate(-50%,-50%)}
 #fxl .fxn,.fxn.ghost{width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--pink-65) var(--ht) 0 0/4px 4px;border:0;color:var(--n-00);box-shadow:none}
 .fxn.ghost{position:fixed;transform:translate(-50%,-50%);z-index:20;opacity:.95}
 #fxl .fxn .ic,.fxn.ghost .ic{width:28px;height:28px}
-#fxl .fxn.idle{opacity:1;background:var(--n-04);border:2px solid var(--pink-65);color:var(--magenta-74)}
-#fxl .fxn.off{background:var(--n-04);border:2px dashed var(--pink-65);color:var(--magenta-74);opacity:.6}
+#fxl .fxn.idle{opacity:1;background:var(--n-04);border:var(--stroke) solid var(--pink-65);color:var(--magenta-74)}
+#fxl .fxn.off{background:var(--n-04);border:var(--stroke) dashed var(--pink-65);color:var(--magenta-74);opacity:.6}
 #fxl .fxn.recv{box-shadow:0 0 0 3px var(--n-04),0 0 0 6px var(--ink)}
 :is(#tray,#libp) .tok,:is(#tray,#libp) .stok,:is(#tray,#libp) .ftok{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;box-shadow:none}
 :is(#tray,#libp) .ftok{background:var(--n-04);border:2px solid var(--pink-65);color:var(--magenta-74)}
@@ -629,8 +629,8 @@ body[data-pg=snd] #bed .vbar,body[data-pg=snd] #bed .lin,body[data-pg=snd] #btoo
 :is(#tray,#libp) .stok.fxp.mid{background:var(--amber-62) var(--ht) 0 0/4px 4px;border-color:var(--amber-62)}
 :is(#tray,#libp) .ftok.mid{border-color:var(--amber-62);color:var(--amber-74a)}
 #fxl .fxn.mid,.fxn.ghost.mid{background:var(--amber-62) var(--ht) 0 0/4px 4px;color:var(--n-00)}
-#fxl .fxn.mid.idle{background:var(--n-04);border:2px solid var(--amber-62);color:var(--amber-74a)}
-#fxl .fxn.mid.off{background:var(--n-04);border:2px dashed var(--amber-62);color:var(--amber-74a)}
+#fxl .fxn.mid.idle{background:var(--n-04);border:var(--stroke) solid var(--amber-62);color:var(--amber-74a)}
+#fxl .fxn.mid.off{background:var(--n-04);border:var(--stroke) dashed var(--amber-62);color:var(--amber-74a)}
 .node .nic .ic{width:30px;height:30px}
 .ld{flex:none;height:44px;padding:0 12px;border-radius:12px;background:var(--n-14);color:var(--ink);font-weight:600}
 .addz{width:100%;margin-top:4px}
@@ -640,7 +640,7 @@ body[data-pg=snd] #bed .vbar,body[data-pg=snd] #bed .lin,body[data-pg=snd] #btoo
 <style>
 #mdl .fxn{position:absolute;scale:var(--z,1);transform-origin:0 0;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;place-content:center;justify-content:center;background:var(--green-55) var(--ht) 0 0/4px 4px;border:0;color:var(--n-00);box-shadow:none;z-index:3;touch-action:none}
 #mdl .fxn .ic,.fxn.ghost.mod .ic{width:28px;height:28px}
-#mdl .fxn.off{background:var(--n-04);border:2px dashed var(--green-55);color:var(--green-72);opacity:.6}
+#mdl .fxn.off{background:var(--n-04);border:var(--stroke) dashed var(--green-55);color:var(--green-72);opacity:.6}
 .fxn.ghost.mod{background:var(--green-55) var(--ht) 0 0/4px 4px;color:var(--n-00)}
 :is(#tray,#libp) .ftok.mod{border-color:var(--green-55);color:var(--green-55)}
 body[data-view=fxg] #mdl{display:none}
@@ -956,18 +956,22 @@ body.libo[data-libdock=t] #toast{top:auto!important;bottom:calc(var(--libb0,96px
 </style>
 <style>
 html[data-mode=light] .libgrip::after{background:color-mix(in srgb,var(--ink) 40%,transparent)}
+/* ===== Strokes: device icons draw at a fixed pixel width (--stroke), the same as node rims, whatever the icon's size ===== */
+:root{--stroke:1.5px}
+svg.ic{stroke-width:var(--stroke);overflow:visible}svg.ic *{vector-effect:non-scaling-stroke}
+.node.one.off .core{border-width:var(--stroke)}
 /* ===== Neon theme: dark tiles tinted by their color, bright neon icons (roguelike terminal look) ===== */
 html[data-theme=neon]{--tile:12%;--rim:42%}
 html[data-theme=neon][data-mode=light]{--tile:14%;--rim:55%}
-html[data-theme=neon] .node .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--c) var(--rim),transparent);box-shadow:none}
+html[data-theme=neon] .node .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--c) var(--rim),transparent);box-shadow:none}
 html[data-theme=neon] .node .nic,html[data-theme=neon] .node b{color:var(--c)}
-html[data-theme=neon] .node.one.off .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--c) var(--rim),transparent)}
+html[data-theme=neon] .node.one.off .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--c) var(--rim),transparent)}
 html[data-theme=neon] .node .nic .ic{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
 html[data-theme=neon] .node.paused .core{filter:saturate(.25) brightness(.7)}
-html[data-theme=neon] .sub.has,html[data-theme=neon] body[data-view=kit] .sub.has{background:color-mix(in srgb,var(--sc) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--sc) var(--rim),transparent);color:var(--sc)}
+html[data-theme=neon] .sub.has,html[data-theme=neon] body[data-view=kit] .sub.has{background:color-mix(in srgb,var(--sc) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--sc) var(--rim),transparent);color:var(--sc)}
 html[data-theme=neon] .sub.has .ic{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--sc) 55%,transparent))}
 html[data-theme=neon] .fxn{--fc:var(--cat-afx)}html[data-theme=neon] .fxn.mid{--fc:var(--cat-mfx)}html[data-theme=neon] #mdl .fxn{--fc:var(--cat-mod)}
-html[data-theme=neon] #fxl .fxn,html[data-theme=neon] #mdl .fxn,html[data-theme=neon] .fxn.ghost{background:color-mix(in srgb,var(--fc) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--fc) var(--rim),transparent);color:var(--fc)}
+html[data-theme=neon] #fxl .fxn,html[data-theme=neon] #mdl .fxn,html[data-theme=neon] .fxn.ghost{background:color-mix(in srgb,var(--fc) var(--tile),var(--n-04));border:var(--stroke) solid color-mix(in srgb,var(--fc) var(--rim),transparent);color:var(--fc)}
 html[data-theme=neon] :is(#fxl,#mdl) .fxn .ic{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--fc) 55%,transparent))}
 html[data-theme=neon] :is(#fxl,#mdl) .fxn.off{border-style:dashed;opacity:.6}
 html[data-theme=neon] :is(#tray,#libp) .stok.fxp .ic,html[data-theme=neon] :is(#tray,#libp) .stok.fxp.mid .ic{color:var(--sc)}

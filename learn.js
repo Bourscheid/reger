@@ -720,7 +720,7 @@ scr.innerHTML=`<div class="sgtop"><h2>Reger</h2><span class="sgstk" role="status
 <div class="bbar ltabs" role="toolbar" aria-label="Screens"><button class="ltab on" aria-current="page" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button></div>`;document.body.append(scr);
 /* one saga map for every chapter, climbing from the bottom like a patch on the table: a chapter is a white hub,
    its topics are coloured nodes and its lessons smaller nodes, all wired in order. Lit wires lead to what's open */
-const CC=['#b88cff','#ff6a3d','#3d7bff','#ff4fa3','#ffc93d','#3ddc84'],ccOf=ci=>CC[ci%CC.length];
+const CC=['snd','drums','inst','afx','mfx','mod'],ccOf=ci=>`var(--cat-${CC[ci%CC.length]})`;
 function sagaCur(){const i=ALLN.findIndex(x=>x.n.id===P.last),ok=x=>!P.done[x.n.id]&&nOpen(x.ci,x.ni);
   return(i>=0?ALLN.slice(i+1).find(ok):null)||ALLN.find(ok)||ALLN[Math.max(0,i)]}
 function sagaHTML(){const it=[];CH.forEach((c,ci)=>{it.push({t:'ch',ci});c.nodes.forEach((n,ni)=>{const tp=topicOf(c,ni);it.push({t:'st',ci,ni,tp:tp&&(ni===0||topicOf(c,ni-1)!==tp)?tp:null})})});

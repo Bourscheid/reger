@@ -5,7 +5,7 @@
 :is(#bsnd,#dsA,#dsB) .krow label{order:2;width:auto!important;max-width:100%;text-align:center;font-size:10.5px!important;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(#bsnd,#dsA,#dsB) .krow output{order:3;width:auto!important;text-align:center!important;font-size:11px!important;color:var(--mute)}
 :is(#bsnd,#dsA,#dsB) .krow .kn{order:1;width:54px;height:54px;touch-action:none;cursor:ns-resize;border-radius:50%}
-.kn svg{width:100%;height:100%;display:block;overflow:visible}.kn .ka{fill:none;stroke:#2a2f36;stroke-width:4;stroke-linecap:round}.kn .kv{fill:none;stroke:#e9e7e2;stroke-width:4;stroke-linecap:round}
-.kn .kc{fill:#1a1d22;stroke:#2f343c;stroke-width:1}.kn .kp{stroke:#e9e7e2;stroke-width:3;stroke-linecap:round}.kn.on .kc{fill:#262a30}.kn:focus-visible{outline:2px solid #e9e7e2;outline-offset:2px}
+.kn svg{width:100%;height:100%;display:block;overflow:visible}.kn .ka{fill:none;stroke:var(--n-19);stroke-width:4;stroke-linecap:round}.kn .kv{fill:none;stroke:var(--n-90);stroke-width:4;stroke-linecap:round}
+.kn .kc{fill:var(--n-12a);stroke:var(--n-21b);stroke-width:1}.kn .kp{stroke:var(--n-90);stroke-width:3;stroke-linecap:round}.kn.on .kc{fill:var(--n-17a)}.kn:focus-visible{outline:2px solid var(--n-90);outline-offset:2px}
 @media (min-width:560px){:is(#bsnd,#dsA,#dsB)>.row.krow{flex-basis:16.66%;max-width:16.66%}}
 .edh+.sh,.sh:first-child,:is(#bsnd,#dsA,#dsB,#prebody)>.sh:first-of-type{border-top:0!important;padding-top:0!important}

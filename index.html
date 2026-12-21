@@ -454,7 +454,7 @@ input[type=range]:focus-visible{outline:1px solid var(--ink)}
 /* ===== Rotor skin ===== */
 :root{--px:var(--mono);--wire:#a9a3ff}
 #frame{display:none}
-#stage{background:#08080a radial-gradient(rgba(169,163,255,.08) 1px,transparent 1.3px) center/24px 24px}
+#stage{background:#08080a radial-gradient(rgba(169,163,255,.24) 1.1px,transparent 1.5px) center/24px 24px}
 #top,#tray{background:#08080a}
 #crumb{font:600 14px var(--mono);text-transform:lowercase;white-space:nowrap}
 .node{width:72px;height:72px}
@@ -654,8 +654,11 @@ body.mapping #nodes .node,body.mapping #fxl .fxn,body.mapping #master{outline:2p
 <style>body.zooming #nodes,body.zooming #subs{transition:none!important}</style>
 <style>#cam{position:absolute;inset:0}</style>
 <style>.node.paused .core,.node.paused.off .core{background:#08080a;border:2.5px solid var(--c);filter:none;opacity:1;box-shadow:none}.node.paused .nic{color:var(--c)}.node.paused::after{display:none}</style>
-<style>#master{width:30px;height:30px;display:grid;place-items:center;color:#08080a}#master svg{display:block!important;width:12px;height:12px;pointer-events:none}#master svg path{transform:translateX(1px)}</style>
-<style>/* master: a plain white circle; the canvas draws its sound waves */#master{background:#f2f0ff!important;border:0!important;box-shadow:none!important;color:transparent}#master svg{display:none!important}</style>
+<style>#master{width:30px;height:30px;display:grid;place-items:center;color:#08080a}#master svg{display:block!important;width:12px;height:12px;pointer-events:none}#master svg path{transform:translateX(1px)}
+/* table nodes are flat colour, no halftone texture */
+#stage,.ghost,#gl,#mdl,#fxl,#nodes,#subs{--ht:none}
+</style>
+<style>/* master: a plain white circle; the canvas draws its sound waves */#master{background:#f2f0ff!important;border:0!important;box-shadow:none!important;color:transparent;width:15px!important;height:15px!important}#master svg{display:none!important}</style>
 <style>
 #scn{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;gap:8px;padding:0 14px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
 #scn::-webkit-scrollbar{display:none}
@@ -950,7 +953,7 @@ const $=s=>document.querySelector(s);
 try{['v5','presets','projects','curProject'].forEach(k=>{const v=localStorage.getItem('nodecanvas.'+k);if(v!=null&&localStorage.getItem('reger.'+k)==null)localStorage.setItem('reger.'+k,v)})}catch(e){}
 const KEY='reger.v5',TPL=128,R0=96,R1=172;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TYPES=[{id:'snd',n:'Sounds',c:'#b88cff',on:1},{id:'drums',n:'Drums',c:'#ff6a3d',on:1},{id:'inst',n:'Instruments',c:'#3d7bff',on:1},{id:'afx',n:'Audio Effects',c:'#ff4fa3',on:1},{id:'mfx',n:'MIDI Effects',c:'#ffc93d',on:1},{id:'mod',n:'Modulators',c:'#3ddc84',on:1}];
+const TYPES=[{id:'snd',n:'Sounds',c:'#b88cff',on:1},{id:'drums',n:'Drums',c:'#ff6a3d',on:1},{id:'inst',n:'Instruments',c:'#3d7bff',on:1},{id:'afx',n:'Audio FX',c:'#ff4fa3',on:1},{id:'mfx',n:'MIDI FX',c:'#ffc93d',on:1},{id:'mod',n:'Modulators',c:'#3ddc84',on:1}];
 const DRUMS=[['kick','Kick','Kick',0],['snare','Snare','Snare',0],['clap','Clap','Clap',0],['rim','Rimshot','Rim',0],['ch','Closed hi-hat','CH',0],['oh','Open hi-hat','OH',0],['ride','Ride','Ride',0],['crash','Crash','Crash',1],['tl','Low tom','Tom L',1],['tm','Mid tom','Tom M',1],['th','High tom','Tom H',1],['cow','Cowbell','Cow',1],['shk','Shaker','Shaker',1],['tamb','Tambourine','Tamb',1],['conga','Conga','Conga',1]].map(([id,n,s,ring])=>({id,n,s,ring}));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const MAXB=8;const track=(res=16)=>({res,notes:[],key:0,scale:'Major',oct:4,fold:true,vol:.8,pan:0,tune:0,decay:1,tone:1,choke:0,mute:false,fx:[],sa:0,sb:0,groove:''});
@@ -1310,7 +1313,7 @@ function renderSubs(){
   subsEl.innerHTML=placedList(curNode).map((d,i)=>`<button class="sub" data-d="${d.id}" style="transition-delay:${i*18}ms;--sc:${kc(d.id)}" aria-label="${d.n}">${icB(d.id)}</button>`).join('');
   markSubs();placeAll();renderSubTray()}
 function renderSubTray(){if(!curNode)return;const left=[...subsFor(curNode.type)].sort((a,b)=>a.n.localeCompare(b.n)).filter(d=>!curNode.placed[d.id]);
-  $('#subtok').innerHTML=`<button class="stok fxp" data-fx="a" aria-label="Add an audio effect">${ic('T_afx')}<em class="tl">Audio Effects</em></button><button class="stok fxp mid" data-fx="m" aria-label="Add a MIDI effect">${ic('T_mfx')}<em class="tl">MIDI Effects</em></button>`+left.map(d=>`<button class="stok" style="--sc:${kc(d.id)}" data-d="${d.id}" aria-label="Add ${d.n}">${ic(d.id)}<em class="tl">${d.n}</em></button>`).join('');$('#trayMsg').classList.toggle('on',!left.length);hint()}
+  $('#subtok').innerHTML=`<button class="stok fxp" data-fx="a" aria-label="Add an audio effect">${ic('T_afx')}<em class="tl">Audio FX</em></button><button class="stok fxp mid" data-fx="m" aria-label="Add a MIDI effect">${ic('T_mfx')}<em class="tl">MIDI Effects</em></button>`+left.map(d=>`<button class="stok" style="--sc:${kc(d.id)}" data-d="${d.id}" aria-label="Add ${d.n}">${ic(d.id)}<em class="tl">${d.n}</em></button>`).join('');$('#trayMsg').classList.toggle('on',!left.length);hint()}
 function markSubs(){if(!curNode)return;subsEl.querySelectorAll('.sub').forEach(el=>{const k=curNode.kit[el.dataset.d];el.classList.toggle('has',hasC(k));el.classList.toggle('muted',k.mute);el.classList.toggle('pend',!!k.pend)})}
 function placeAll(){master.style.left=CX()+'px';master.style.top=CY()+'px';stage.style.backgroundPosition=view==='main'?`${PX}px ${PY}px`:view==='kit'?`calc(50% + ${KX}px) calc(50% + ${KY}px)`:'';stage.style.backgroundSize=view==='kit'?`${24*Z}px ${24*Z}px`:'';
   nodesEl.querySelectorAll('.node').forEach(el=>{const n=S.nodes.find(x=>x.id===el.dataset.id);if(!n)return;const p=pos(n);el.style.left=p.x+'px';el.style.top=p.y+'px'});
@@ -1971,7 +1974,7 @@ fxEl.addEventListener('pointerup',fxEnd);fxEl.addEventListener('pointercancel',f
 /* fx palette in tray */
 const fxtok=$('#fxtok');
 const abc=(L,f)=>[...L].sort((a,b)=>f(a).localeCompare(f(b)));
-function buildPal(k){fxtok.dataset.title={a:'Audio Effects',m:'MIDI Effects',d:'Modulators'}[k]||'Effects';fxtok.innerHTML=`<button class="ftok back" data-b="1" aria-label="Close effects">‹</button>`+abc(k==='m'?MK:k==='d'?MDK:AK,t=>FXN[t]||MDN[t]||t).map(t=>`<button class="ftok${isM(t)?' mid':isMd(t)?' mod':''}" data-f="${t}" aria-label="Add ${FXN[t]}">${icx(t)}<em class="tl">${FXN[t]}</em></button>`).join('');fxtok.scrollLeft=0;fxtok.scrollTop=0}
+function buildPal(k){fxtok.dataset.title={a:'Audio FX',m:'MIDI FX',d:'Modulators'}[k]||'Effects';fxtok.innerHTML=`<button class="ftok back" data-b="1" aria-label="Close effects">‹</button>`+abc(k==='m'?MK:k==='d'?MDK:AK,t=>FXN[t]||MDN[t]||t).map(t=>`<button class="ftok${isM(t)?' mid':isMd(t)?' mod':''}" data-f="${t}" aria-label="Add ${FXN[t]}">${icx(t)}<em class="tl">${FXN[t]}</em></button>`).join('');fxtok.scrollLeft=0;fxtok.scrollTop=0}
 const openPal=(k='a')=>{buildPal(k);fxtok.dataset.k=k;document.body.classList.remove('pal2');document.body.classList.add('pal','libo');$('#libb')&&$('#libb').setAttribute('aria-pressed','true')},closePal=()=>document.body.classList.remove('pal');
 function freeSpot(){const r=stage.getBoundingClientRect(),vt=Math.max(0,-r.top),vb=Math.max(vt+160,Math.min(r.bottom,libTop()||r.bottom)-r.top),c={x:W/2,y:(vt+vb)/2};
   const occ=[{x:CX(),y:CY()}];if(view==='main'){S.nodes.forEach(n=>occ.push(pos(n)));S.mods.forEach(m=>occ.push(fxXY(m)))}else if(view==='kit'&&curNode)placedList(curNode).forEach(d=>occ.push(subXY(d)));fxLayer().forEach(f=>occ.push(fxXY(f)));
@@ -2766,15 +2769,13 @@ function draw0(prog,KC){
   pulses.length=0;for(const k in lvl){lvl[k]*=.9;if(lvl[k]<.01)delete lvl[k]}for(const k in lvlT){lvlT[k]*=.975;if(lvlT[k]<.01)delete lvlT[k]}
   if(an){an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];const rms=Math.sqrt(s/abuf.length);lv+=(Math.min(1,rms*3)-lv)*.3;master.style.setProperty('--lv',RM?0:lv.toFixed(3));mwUpd(rms,now)}
   if(view==='main')mwDraw(c,X,Y,now)}
-/* master waves: rings leave the master on each transient (louder hits go further and brighter), and a ring around it traces the live waveform */
+/* master waves: rings leave the master on each transient (louder hits go further) */
 const MW=[];let mwSlow=0,mwLast=0;
 function mwUpd(rms,now){const e=Math.min(1,rms*3);if(RM||!playing){mwSlow=e;return}
   if(e>.04&&e>mwSlow*1.35+.02&&now-mwLast>70){MW.push({t:now,a:Math.min(1,e*1.4)});mwLast=now;if(MW.length>24)MW.shift()}mwSlow+=(e-mwSlow)*.12}
-function mwDraw(c,X,Y,now){const r0=15*Z;c.save();
+function mwDraw(c,X,Y,now){const r0=7.5*Z;c.save();
   for(let i=MW.length-1;i>=0;i--){const w=MW[i],k=(now-w.t)/1400;if(k>=1){MW.splice(i,1);continue}const e=1-Math.pow(1-k,3);
     c.strokeStyle=`rgba(242,240,255,${(.2*(1-k)).toFixed(3)})`;c.lineWidth=Math.max(.5,(1+1.5*w.a)*(1-k)*Z);c.beginPath();c.arc(X,Y,r0+e*(60+170*w.a)*Z,0,Math.PI*2);c.stroke()}
-  if(an&&playing&&!RM){const N=96,L=abuf.length,amp=Math.min(1,lv*2);c.strokeStyle=`rgba(242,240,255,.2)`;c.lineWidth=1.2*Z;c.beginPath();
-    for(let j=0;j<=N;j++){const a=j/N*Math.PI*2,v=abuf[Math.floor(j%N/N*L)]||0,r=r0+5*Z+v*26*Z;j?c.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r):c.moveTo(X+Math.cos(a)*r,Y+Math.sin(a)*r)}c.closePath();c.stroke()}
   c.restore()}
 /* beat bar: one per top bar (table and group, controller), updated every frame from the transport */
 const BBT='<i class="b1"></i><i></i><i></i><i></i><b></b>';let bbL=[];

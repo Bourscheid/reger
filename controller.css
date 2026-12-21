@@ -30,7 +30,7 @@
 #ctl .chd .coctb{display:flex;gap:4px;margin-left:auto}#ctl .chd .coctb button{width:36px;height:32px;border-radius:9px;border:1px solid var(--n-19);background:var(--n-12a);color:var(--ink);font:500 18px var(--mono);padding:0}
 #ctl .keysw{display:flex;flex-direction:column;gap:10px}#ctl .keys:empty{display:none}
 #ctl .wk em{font:500 10px var(--mono);font-style:normal;color:var(--n-41);margin-bottom:6px}#ctl .bk{display:flex;align-items:flex-end;justify-content:center}#ctl .bk em{font:500 8.5px var(--mono);font-style:normal;color:var(--n-59);margin-bottom:5px}
-#ctl .ctabs{display:flex;gap:2px;padding:4px;margin-left:auto;border:1px solid var(--n-19);border-radius:14px;background:var(--n-08)}#ctl .ctabs button{height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 12.5px var(--mono);text-transform:uppercase;letter-spacing:.04em}#ctl .ctabs button[aria-selected=true]{background:var(--n-90);color:var(--n-00)}
+#ctl .ctabs{margin-left:auto}
 #ctl[data-lay=split] .ctabs{display:none}
 #ctl[data-lay=one] .csec{display:none}#ctl[data-lay=one][data-tab=knobs] .ck,#ctl[data-lay=one][data-tab=pads] .cp,#ctl[data-lay=one][data-tab=keys] .cky{display:flex;flex:1;min-height:0}
 #ctl[data-lay=one] .cbank{display:none}

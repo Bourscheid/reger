@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--dr);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* beat bar: four thin segments, one per beat of the bar, glued to the bottom edge of the top bars (along the inside of the side bar's outer edge in landscape, which clips anything outside it), edge to edge.
+/* beat bar: four thin segments, one per beat of the bar, glued to the bottom edge of the top bars, edge to edge (in landscape, where the top bar is a side column, across the top of the screen).
    A needle (the brightest colour in dark mode, the darkest in light) runs through them while playing, and the beat it's in lights up in the Stop button's colour */
 #top,#ctl .ctop{position:relative}
 /* in a group the stage blurs what's outside the circle (#kblur, z 6): keep the top bar and its beat bar above it */
@@ -55,8 +55,7 @@ body[data-view=kit] #top{z-index:7}
 .bbt{opacity:0;transition:opacity .25s}.bbt.run{opacity:1}
 #ctl .ctop .bbt{left:0;right:0}
 @media (orientation:landscape) and (max-height:700px){
-  #top .bbt{top:0;bottom:0;left:auto;right:0;width:3px;height:auto;margin:0;flex-direction:column}
-  #top .bbt b{top:0;left:auto!important;right:0;width:9px;height:2px;margin:-1px 0 0}
+  #top .bbt{position:fixed;top:0;left:0;right:0;width:auto;height:3px;margin:0}
   #ctl .ctop .bbt{right:calc(84px + var(--sir))}}
 </style>
 <style>
@@ -370,7 +369,7 @@ input[type=range]{flex:1;accent-color:var(--dr);height:44px}
 <section id="bed" hidden aria-label="Melodic sequencer">
   <div class="sheet">
     <div class="edh"><button class="rb" id="bPrev" aria-label="Previous sound">‹</button><h2 id="bName">Bass<small id="bSub"></small></h2><button class="rb" id="bNext" aria-label="Next sound">›</button><button class="rb bsolo" id="bSolo" aria-label="Solo this instrument" aria-pressed="false">S</button><button class="rb" id="bClose" aria-label="Close">✕</button></div>
-    <div class="tabs top" role="tablist" aria-label="Page"><button role="tab" data-t="pat">Clip</button><button role="tab" data-t="snd">Device</button></div>
+    <div class="tabs top tabset" role="tablist" aria-label="Page"><button role="tab" data-t="pat">Clip</button><button role="tab" data-t="snd">Device</button></div>
     <div class="vbar"><div class="zm"><button data-z="-1" aria-label="Zoom out">−</button><button data-z="1" aria-label="Zoom in">+</button></div></div>
     <div class="lin" id="linM" hidden><div class="pr prk" id="prK"></div><div class="lsc"><div class="pr" id="prD"></div></div><div class="lanebar"><div class="seg lsw" role="group" aria-label="Expression lane"><button data-l="vel">Velocity</button><button data-l="ch">Chance</button></div></div></div>
     <div class="tool" id="btool"></div>
@@ -758,14 +757,11 @@ body[data-view=kit] #subs,body[data-view=kit] #fxl{position:absolute;inset:0;poi
 .bbar{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-bottom:max(10px,var(--sib));background:color-mix(in srgb,var(--n-06) 97%,transparent);border-top:1px solid var(--n-19);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .bbar .bcl{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--ink);background:var(--n-12a);border:1px solid var(--n-19);flex:none}
 .bbar .bcl:active{background:var(--n-17a)}
-.bbar .tabs{margin:0 0 0 auto!important;border:0!important;gap:4px;padding:4px;border-radius:14px;background:var(--n-08);border:1px solid var(--n-19)!important}
-.bbar .tabs button{flex:none;height:40px;padding:0 18px;border-radius:10px;border:0!important;font-size:14px}
-.bbar .tabs button[aria-selected=true]{background:var(--n-90);color:var(--n-00)}
+.bbar .tabs{margin:0 0 0 auto!important}
 #bed:not([hidden]),#mst:not([hidden]),#fxed:not([hidden]),#pres:not([hidden]),#scs:not([hidden]),#mas:not([hidden]),#mded:not([hidden]){padding-bottom:calc(84px + var(--sib))}
 @media (orientation:landscape) and (max-height:700px){
   .bbar{left:auto;top:0;right:0;bottom:0;width:auto;flex-direction:column;padding:12px 10px;padding-right:max(10px,var(--sir));border-top:0;border-left:1px solid var(--n-19)}
   .bbar .tabs{margin:auto 0 0!important;flex-direction:column}
-  .bbar .tabs button{padding:0 12px}
   #bed:not([hidden]),#mst:not([hidden]),#fxed:not([hidden]),#pres:not([hidden]),#scs:not([hidden]),#mas:not([hidden]),#mded:not([hidden]){padding-bottom:max(16px,var(--sib));padding-right:calc(96px + var(--sir))}
 }
 </style>
@@ -981,6 +977,13 @@ html[data-theme=neon] :is(#fxl,#mdl) .fxn .ic{filter:drop-shadow(0 0 4px color-m
 html[data-tiles=tint] :is(#fxl,#mdl) .fxn.off{border-style:dashed;opacity:.6}
 html[data-tiles=tint] :is(#tray,#libp) .stok.fxp .ic,html[data-tiles=tint] :is(#tray,#libp) .stok.fxp.mid .ic{color:var(--sc)}
 html[data-tiles=tint] .sg.st.done .sgn,html[data-tiles=tint] .sg.tp .sgn{--f:color-mix(in srgb,var(--cc) var(--tile),var(--n-04));color:var(--cc);border-color:color-mix(in srgb,var(--cc) var(--rim),transparent)}
+/* tabs: one look everywhere (a device's Clip / Device, the controller's tabs, Learn / Table): a rounded track of equal tabs, the selected one filled.
+   The track is at most 360px wide and a tab at most 140px, so tabs never stretch across a wide screen */
+.tabset{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--n-08);border:var(--stroke) solid var(--n-19)!important;max-width:min(100%,360px)}
+.tabset>button{flex:1 1 0;min-width:0;max-width:140px;height:40px;padding:0 14px;border:0!important;border-radius:10px;background:transparent;color:var(--mute);font:600 12.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;display:grid;place-items:center;white-space:nowrap}
+.tabset>button[aria-selected=true],.tabset>button.on{background:var(--n-90);color:var(--n-00)}
+/* a device's Device tab: as wide as the Settings sheet at most, centred */
+#bsnd{width:100%;max-width:540px;margin-left:auto;margin-right:auto}
 /* Settings: themes as colour palettes */
 #mapp .thpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:12px}
 #mapp .thpal button{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:var(--n-07a);border:var(--stroke) solid var(--line);color:var(--mute);font:600 11px var(--mono);text-align:left;cursor:pointer}

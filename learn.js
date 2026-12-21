@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o)),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 {const l=document.createElement('link');l.rel='stylesheet';l.href='learn.css';l.onload=()=>{if(window.__learnPin)__learnPin()};document.head.append(l)}
-const SV=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const SV=(d,w=22)=>`<svg class="li" viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const I={table:SV('<circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="18" r="3"/><circle cx="12.5" cy="11.5" r="1.6"/><path d="M8.2 9l3 1.4M15.1 9.6l-1.2.9M10 15.2l1.6-2.4"/>'),ctl:SV('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 20v-6M11 20v-6M15 20v-6M19 20v-6M6.5 8h2M10.5 8h2"/><circle cx="16.5" cy="8" r="1.2"/>'),flame:SV('<path d="M12 3c.6 3.2 4.8 5.3 4.8 10a4.8 4.8 0 0 1-9.6 0c0-2.4 1.3-3.8 2.3-4.9.3 1.5 1 2.5 2 2.9-.2-2.9-.3-5.3.5-8z"/>'),vol:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'),mute:SV('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>'),book:SV('<path d="M12 6.5C10.2 5.2 7.6 4.6 4 4.8v13c3.6-.2 6.2.4 8 1.7 1.8-1.3 4.4-1.9 8-1.7v-13c-3.6-.2-6.2.4-8 1.7z"/><path d="M12 6.5v13"/>'),
   play:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
   lock:SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',18),
@@ -348,7 +348,7 @@ const list=x=>x==null?[]:Array.isArray(x)?x:[x];
 const ov=document.createElement('div');ov.id='lrn';ov.hidden=true;
 ov.innerHTML=`<svg class="ldim" aria-hidden="true"><defs><mask id="lmask"><rect width="100%" height="100%" fill="#fff"/><g class="lholes"></g></mask></defs><rect width="100%" height="100%" mask="url(#lmask)"/></svg>
 <div class="lrings"></div><div class="lhands"></div>
-<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lhear" hidden aria-label="Hear it"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button class="lshow" hidden>Show me</button><button class="lgon" hidden>Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button></div></div></div>
+<div class="lbub" hidden role="status" aria-live="polite"><svg class="lbg" aria-hidden="true"><path/></svg><span class="lav" aria-hidden="true"><svg class="lsoot"></svg></span><div class="lflt" hidden><button class="lhear" hidden aria-label="Hear it"><svg class="li" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button><button class="lshow" hidden>Show me</button><button class="lgon" hidden>Continue</button></div><div class="lbt"><div class="ltx"></div><div class="lcnt"></div><div class="lbb"><button class="lrep" hidden>Hear again</button></div></div></div>
 <div class="lxpb" hidden aria-hidden="true"><i></i></div>
 <div class="lend" hidden role="dialog" aria-label="Lesson complete"></div>
 <button class="lskip">Skip</button><button class="lxgo" hidden>Continue</button>
@@ -717,7 +717,7 @@ ov.addEventListener('click',async e=>{if(TY&&e.target.closest('#lrn .lbub')&&!e.
 /* ---------- Learn screen: one saga map ---------- */
 const scr=document.createElement('section');scr.id='lrs';scr.hidden=true;scr.setAttribute('aria-label','Learn');
 scr.innerHTML=`<div class="sgtop"><h2>Reger</h2><span class="sgstk" role="status"></span></div><div class="sheet"><div id="lrbody"></div></div>
-<div class="bbar ltabs" role="toolbar" aria-label="Screens"><button class="ltab on" aria-current="page" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button></div>`;document.body.append(scr);
+<div class="bbar ltabs" role="toolbar" aria-label="Screens"><div class="ltset tabset"><button class="ltab on" aria-current="page" aria-selected="true" aria-label="Learn" title="Learn">${I.book}</button><button class="ltab" data-go="table" aria-label="Table" title="Table">${I.table}</button></div></div>`;document.body.append(scr);
 /* one saga map for every chapter, climbing from the bottom like a patch on the table: a chapter is a white hub,
    its topics are coloured nodes and its lessons smaller nodes, all wired in order. Lit wires lead to what's open */
 const CC=['snd','drums','inst','afx','mfx','mod'],ccOf=ci=>`var(--cat-${CC[ci%CC.length]})`;
@@ -747,7 +747,7 @@ function sgfPick(){const dv=[...scr.querySelectorAll('.sgd')];if(!dv.length)retu
   dv.forEach(d=>{if(d.getBoundingClientRect().top>=mid)ci=Math.max(ci,+d.dataset.dv)});sgfShow(ci)}
 let sgfRaf=0;scr.addEventListener('scroll',()=>{if(!sgfRaf)sgfRaf=requestAnimationFrame(()=>{sgfRaf=0;sgfPick()})},{passive:true});
 sgf.onclick=()=>{const ci=sgfCi;if(ci<0)return;if(!chOpen(ci)){startPlace(ci);return}const t=scr.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`);if(t)t.scrollIntoView({block:'center',behavior:'smooth'})};
-function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const n=streak(),k=scr.querySelector('.sgstk');k.classList.toggle('on',n>0);k.innerHTML=`${I.flame}<b>${n}</b><small>day streak</small>`;k.setAttribute('aria-label',`${n} day streak`);sgfCi=-1;const t=ci!=null&&ci>=0?b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`):b.querySelector('.sg.cur .sgn');
+function renderL(ci){const b=$('#lrbody');b.innerHTML=sagaHTML();const n=streak(),k=scr.querySelector('.sgstk');k.classList.toggle('on',n>0);k.innerHTML=`${I.flame}<b>${n}</b>`;k.setAttribute('aria-label',`${n} day streak`);sgfCi=-1;const t=ci!=null&&ci>=0?b.querySelector(`.sg.st [data-ci="${ci}"][data-ni="${resumeIdx(ci)}"]`):b.querySelector('.sg.cur .sgn');
   pinScroll(t)}
 /* the map opens at your next lesson (the bottom of the path on a first visit). The layout can still change after that (learn.css and the fonts
    arrive after this script on a first launch), so the position is put back whenever the map resizes, until you touch or scroll it */

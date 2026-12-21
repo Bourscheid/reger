@@ -11,12 +11,12 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrn .ldim{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .25s}
 #lrn .ldim>rect{fill:color-mix(in srgb,var(--shade) 58%,transparent)}
 #lrn.dim .ldim{opacity:1}
-#lrn .lring{position:absolute;border:2px solid var(--la);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber-56) 22%,transparent);animation:lring 1.6s ease-in-out infinite;transition:left .15s,top .15s,width .15s,height .15s}
+#lrn .lring{position:absolute;border:var(--stroke) solid var(--la);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber-56) 22%,transparent);animation:lring 1.6s ease-in-out infinite;transition:left .15s,top .15s,width .15s,height .15s}
 @keyframes lring{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--amber-56) 8%,transparent)}}
 /* gestures: a touch dot with ripples, a drag dot that travels */
 #lrn .lhand{position:absolute;width:0;height:0}
 #lrn .lhand>i{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--n-100) 92%,transparent);box-shadow:none}
-#lrn .lhand::before,#lrn .lhand::after{content:'';position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:2px solid var(--n-100);opacity:0}
+#lrn .lhand::before,#lrn .lhand::after{content:'';position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:var(--stroke) solid var(--n-100);opacity:0}
 #lrn .g-tap>i{animation:gtap 1.6s ease-in-out infinite}#lrn .g-tap::before{animation:grip 1.6s ease-out infinite .18s}
 @keyframes gtap{0%,100%{transform:scale(1)}12%{transform:scale(.72)}26%{transform:scale(1)}}
 @keyframes grip{0%{opacity:.9;transform:scale(.8)}60%,100%{opacity:0;transform:scale(2.6)}}
@@ -67,7 +67,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrs{background:var(--n-04) radial-gradient(color-mix(in srgb,var(--indigo-82) 8%,transparent) 1px,transparent 1.3px) center top/24px 24px;background-attachment:local}
 #lrs .lsaga{position:relative;margin:0 auto;max-width:460px}
 #lrs .lsaga>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#lrs .lsaga line{stroke:var(--wire,var(--indigo-82));stroke-width:5;stroke-linecap:round}
+#lrs .lsaga line{stroke:var(--wire,var(--indigo-82));stroke-width:var(--stroke);stroke-linecap:round}
 /* chapter dividers cross the path from edge to edge */
 #lrs .sgd{position:absolute;left:50%;width:100vw;transform:translate(-50%,-50%);height:0;display:grid;place-items:center;pointer-events:none}
 #lrs .sgd::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--cc) 70%,transparent) 18%,color-mix(in srgb,var(--cc) 70%,transparent) 82%,transparent)}
@@ -78,7 +78,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
   background:color-mix(in srgb,var(--n-07c) 94%,transparent);border:1px solid color-mix(in srgb,var(--cc) 45%,var(--n-19));box-shadow:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--ink);font:inherit;cursor:pointer}
 #lrs .sgf[hidden]{display:none}
 #lrs .sgf.swap .sgfb{animation:sgfin .28s ease-out}@keyframes sgfin{from{opacity:0;transform:translateY(6px)}}
-#lrs .sgfi{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ht,radial-gradient(color-mix(in srgb,var(--shade) 24%,transparent) 1px,transparent 1.35px)) 0 0/4px 4px,var(--cc);color:var(--n-04a);box-shadow:0 0 0 3px var(--n-07c),0 0 0 6px var(--n-19)}
+#lrs .sgfi{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ht,radial-gradient(color-mix(in srgb,var(--shade) 24%,transparent) 1px,transparent 1.35px)) 0 0/4px 4px,var(--cc);color:var(--n-04a);box-shadow:0 0 0 var(--stroke) var(--n-07c),0 0 0 6px var(--n-19)}
 #lrs .sgfi svg{width:20px;height:20px;display:block}
 #lrs .sgfb{flex:1;min-width:0;display:grid;gap:2px}#lrs .sgfb b{font:400 14px var(--px);text-transform:uppercase}
 #lrs .sgfb small{font:11px/1.35 var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -88,7 +88,7 @@ body.learning #learnb,body.learning #pre{display:none!important}
 #lrs .sgn{--s:56px;--f:var(--n-14);--rc:var(--n-19);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--s);height:var(--s);border-radius:50%;border:0;padding:0;display:grid;place-items:center;
   background:var(--ht,radial-gradient(color-mix(in srgb,var(--shade) 24%,transparent) 1px,transparent 1.35px)) 0 0/4px 4px,var(--f);color:var(--ink);font:600 18px var(--mono);cursor:pointer}
 #lrs .sgn::before{content:'';position:absolute;inset:calc(var(--s)*-.17);border-radius:50%;background:repeating-conic-gradient(from -6deg,transparent 0 12deg,var(--rc) 12deg 90deg);
-  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),var(--n-00) calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),var(--n-00) calc(100% - 3.5px));pointer-events:none}
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--stroke)),var(--n-00) calc(100% - var(--stroke) + .5px));mask:radial-gradient(farthest-side,transparent calc(100% - var(--stroke)),var(--n-00) calc(100% - var(--stroke) + .5px));pointer-events:none}
 #lrs .sgn svg{width:42%;height:42%;display:block}
 #lrs .sg.locked .sgn{--f:var(--n-08d);color:var(--n-32b)}#lrs .sg.locked .sgn svg{width:34%;height:34%}
 #lrs .sg.st.done .sgn{--f:var(--cc);color:var(--n-04a)}
@@ -189,7 +189,7 @@ body.learning #hint{visibility:hidden}
 #lcm .lcr input[type=range]{width:100%}
 #lcm .lseg{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px}#lcm .lseg button{height:32px;padding:0 12px;border-radius:16px;background:var(--n-12a);border:1px solid var(--n-19);color:var(--ink);font:12px var(--mono)}
 #lcm .lseg button[aria-pressed=true]{background:var(--la);color:var(--n-05b);border-color:var(--la)}
-#lcm .lsw{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#lcm .lsw button{width:28px;height:28px;border-radius:50%;border:2px solid var(--n-19);padding:0}
+#lcm .lsw{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#lcm .lsw button{width:28px;height:28px;border-radius:50%;border:var(--stroke) solid var(--n-19);padding:0}
 #lcm .lsw button[aria-pressed=true]{border-color:var(--n-100);box-shadow:0 0 0 2px var(--la)}#lcm .lsw input[type=color]{width:34px;height:30px;border:0;background:none;padding:0}
 #lcm .lcr [data-tog]{grid-column:2;justify-self:start;min-width:72px;height:34px}
 #lcm .lcmcv{position:relative;width:100%;height:340px;touch-action:none;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 40%,var(--n-13),var(--n-06d) 75%);cursor:grab}
@@ -352,7 +352,7 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 #mst .edh h2{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #lrs .sgft{flex:none;padding:8px 12px;border-radius:12px;background:var(--cc);color:var(--n-04a);font:400 12px var(--px);text-transform:uppercase}
 #lrs .sgf.lk .sgfi{background:var(--n-14);color:var(--mute)}
-#lrs .ltab{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--n-12a);border:1px solid var(--n-19);color:var(--ink)}#lrs .ltab:active{background:var(--n-17a)}#lrs .ltab.on{background:var(--n-90);border-color:var(--n-100);color:var(--n-00)}
+/* Learn / Table: the app's standard tabs (.tabset), with icons */#lrs .ltset{width:240px}#lrs .ltab svg{display:block}
 #lrs .bbar.ltabs{justify-content:center}
 
 /* Learn screens scroll without visible scrollbars (Safari showed a sideways one) */
@@ -362,3 +362,8 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 
 /* lesson circles and steps are flat colour, no halftone texture (like the table's nodes) */
 #lrs,#lrn,#lcm,#ltsc{--ht:none}
+
+/* Learn screens: every stroke is the app's thin line (--stroke): icons draw at that pixel width whatever their size, wires and rings match */
+svg.li{stroke-width:var(--stroke)}svg.li *{vector-effect:non-scaling-stroke}
+/* the streak flame is filled */
+:is(.sgstk,.lstk) svg.li path{fill:currentColor}

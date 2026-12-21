@@ -910,6 +910,16 @@ body.libo #libp :is(.tok,.stok,.ftok) .tl{top:calc(100% + 2px)!important;color:v
 body.libo #libp .tok.on{box-shadow:none!important;background:rgba(255,255,255,.06)!important}body.libo #libp .tok.on .tl{color:var(--ink)!important}
 body.libo #libp :is(.tok,.stok,.ftok) .hring{inset:-4px -18px;width:calc(100% + 36px);height:calc(100% + 8px)}
 body.libo #libp :is(#tokens,#subtok,#fxtok,#ptok){row-gap:36px!important}
+/* the name is part of the button: one tile (icon over name) that's tapped or dragged as a whole */
+body.libo #libp :is(.tok,.stok,.ftok),body.libo #libp :is(.tok,.stok,.ftok).fxp{width:76px!important;height:66px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:7px 0 0!important}
+body.libo #libp :is(.tok,.stok,.ftok) .tl{position:static!important;transform:none!important;top:auto!important;left:auto!important;width:72px!important;max-width:72px!important;flex:none}
+body.libo #libp :is(.tok,.stok,.ftok) .ic{flex:none}
+body.libo #libp :is(#tokens,#subtok,#fxtok,#ptok){row-gap:6px!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#tokens,#subtok,#fxtok,#ptok){padding:10px 9px 10px!important;row-gap:6px!important}
+body.libo:is([data-libdock=r],[data-libdock=l]) #libp :is(#fxtok,#ptok){padding:10px 9px 10px!important}
+body.libo:is([data-libdock=r],[data-libdock=l]) #libp #tokens{padding:10px 0 10px!important}
+body.libo #libp :is(.tok,.stok,.ftok) .hring{inset:0;width:100%;height:100%}
+
 
 body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
 /* scrollbars in the app's look: thin, no track, a rounded grey thumb (lavender while hovered where the browser allows it) */

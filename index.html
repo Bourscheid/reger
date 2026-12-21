@@ -2828,7 +2828,7 @@ function pfDraw(c,X,Y,now){if(!PF.p||PF.w!==W||PF.h!==H)pfInit();const t=now/100
       if(glow)e+=glow*.35*Math.exp(-d/(140*Z))}
     q.vx+=(tx-q.x)*.06;q.vy+=(ty-q.y)*.06;q.vx*=.82;q.vy*=.82;q.x+=q.vx;q.y+=q.vy;q.l+=(Math.min(1,e)-q.l)*(e>q.l?.5:.08);
     if(q.l>.03)hot.push(q);else c.rect(q.x-.75,q.y-.75,1.5,1.5)}
-  c.fill();c.fillStyle=lit;for(const q of hot){const s=1.5+q.l*1.6;c.globalAlpha=.13+q.l*.75;c.fillRect(q.x-s/2,q.y-s/2,s,s)}c.globalAlpha=1}
+  c.fill();c.fillStyle=lit;for(const q of hot){const s=1.5+q.l*1.6;c.globalAlpha=.13+q.l*.375;c.fillRect(q.x-s/2,q.y-s/2,s,s)}c.globalAlpha=1}
 /* beat bar: one per top bar (table and group, controller), updated every frame from the transport */
 const BBT='<i class="b1"></i><i></i><i></i><i></i><b></b>';let bbL=[];
 function bbMount(){for(const host of [document.getElementById('top'),document.querySelector('#ctl .ctop')]){if(host&&!host.querySelector(':scope>.bbt')){const d=document.createElement('div');d.className='bbt';d.setAttribute('aria-hidden','true');d.innerHTML=BBT;host.append(d);bbL=[]}}

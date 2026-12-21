@@ -919,6 +919,7 @@ body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#tokens,#subtok,#fxtok
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp :is(#fxtok,#ptok){padding:10px 9px 10px!important}
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp #tokens{padding:10px 0 10px!important}
 body.libo #libp :is(.tok,.stok,.ftok) .hring{inset:0;width:100%;height:100%}
+body.libo #libp :is(.stok,.ftok).used{background:rgba(255,255,255,.05)!important}body.libo #libp :is(.stok,.ftok).used:active{background:rgba(255,255,255,.1)!important}
 
 
 body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
@@ -1345,7 +1346,10 @@ const endTok=e=>{document.body.classList.remove('libdrag');if(!td_)return;const 
 $('#tokens').addEventListener('pointerup',endTok);$('#tokens').addEventListener('pointercancel',endTok);
 
 /* ---------- node drag / tap ---------- */
-const LQ={matches:false};let libDownT=0;const libTop=()=>{const p=document.getElementById('libp');return p&&document.body.classList.contains('libo')&&document.body.dataset.libdock==='b'?p.getBoundingClientRect().top:0};
+const LQ={matches:false};let libDownT=0;
+/* library usage: how often each item was added from the library (this browser), to put the ones you use first */
+const LUSE=(()=>{try{return JSON.parse(localStorage.getItem('reger.libuse')||'{}')||{}}catch(e){return{}}})();function libUse(k){if(!k)return;LUSE[k]=(LUSE[k]||0)+1;try{localStorage.setItem('reger.libuse',JSON.stringify(LUSE))}catch(e){}}
+const libTop=()=>{const p=document.getElementById('libp');return p&&document.body.classList.contains('libo')&&document.body.dataset.libdock==='b'?p.getBoundingClientRect().top:0};
 const crossM=(e,o)=>{const dx=e.clientX-o.sx,dy=e.clientY-o.sy,d=Math.hypot(dx,dy);const hz=/[tb]/.test(document.body.dataset.libdock||''),p=document.getElementById('libp'),q=p&&p.getBoundingClientRect(),out=q&&q.width&&(e.clientX<q.left-6||e.clientX>q.right+6||e.clientY<q.top-6||e.clientY>q.bottom+6);return(performance.now()-libDownT>220||(hz?Math.abs(dy)>Math.abs(dx)*1.2:Math.abs(dx)>Math.abs(dy)*1.2)||out)?d:0},mainM=(e,o)=>Math.hypot(e.clientX-o.sx,e.clientY-o.sy);
 const inRect=(e,el)=>{const r=el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
 let tapT=null,tapK=null;function tapOr(key,single,dbl){if(tapK===key&&tapT){clearTimeout(tapT);tapT=null;tapK=null;dbl();return}clearTimeout(tapT);tapK=key;tapT=setTimeout(()=>{tapT=null;tapK=null;single()},260)}
@@ -1394,8 +1398,8 @@ stok.addEventListener('pointerdown',e=>{const el=e.target.closest('.stok');if(!e
 stok.addEventListener('pointermove',e=>{if(!st_)return;if(!st_.g&&crossM(e,st_)>8){const g=document.createElement('div');g.className='sub has ghost';g.style.setProperty('--sc',kc(st_.id));g.innerHTML=ic(st_.id);document.body.appendChild(g);st_.g=g;document.body.classList.add('libdrag')}
   if(st_.g){st_.g.style.left=e.clientX+'px';st_.g.style.top=e.clientY+'px'}});
 const stEnd=e=>{document.body.classList.remove('libdrag');if(!st_)return;const r=stage.getBoundingClientRect();
-  if(st_.g){if(e.type==='pointerup'&&inRect(e,stage))placeSub(st_.id,e.clientX-r.left-CX(),e.clientY-r.top-CY());st_.g.remove()}
-  else if(e.type==='pointerup'&&mainM(e,st_)<8)placeSub(st_.id);
+  if(st_.g){if(e.type==='pointerup'&&inRect(e,stage)){placeSub(st_.id,e.clientX-r.left-CX(),e.clientY-r.top-CY());libUse(st_.id)}st_.g.remove()}
+  else if(e.type==='pointerup'&&mainM(e,st_)<8){placeSub(st_.id);libUse(st_.id)}
   st_=null};
 stok.addEventListener('pointerup',stEnd);stok.addEventListener('pointercancel',stEnd);
 subsEl.addEventListener('click',e=>{if(subsEl.dataset.skip){delete subsEl.dataset.skip;return}const el=e.target.closest('.sub');if(el)openClip(curNode,el.dataset.d)});
@@ -1980,8 +1984,8 @@ fxtok.addEventListener('pointerdown',e=>{const el=e.target.closest('.ftok');if(!
 fxtok.addEventListener('pointermove',e=>{if(!ft)return;if(!ft.g&&crossM(e,ft)>8){const g=document.createElement('div');g.className='fxn ghost'+(isM(ft.t)?' mid':isMd(ft.t)?' mod':'');g.innerHTML=icx(ft.t);document.body.appendChild(g);ft.g=g;document.body.classList.add('libdrag')}
   if(ft.g){ft.g.style.left=e.clientX+'px';ft.g.style.top=e.clientY+'px'}});
 const ftEnd=e=>{document.body.classList.remove('libdrag');if(!ft)return;setRecv(null);const r=stage.getBoundingClientRect();
-  if(ft.g){if(e.type==='pointerup'&&inRect(e,stage)){const x=e.clientX-r.left,y=e.clientY-r.top;addFx(ft.t,x-CX(),y-CY())}ft.g.remove()}
-  else if(e.type==='pointerup'&&mainM(e,ft)<8){const p=freeSpot();addFx(ft.t,p.x,p.y,true)}ft=null};
+  if(ft.g){if(e.type==='pointerup'&&inRect(e,stage)){const x=e.clientX-r.left,y=e.clientY-r.top;addFx(ft.t,x-CX(),y-CY());libUse(ft.t)}ft.g.remove()}
+  else if(e.type==='pointerup'&&mainM(e,ft)<8){const p=freeSpot();addFx(ft.t,p.x,p.y,true);libUse(ft.t)}ft=null};
 fxtok.addEventListener('pointerup',ftEnd);fxtok.addEventListener('pointercancel',ftEnd);
 /* fx editor */
 const fxed=$('#fxed'),fxbody=$('#fxbody');let fxCur=null;
@@ -2110,9 +2114,9 @@ ptok.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(!
 ptok.addEventListener('pointermove',e=>{if(!pt)return;if(!pt.g&&crossM(e,pt)>8){const g=document.createElement('div');g.className='sub has ghost';g.style.setProperty('--sc',pt.rack?typeOf('drums').c:kc(pt.id));g.innerHTML=ic(pt.rack?'T_drums':pt.id);document.body.appendChild(g);pt.g=g;document.body.classList.add('libdrag')}
   if(pt.g){pt.g.style.left=e.clientX+'px';pt.g.style.top=e.clientY+'px';const r=stage.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,tg=!pt.rack&&S.nodes.find(o=>o.kit&&Math.hypot(pos(o).x-x,pos(o).y-y)<52);setRecv(tg?nodesEl.querySelector(`[data-id="${tg.id}"]`):null)}});
 const ptEnd=e=>{document.body.classList.remove('libdrag');if(!pt)return;setRecv(null);const r=stage.getBoundingClientRect();
-  if(pt.rack){if(pt.g){if(e.type==='pointerup'&&inRect(e,stage))addRack(e.clientX-r.left-CX(),e.clientY-r.top-CY());pt.g.remove()}else if(e.type==='pointerup'&&mainM(e,pt)<8){const p=freeSpot();addRack(p.x,p.y)}pt=null;return}
-  if(pt.g){if(e.type==='pointerup'&&inRect(e,stage))addSound(pt.id,e.clientX-r.left-CX(),e.clientY-r.top-CY(),pt.p);pt.g.remove()}
-  else if(e.type==='pointerup'&&mainM(e,pt)<8){const p=freeSpot();addSound(pt.id,p.x,p.y,pt.p)}pt=null};
+  if(pt.rack){if(pt.g){if(e.type==='pointerup'&&inRect(e,stage)){addRack(e.clientX-r.left-CX(),e.clientY-r.top-CY());libUse('rack')}pt.g.remove()}else if(e.type==='pointerup'&&mainM(e,pt)<8){const p=freeSpot();addRack(p.x,p.y);libUse('rack')}pt=null;return}
+  const uk=pt.p?'p:'+pt.p:pt.id;if(pt.g){if(e.type==='pointerup'&&inRect(e,stage)){addSound(pt.id,e.clientX-r.left-CX(),e.clientY-r.top-CY(),pt.p);libUse(uk)}pt.g.remove()}
+  else if(e.type==='pointerup'&&mainM(e,pt)<8){const p=freeSpot();addSound(pt.id,p.x,p.y,pt.p);libUse(uk)}pt=null};
 ptok.addEventListener('pointerup',ptEnd);ptok.addEventListener('pointercancel',ptEnd);
 
 /* ---------- modulators (Live 12: LFO, Shaper, Envelope Follower, Envelope MIDI, Shaper MIDI, Expression Control) ---------- */
@@ -2635,6 +2639,23 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
     const pl=parseFloat(cs.paddingLeft),need=Math.ceil(pl+parseFloat(cs.paddingRight)+cols*cw+(cols-1)*gap),mx=parseFloat(getComputedStyle(lib).maxWidth)-2;let w=need;
     if(mx>0&&need>mx){const pitch=cw+gap,m=Math.max(0,Math.floor((mx-pl-cw/2)/pitch));w=Math.floor(pl+m*pitch+cw/2)}
     L.style.setProperty('width',w+'px','important')})};addEventListener('resize',()=>requestAnimationFrame(fitH));
+  /* order: items already on the table or added before come first (on the table, then most added), with a soft tile behind them.
+     Docked on a side the list runs from the bottom up: the first items sit at the bottom, rows stack upward, and it opens scrolled to the bottom */
+  const onTable=k=>{if(!k)return false;const fxIn=L=>(L||[]).some(f=>f.t===k||(f.items||[]).some(i=>i.t===k));
+    if(k==='rack')return S.nodes.some(n=>n.type==='drums');return fxIn(S.fx)||(S.mods||[]).some(m=>m.t===k)||S.nodes.some(n=>fxIn(n.fx)||(n.kit&&Object.keys(n.kit).some(x=>x===k||baseOf(x)===k)))};
+  const ukey=el=>el.dataset.rack?'rack':el.dataset.p?'p:'+el.dataset.p:(el.dataset.f||el.dataset.d||'');
+  const isItem=el=>getComputedStyle(el).display!=='none'&&(el.dataset.d||el.dataset.f)&&!el.classList.contains('back');
+  let arrBusy=false;const arrange=()=>{if(arrBusy)return;arrBusy=true;try{const side=/[rl]/.test(LD())&&document.body.classList.contains('libo');
+    LISTS.forEach(L=>{if(!L||getComputedStyle(L).display==='none')return;const all=[...L.children],head=all.filter(e=>!isItem(e)&&e.classList.contains('back')),items=all.filter(e=>!head.includes(e));
+      if(!items.length)return;if(L.dataset.base!==L.dataset.gen){/* a freshly built list: remember its own order */items.forEach((e,i)=>e.dataset.o=i);L.dataset.base=L.dataset.gen}
+      const sc=e=>{const k=ukey(e);if(!isItem(e)||!k)return 0;return(onTable(k)?1e6:0)+(LUSE[k]||0)};
+      items.forEach(e=>e.classList.toggle('used',sc(e)>0));
+      let ord=items.slice().sort((a,b)=>sc(b)-sc(a)||(+a.dataset.o)-(+b.dataset.o));
+      items.forEach(e=>e.style.gridColumnStart='');if(side){const cols=Math.max(1,getComputedStyle(L).gridTemplateColumns.split(' ').filter(Boolean).length),rows=[];for(let i=0;i<ord.length;i+=cols)rows.push(ord.slice(i,i+cols));if(cols>1)rows.forEach(r=>r[0].style.gridColumnStart='1');ord=rows.reverse().flat()}
+      const want=head.concat(ord);if(want.some((e,i)=>all[i]!==e)){L._self=1;want.forEach(e=>L.append(e))}
+      const sig=LD()+'|'+L.dataset.gen;if(L.dataset.sc!==sig){L.dataset.sc=sig;requestAnimationFrame(()=>{L.scrollTop=side?L.scrollHeight:0})}})}finally{arrBusy=false}};
+  let gen=0;LISTS.forEach(L=>L&&new MutationObserver(()=>{if(L._self){L._self=0;return}L.dataset.gen=++gen;arrange()}).observe(L,{childList:true}));
+  new MutationObserver(()=>requestAnimationFrame(arrange)).observe(document.body,{attributes:true,attributeFilter:['class','data-view','data-libdock']});
   new MutationObserver(fitH).observe(document.body,{attributes:true,attributeFilter:['class','data-view','data-libdock']});LISTS.forEach(L=>L&&new MutationObserver(fitH).observe(L,{childList:true}));
   new ResizeObserver(placeDots).observe(lib);addEventListener('resize',placeDots);
   dots.addEventListener('click',e=>{const b=e.target.closest('.ldot');if(!b)return;const t=b.dataset.t;buzz();

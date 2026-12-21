@@ -514,7 +514,7 @@ function headPath(C,t,E){const W=C.wave,n=Math.max(0,Math.round(W.lobes)),A=n?W.
 const EYX=5.4;
 /* ---------- eyes: one rigged eye, and every expression is a start and an end frame of that rig ----------
    A rig, per eye, in units of the eye's radius: open (0 shut, 1 as the lids say), scale, distance moved outward (dx), pupil x / y / size and how far it follows a look,
-   and two lids. Each lid is a line across the eye: position, angle (degrees) and curve (bulging away from the eye's centre);
+   and two lids. Each lid is a line across the eye: position, angle (degrees) and curve (an arc; ±1 is a half circle the eye's size);
    the eye shows between them. A lid's line draws its edge in ink (for shut eyes like ‿ or > <); trimmed, it only runs where the lids
    haven't crossed. The eyeball can be hidden for eyes that are only lines. Expressions keep the pupil's shape (round, or a rectangle
    with round corners), how long the move from start to end takes, and whether it loops back and forth. */
@@ -525,13 +525,13 @@ const symF=o=>{const L=rig(o);return{L,R:mirR(L)}},twoF=(l,r)=>({L:rig(l),R:rig(
 const PUP0={shape:'round',w:1,h:1,r:.5};
 const EXD=(id,n,b,more)=>Object.assign({id,n,pupil:clone(PUP0),dur:220,loop:false,a:id==='neutral'?clone(b):symF({}),b},more||{});
 const EPRE=[EXD('neutral','Neutral',symF({})),
-  EXD('content','Content',symF({up:{p:-.1,k:-.65,ink:1},lo:{p:-.1,k:.65}})),
+  EXD('content','Content',symF({up:{p:0,k:-1,ink:1},lo:{p:0,k:1}})),
   EXD('sleepy','Sleepy',symF({up:{p:0},py:.27,ps:.5,look:.25})),
   EXD('angry','Angry',symF({up:{p:-.45,a:17},px:-.15,py:.2,ps:.53,look:.25})),
   EXD('peek','Peek',twoF({lo:{p:0},px:.35,py:-.27,ps:.5,look:.25},{lo:{p:0},px:.35,py:-.27,ps:.5,look:.25})),
   EXD('skeptical','Skeptical',twoF({up:{p:0},px:-.2,py:.27,ps:.5,look:.25},{lo:{p:0},px:-.1,py:-.27,ps:.5,look:.25})),
   EXD('squint','Squint',symF({up:{p:-.42},lo:{p:.42},ps:.36,look:.45})),
-  EXD('happy','Happy',symF({up:{p:.35,k:.65,ink:1},lo:{p:.35,k:-.65}})),
+  EXD('happy','Happy',symF({up:{p:0,k:1,ink:1},lo:{p:0,k:-1}})),
   EXD('surprised','Surprised',symF({scale:1.08,ps:.3,look:.35})),
   EXD('blank','Blank',symF({up:{p:0,ink:1},lo:{p:0}})),
   EXD('laugh','Laugh',symF({up:{p:-.28,a:24.8,ink:1},lo:{p:.28,a:-24.8,ink:1},ball:false})),
@@ -540,6 +540,8 @@ const EPRE=[EXD('neutral','Neutral',symF({})),
   EXD('dizzy','Dizzy',symF({up:{p:0,a:45,ink:1},lo:{p:0,a:-45,ink:1},ball:false,trim:false,scale:.85})),
   EXD('side','Side-eye',twoF({px:-.42,look:.2},{px:-.42,look:.2}))];
 const EKEY='reger.eyes';let EYS={list:[]};try{const x=JSON.parse(localStorage.getItem(EKEY));if(x&&x.list)EYS=x}catch(e){}
+/* version 2: lids bend in arcs, so Content and Happy became half circles; saved copies of those two take the new shape */
+if((EYS.pv||1)<2){EYS.list=EYS.list.filter(e=>e.id!=='content'&&e.id!=='happy');EYS.pv=2}
 /* built-in expressions come first (your edits to them are kept); your own follow */
 {const nf=F=>({L:rig(F&&F.L),R:rig(F&&(F.R||F.L))}),by=Object.fromEntries(EYS.list.map(e=>[e.id,e]));
   EYS.list=[...EPRE.map(p=>by[p.id]||clone(p)),...EYS.list.filter(e=>!EPRE.some(p=>p.id===e.id))].map(e=>Object.assign(e,{pupil:Object.assign(clone(PUP0),e.pupil),a:nf(e.a),b:nf(e.b||e.a),dur:e.dur||220,loop:!!e.loop}))}
@@ -551,8 +553,10 @@ const lerpR=(A,B,t)=>{const o=clone(B),L=(a,b)=>a+(b-a)*t;for(const k of['open',
 /* where an expression's move is after ms: eased, once or back and forth */
 const eyeT=(X,ms)=>{const d=Math.max(30,X.dur||220);let u=ms/d;if(X.loop){u=u%2;if(u>1)u=2-u}else u=Math.min(1,u);return(1-Math.cos(u*Math.PI))/2};
 let EYID=0;const f2=n=>n.toFixed(2);
+/* a lid's bend across the eye: an elliptical arc as tall as curve × the eye's radius, so curve ±1 makes a half circle the size of the eye (flat past the eye's edge) */
+const ARC=u=>Math.sqrt(Math.max(0,1-u*u));
 function eyeOne(x0,y0,Rb,r,pu,sw,ink,W){x0+=(r.dx||0)*Rb;const R=Rb*r.scale,ta=Math.tan(r.up.a*Math.PI/180),tb=Math.tan(r.lo.a*Math.PI/180),o=Math.max(0,Math.min(1,r.open));
-  const U0=x=>R*(r.up.p+ta*x/R-r.up.k*(1-(x/R)**2)),L0=x=>R*(r.lo.p+tb*x/R+r.lo.k*(1-(x/R)**2));
+  const U0=x=>R*(r.up.p+ta*x/R-r.up.k*ARC(x/R)),L0=x=>R*(r.lo.p+tb*x/R+r.lo.k*ARC(x/R));
   const U=x=>{const u=U0(x),m=(u+L0(x))/2;return m+(u-m)*o},Lo=x=>{const l=L0(x),m=(U0(x)+l)/2;return m+(l-m)*o};
   const P=a=>a.map(([x,y])=>`${f2(x0+x)},${f2(y0+y)}`).join(' '),top=[],bot=[];
   for(let i=0;i<=40;i++){const x=-R*Math.cos(i/40*Math.PI),c=Math.sqrt(Math.max(0,R*R-x*x)),t=Math.max(U(x),-c);top.push([x,t]);bot.push([x,Math.max(t,Math.min(Lo(x),c))])}
@@ -968,7 +972,7 @@ const edX=()=>exGet(EDX),edF=()=>edX()[EFR],isPre=X=>EPRE.some(p=>p.id===X.id);
 function edGeo(){const C=curChar(),e=C.eyes,g=e.gap*EYX,y=CY-1+e.y*5,R=5.8*e.size,w=Math.max(2*g+R*3.6,R*7),h=R*6.2;return{C,g,y,R,w,h}}
 const edX0=(k,r,g,R)=>CX+(k==='R'?g:-g)+(r.dx||0)*R;
 /* a lid's own line (before open / close blends the lids together) at x across the eye, and the part its curve adds */
-const lidK=(l,r,Rs,x)=>(l==='up'?-1:1)*Rs*r[l].k*(1-(x/Rs)**2),lidY=(l,r,Rs,x)=>Rs*r[l].p+Math.tan(r[l].a*Math.PI/180)*x+lidK(l,r,Rs,x);
+const lidK=(l,r,Rs,x)=>(l==='up'?-1:1)*Rs*r[l].k*ARC(x/Rs),lidY=(l,r,Rs,x)=>Rs*r[l].p+Math.tan(r[l].a*Math.PI/180)*x+lidK(l,r,Rs,x);
 /* where each lid's handles sit, out from the eye's centre: position in the middle, curve halfway out, angle past the outer edge */
 const LHX={p:0,k:.6,a:1.25};
 function edPv(t){const v=edS.querySelector('.ledpv'),{C,g,y,R,w,h}=edGeo(),X=edX();v.setAttribute('viewBox',`${f2(CX-w/2)} ${f2(y-h/2)} ${f2(w)} ${f2(h)}`);v.style.background=tc(C.head);
@@ -1036,7 +1040,7 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
     else if(ra==='del'){if(isPre(T))return;if(!b.classList.contains('sure')){b.classList.add('sure');b.title='Tap again to delete';setTimeout(()=>{b.classList.remove('sure');b.title='Delete'},2500);return}
       EYS.list=EYS.list.filter(x=>x!==T);if(EDX===T.id)EDX='neutral'}
     edStop();edAll();edCommit(true);return}
-  if(k==='jsonall'){const txt=JSON.stringify({v:1,list:EYS.list},(k,v)=>typeof v==='number'?+v.toFixed(3):v,2),box=edS.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.querySelector('span');
+  if(k==='jsonall'){const txt=JSON.stringify({v:2,list:EYS.list},(k,v)=>typeof v==='number'?+v.toFixed(3):v,2),box=edS.querySelector('.ljson'),ta=box.querySelector('textarea'),note=box.querySelector('.note'),lab=b.querySelector('span');
     ta.value=txt;box.hidden=false;const ok=()=>{note.textContent='Copied. Paste it into the chat to make these the default eyes.';lab.textContent='Copied';setTimeout(()=>{lab.textContent='Copy all eyes JSON'},1400)},
     fail=()=>{note.textContent='Copying is blocked here: select the text above and copy it.';ta.focus();ta.select()};
     try{navigator.clipboard.writeText(txt).then(ok,()=>{ta.focus();ta.select();try{document.execCommand('copy')?ok():fail()}catch(_){fail()}})}catch(_){fail()}return}
@@ -1067,7 +1071,7 @@ let EMX=0;{const T=new Map();let t0=0,bad=false;
     else{const[l,kd]=EDG.h.split('.'),ly=p.y-y,L=r[l];
       const ta=Math.tan(L.a*Math.PI/180),x=sd*LHX[kd]*Rs;
       if(kd==='p')S(l+'.p',cl((ly-lidK(l,r,Rs,0))/Rs,1.6));
-      else if(kd==='k')S(l+'.k',cl((l==='up'?-1:1)*(ly-Rs*L.p-ta*x)/(Rs*(1-(x/Rs)**2)),1));
+      else if(kd==='k')S(l+'.k',cl((l==='up'?-1:1)*(ly-Rs*L.p-ta*x)/(Rs*ARC(x/Rs)),1));
       else S(l+'.a',cl(Math.atan((ly-Rs*L.p-lidK(l,r,Rs,x))/x)*180/Math.PI,60))}
     edPv()});
   const end=e=>{clearTimeout(edS._lp);

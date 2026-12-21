@@ -1300,7 +1300,9 @@ const typeOf=id=>TYPES.find(t=>t.id===id);
 const activeCount=n=>Object.keys(n.kit||{}).filter(k=>n.placed[k]&&!n.kit[k].mute&&hasC(n.kit[k])).length;
 const placedList=n=>Object.keys(n.kit||{}).filter(k=>n.placed[k]).map(subDef);
 const MIXC_=0,oneKey=n=>Object.keys(n.placed)[0];
-const nodeT0=n=>n.type==='one'?{n:subDef(oneKey(n)).n,c:typeOf(kindOf(oneKey(n))).c}:n.type==='mix'?{n:'Mix',c:TK('--cat-mix')}:typeOf(n.type),nodeT=n=>{const T=nodeT0(n);return n&&n.grp&&n.grp.color?{...T,c:n.grp.color}:T};
+const nodeT0=n=>n.type==='one'?{n:subDef(oneKey(n)).n,c:typeOf(kindOf(oneKey(n))).c}:n.type==='mix'?{n:'Mix',c:TK('--cat-mix')}:typeOf(n.type),nodeT=n=>{const T=nodeT0(n);return n&&n.grp&&n.grp.color?{...T,c:gcol(n.grp.color)}:T};
+/* group colours are saved as one of the 8 swatch hexes; each stands for a theme token, so a coloured group follows the palette (Reger shows the swatch as saved) */
+const GCOL={'#ff6a3d':'--orange-62','#ffb020':'--amber-56','#f5e663':'--amber-68','#3ddc84':'--green-55','#2ec4b6':'--teal-37','#4ea8ff':'--blue-65','#9b7bff':'--violet-77','#ff5fa2':'--pink-65'},gcol=c=>GCOL[c]&&document.documentElement.dataset.theme!=='reger'?TK(GCOL[c]):c;
 const kc=k=>typeOf(kindOf(k)).c;
 /* ---------- sound icons ---------- */
 const tomI=(rx,h)=>{const y=12-h/2;return`<ellipse cx="12" cy="${y}" rx="${rx}" ry="2.4"/><path d="M${12-rx} ${y}v${h}a${rx} 2.4 0 0 0 ${2*rx} 0v-${h}"/>`};
@@ -2940,7 +2942,7 @@ function replaceDev(node,old,nb){if(!node||!node.kit[old]||baseOf(old)===nb)retu
   function render(){const n=gN();if(!n)return;const g=X(),T=nodeT0(n),L=gSrc(),chs=[...new Set(L.map(x=>x.ch))];
     let h=`<h3 class="sh">Group</h3>
 <div class="row"><label for="gNm">Name</label><input id="gNm" class="gin" maxlength="24" placeholder="${esc(T.n)}" value="${esc(n.label||'')}" autocomplete="off"></div>
-<div class="row"><span class="lab">Color</span><div class="gcol" role="radiogroup" aria-label="Group color"><button role="radio" data-col="" aria-checked="${!g.color}" aria-label="Default color" style="--sw:${T.c}" class="def"></button>${COLS.map(c=>`<button role="radio" data-col="${c}" aria-checked="${g.color===c}" aria-label="Color ${c}" style="--sw:${c}"></button>`).join('')}</div></div>
+<div class="row"><span class="lab">Color</span><div class="gcol" role="radiogroup" aria-label="Group color"><button role="radio" data-col="" aria-checked="${!g.color}" aria-label="Default color" style="--sw:${T.c}" class="def"></button>${COLS.map(c=>`<button role="radio" data-col="${c}" aria-checked="${g.color===c}" aria-label="Color ${c}" style="--sw:${gcol(c)}"></button>`).join('')}</div></div>
 <div class="row"><label for="gCh">Channel</label><select id="gCh" class="addfx" aria-label="Group channel"${L.length?'':' disabled'}>${chOpts(chs.length===1?chs[0]:null,!L.length?'No sounds yet':chs.length>1?'Mixed':null)}</select></div>
 <p class="cnote">The controller plays every sound in this group from this channel. An instrument can still pick its own channel in its settings.</p>`;
     if(tab==='mix')h=`<h3 class="sh">Mixer</h3>`+rng('vol','Volume',0,1.5,.01,g.vol??1,pc)+rng('pan','Pan',-1,1,.01,g.pan||0,panf)+rng('sa','Send A',0,1,.01,g.sa||0,pc)+rng('sb','Send B',0,1,.01,g.sb||0,pc)+

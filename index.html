@@ -2813,13 +2813,21 @@ function tidyHex(){const fr=tidyFree(),N=S.nodes,FX=S.fx,MD=S.mods,need=N.length
   const free=slots.map(p=>({x:p.x,y:p.y,u:false})),take=cost=>{let b=null,bc=1e18;for(const q of free){if(q.u)continue;const c=cost(q);if(c<bc){bc=c;b=q}}if(b)b.u=true;return b};
   const L={nodes:{},fx:{},mods:{}},a0=land?Math.PI:-Math.PI/2,ex=land?1:hw/Math.max(1,hh),ey=land?hh/Math.max(1,hw):1,dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
   const ch=N.map((nd,i)=>({a:a0+i*2*Math.PI/Math.max(1,N.length),seq:[...chainOf(FX,nd.id,nd)].reverse().map(f=>['fx',f]).concat([['nodes',nd]]),prev:{x:0,y:0}}));
-  const len=Math.max(0,...ch.map(c=>c.seq.length));
+  const len=Math.max(0,...ch.map(c=>c.seq.length)),nb={},home={},inMain=new Set(FX.map(f=>f.id)),done=new Set();N.forEach(nd=>(nd.fx||[]).forEach(f=>{home[f.id]=nd.id}));
+  const tgt=m=>(m.maps||[]).map(mp=>mp.tg==='n'?mp.n:mp.tg==='f'?(inMain.has(mp.f)?mp.f:home[mp.f]):null).find(Boolean)||'master';
+  /* modulators orbit what they move: a slot next to it, in a direction its other wires (its chain and the modulators already there) don't take,
+     so modulators on one target fan out around it instead of lining up with their wires on top of each other. Each is placed right after its
+     target, so it gets first pick of the slots around it */
+  const placeMod=m=>{if(done.has(m.id))return;const t=tgt(m),P=t==='master'?{x:0,y:0}:(L.fx[t]||L.nodes[t]);if(!P)return;done.add(m.id);
+    const used=(nb[t]||[]).map(o=>Math.atan2(o.y-P.y,o.x-P.x));
+    const q=take(q=>{const r=dist(q,P),a=Math.atan2(q.y-P.y,q.x-P.x);let c=r/d;for(const u of used){const k=Math.cos(a-u);if(k>0)c+=k**6*2.5}return c});
+    if(q){L.mods[m.id]={x:q.x,y:q.y};(nb[t]=nb[t]||[]).push(q)}};
   for(let j=0;j<len;j++)for(const c of ch){if(j>=c.seq.length)continue;const[g,o]=c.seq[j],r=(j+1)*d,id={x:Math.cos(c.a)*r*Math.max(1,ex*1.4),y:Math.sin(c.a)*r*Math.max(1,ey*1.4)},pv=c.prev;
-    const q=take(q=>dist(q,pv)*(j?1:.4)+dist(q,id)*.5);if(q){L[g][o.id]={x:q.x,y:q.y};c.prev=q}}
+    const q=take(q=>dist(q,pv)*(j?1:.4)+dist(q,id)*.5);if(q){L[g][o.id]={x:q.x,y:q.y};/* the wire directions out of each shape, for the modulators */
+      (nb[o.id]=nb[o.id]||[]).push(pv);(nb[c.pid||'master']=nb[c.pid||'master']||[]).push(q);c.prev=q;c.pid=o.id;MD.forEach(m=>{if(tgt(m)===o.id)placeMod(m)})}}
   FX.forEach(f=>{if(!L.fx[f.id]){const q=take(q=>dist(q,f));if(q)L.fx[f.id]={x:q.x,y:q.y}}});
-  const home={};N.forEach(nd=>(nd.fx||[]).forEach(f=>{home[f.id]=nd.id}));
-  MD.forEach(m=>{const t=(m.maps||[]).map(mp=>mp.tg==='n'?mp.n:mp.tg==='f'?(L.fx[mp.f]?mp.f:home[mp.f]):null).find(id=>id&&(L.fx[id]||L.nodes[id])),P=t?(L.fx[t]||L.nodes[t]):{x:0,y:0},l=Math.hypot(P.x,P.y)||1,out={x:P.x+P.x/l*d,y:P.y+P.y/l*d};
-    const q=take(q=>dist(q,P)+dist(q,out)*.3);if(q)L.mods[m.id]={x:q.x,y:q.y}});
+  MD.forEach(placeMod);/* the rest: on the master, or whose target wasn't placed */
+  MD.forEach(m=>{if(!L.mods[m.id]){const q=take(q=>Math.hypot(q.x,q.y));if(q)L.mods[m.id]={x:q.x,y:q.y}}});
   return{L,z,px:(fr.l+fr.r)/2-W/2,py:(fr.t+fr.b)/2-H/2}}
 let tidyRaf=0;
 function tidy(){if(view!=='main'||zBusy)return;cancelAnimationFrame(tidyRaf);const{T,fresh,HX}=tidyTarget(),from={},items=[];

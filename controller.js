@@ -102,7 +102,7 @@ function chSheet(sec){const L=chans(),cur=secCh(sec),lab={knobs:'Knobs',pads:'Pa
   spn.querySelector('.cdone').onclick=()=>{closeSheet();render()};sheet.hidden=false}
 /* pads */
 function padList(){const ch=secCh('pads'),L=onCh(ch),F=full('pads'),b=F?0:C().bank;const d=L.find(s=>s.drum),ins=L.find(s=>!s.drum);
-  return Array.from({length:F?16:8},(_,i)=>{const j=b*8+i;if(d){const base=PADD[j];if(!base)return{lab:'',off:1};const k=drumFor(d,GMN[base]);const pl=k&&d.nd.placed&&d.nd.placed[k];return{lab:subDef(base).s||subDef(base).n,go:()=>trigDrum(d,k,vel()),src:d,dim:!pl||!!d.tmp,ic:k||base}}
+  return Array.from({length:F?16:8},(_,i)=>{const j=b*8+i;if(d){const base=PADD[j];if(!base)return{lab:'',off:1};const k=drumFor(d,GMN[base]);const pl=k&&d.nd.placed&&d.nd.placed[k];return{lab:subDef(base).s||subDef(base).n,go:v=>trigDrum(d,k,v||vel()),src:d,dim:!pl||!!d.tmp,ic:k||base}}
     if(ins){const k=ins.nd.kit[ins.key],m=midiOf(k,j);return{lab:nn(m),m,src:ins,ic:ins.key}}return{lab:'',off:1}})}
 /* keys */
 /* lessons can start the keyboard on a given note (LH.base), label keys their own way (LH.label) and leave only some keys playable (LH.only) */
@@ -138,16 +138,16 @@ function render(){const c=C();chans();['knobs','pads','keys'].forEach(sx=>{const
       const f=(v-p.min)/(p.max-p.min||1);b.style.setProperty('--f',f);b.querySelector('small').textContent=fmt(p,v);later()};
     b.onpointerup=()=>{if(st&&!st.moved)mapSheet(i);st=null}});
   /* pads */
-  const P=padList(),pe=el.querySelector('.pads');pe.innerHTML=P.map((p,i)=>`<button class="pad${p.off?' off':''}${p.dim?' dim':''}" data-i="${i}" ${p.off?'disabled':''}><em>${full('pads')?(i<8?'A':'B')+(i%8+1):(c.bank?'B':'A')+(i+1)}</em><b>${p.lab}</b>${p.ic&&N.ic?`<span class="pic" title="${subDef(p.ic).n}">${N.ic(p.ic)}</span>`:''}</button>`).join('');
+  const P=padList(),pe=el.querySelector('.pads');pe.innerHTML=P.map((p,i)=>`<button class="pad${p.off?' off':''}${p.dim?' dim':''}" data-i="${i}" ${p.off?'disabled':''}><em>${full('pads')?(i<8?'A':'B')+(i%8+1):(c.bank?'B':'A')+(i+1)}</em>${kbPads()&&i<KBL.length?`<i class="kbk">${KBL[i]}</i>`:''}<b>${p.lab}</b>${p.ic&&N.ic?`<span class="pic" title="${subDef(p.ic).n}">${N.ic(p.ic)}</span>`:''}</button>`).join('');
   pe.querySelectorAll('.pad').forEach(b=>{const p=P[+b.dataset.i];b.onpointerdown=e=>{e.preventDefault();N.emit&&N.emit('pad',{i:+b.dataset.i});b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);if(p.go)p.go();else if(p.m!=null){held.set(e.pointerId,[startNote(p.src,p.m,vel())])}}});
   /* keys */
   const lane=(ke,KL)=>{const wh=KL.filter(k=>!k.bl).length;let wi=0;
-  const HL=hlNow();ke.classList.toggle('hlon',!!HL);const hc=m=>!HL?'':((m%12)===HL.root?' hlr':HL.pcs.has(m%12)?' hls':'');ke.innerHTML=KL.map(k=>{const L=LH.label?LH.label(k.m):k.m%12===0?nn(k.m):NOTE[k.m%12];if(!k.bl){const h=`<button class="wk${k.out?' out':''}${hc(k.m)}" data-m="${k.m}" style="left:${wi/wh*100}%;width:${100/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`;wi++;return h}return`<button class="bk${k.out?' out':''}${hc(k.m)}" data-m="${k.m}" style="left:${(wi-.32)/wh*100}%;width:${64/wh}%" aria-label="${nn(k.m)}"><em>${L}</em></button>`}).join('');
+  const HL=hlNow(),kl=m=>{const j=m-kbBase();return!kbPads()&&j>=0&&j<KBL.length?`<i class="kbk">${KBL[j]}</i>`:''};ke.classList.toggle('hlon',!!HL);const hc=m=>!HL?'':((m%12)===HL.root?' hlr':HL.pcs.has(m%12)?' hls':'');ke.innerHTML=KL.map(k=>{const L=LH.label?LH.label(k.m):k.m%12===0?nn(k.m):NOTE[k.m%12];if(!k.bl){const h=`<button class="wk${k.out?' out':''}${hc(k.m)}" data-m="${k.m}" style="left:${wi/wh*100}%;width:${100/wh}%" aria-label="${nn(k.m)}">${kl(k.m)}<em>${L}</em></button>`;wi++;return h}return`<button class="bk${k.out?' out':''}${hc(k.m)}" data-m="${k.m}" style="left:${(wi-.32)/wh*100}%;width:${64/wh}%" aria-label="${nn(k.m)}">${kl(k.m)}<em>${L}</em></button>`}).join('');
   ke.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(b.classList.contains('out'))return;b.classList.add('dn');const pid=e.pointerId;noteDown(secCh('keys'),+b.dataset.m,pid);const up=ev=>{if(ev.pointerId!==pid)return;b.classList.remove('dn');window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)};window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)}})};
   lane(el.querySelector('.keys.k1'),keyList(false));const k2=el.querySelector('.keys.k2');if(full('keys'))lane(k2,keyList(true));else k2.innerHTML='';
   uiT()}
 function openCtl(){audio();chans();badges();el.hidden=false;document.body.classList.add('ctlo');render()}
-function closeCtl(){el.hidden=true;document.body.classList.remove('ctlo');held.forEach((_,k)=>noteUp(k));later()}
+function closeCtl(){kbAllUp();el.hidden=true;document.body.classList.remove('ctlo');held.forEach((_,k)=>noteUp(k));later()}
 /* channel pips on canvas nodes were removed: channels are set in group and instrument settings */
 function badges(){}
 /* toolbar button, after play */
@@ -204,5 +204,26 @@ function miRender(){const box=document.getElementById('mmidi');if(!box)return;co
 {const mst=document.getElementById('mst'),mb=document.getElementById('mbody');if(mst&&mb){let box=document.getElementById('mmidi');if(!box){box=document.createElement('div');box.id='mmidi';box.style.cssText='display:grid;gap:14px;margin:14px 0';mb.before(box)}
   new MutationObserver(()=>{if(!mst.hidden)miRender()}).observe(mst,{attributes:true,attributeFilter:['hidden']});miRender()}}
 if(MI.on)miStart();
+/* ---------- the computer keyboard plays the controller, like a MIDI keyboard in Ableton ----------
+   A W S E D F T G Y H U J K O L P ; ' play notes up from the keyboard's first C (white keys on A S D F G H J K L ; ', black keys on W E T Y U O P);
+   Z / X move the octave down and up, C / V lower and raise the velocity. On the Pads tab the same keys play the pads in order (A pad 1, W pad 2, S pad 3 …).
+   Works while the controller is open and no text field has focus; a letter on each key and pad shows its computer key on devices with a mouse */
+const KBC=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK','KeyO','KeyL','KeyP','Semicolon','Quote'];
+const KBL=['A','W','S','E','D','F','T','G','Y','H','U','J','K','O','L','P',';',"'"];
+let kbVel=100;const kbHeld=new Map();
+function kbPads(){return full('pads')}
+function kbBase(){return LH.base!=null?LH.base:12*(C().oct+1)}
+function kbOn(code,i){const pid='kb:'+code;
+  if(kbPads()){const p=padList()[i],b=el.querySelector(`.pads .pad[data-i="${i}"]`);if(!p||p.off)return;N.emit&&N.emit('pad',{i});if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120)}
+    if(p.go){p.go(kbVel);kbHeld.set(code,{})}else if(p.m!=null){held.set(pid,[startNote(p.src,p.m,kbVel)]);kbHeld.set(code,{pid})}return}
+  const m=kbBase()+i,b=el.querySelector(`.keys [data-m="${m}"]`);if((b&&b.classList.contains('out'))||(LH.only&&!LH.only(m)))return;
+  noteDown(secCh('keys'),m,pid,kbVel);kbHeld.set(code,{pid,m});el.querySelectorAll(`.keys [data-m="${m}"]`).forEach(x=>x.classList.add('dn'))}
+function kbOff(code){const h=kbHeld.get(code);if(!h)return;kbHeld.delete(code);if(h.pid)noteUp(h.pid);if(h.m!=null&&![...kbHeld.values()].some(x=>x.m===h.m))el.querySelectorAll(`.keys [data-m="${h.m}"]`).forEach(x=>x.classList.remove('dn'))}
+function kbAllUp(){[...kbHeld.keys()].forEach(kbOff)}
+addEventListener('keydown',e=>{if(el.hidden||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!sheet.hidden)return;
+  const i=KBC.indexOf(e.code);if(i>=0){e.preventDefault();if(!e.repeat&&!kbHeld.has(e.code)){audio();kbOn(e.code,i)}return}
+  if(e.code==='KeyZ'||e.code==='KeyX'){e.preventDefault();if(e.repeat||LH.base!=null)return;kbAllUp();const c=C();c.oct=Math.max(-1,Math.min(7,c.oct+(e.code==='KeyX'?1:-1)));later();render();toast('Keys from C'+c.oct);return}
+  if(e.code==='KeyC'||e.code==='KeyV'){e.preventDefault();if(e.repeat)return;const L=[1,20,40,60,80,100,127],j=L.indexOf(kbVel);kbVel=e.code==='KeyV'?L[Math.min(L.length-1,j+1)]:L[Math.max(0,j-1)];toast('Velocity '+kbVel)}});
+addEventListener('keyup',e=>kbOff(e.code));addEventListener('blur',kbAllUp);document.addEventListener('visibilitychange',()=>{if(document.hidden)kbAllUp()});
 window.__ctl={openCtl,closeCtl,chans,render,demoKey,demoPad,lesson:o=>{Object.assign(LH,{base:null,label:null,only:null,hl:null},o||{});if(!el.hidden)render()},setTab:t=>{C().tab=t;later();render()},setOct:o=>{C().oct=o;later();render()},isOpen:()=>!el.hidden,setCh:(id,ch)=>{C().ch[id]=ch;later()}};
 })();

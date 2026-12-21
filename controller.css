@@ -63,3 +63,9 @@
 /* piano keys never invert: white keys stay bright and black keys dark in both modes (light mode flips the neutral scale, so it takes the other end) */
 #ctl{--kw:var(--n-90);--kwb:var(--n-05i);--kwt:var(--n-41);--kwo:var(--n-48a);--kbk:var(--n-07d);--kbb:var(--n-00);--kbt:var(--n-59);--kbo:var(--n-16c)}
 html[data-mode=light] #ctl{--kw:var(--n-07d);--kwb:var(--n-45);--kwt:var(--n-59);--kwo:var(--n-26);--kbk:var(--n-90);--kbb:var(--n-100);--kbt:var(--n-41);--kbo:var(--n-57)}
+/* computer-keyboard letters on keys and pads, only on devices with a mouse (where a keyboard is likely) */
+#ctl .kbk{display:none;font:600 9px var(--mono);font-style:normal;pointer-events:none}
+@media (hover:hover) and (pointer:fine){#ctl .kbk{display:block}
+  #ctl .wk .kbk,#ctl .bk .kbk{position:absolute;left:0;right:0;top:8px;text-align:center}#ctl .wk .kbk{color:var(--kwt)}#ctl .bk .kbk{color:var(--kbt)}
+  #ctl .wk.hls .kbk,#ctl .wk.hlr .kbk{color:var(--kbk)}#ctl .bk.hls .kbk,#ctl .bk.hlr .kbk{color:var(--kw)}
+  #ctl .pad .kbk{position:absolute;right:10px;top:9px;color:var(--mute)}}

@@ -2681,17 +2681,17 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
     const pl=parseFloat(cs.paddingLeft),need=Math.ceil(pl+parseFloat(cs.paddingRight)+cols*cw+(cols-1)*gap),mx=parseFloat(getComputedStyle(lib).maxWidth)-2;let w=need;
     if(mx>0&&need>mx){const pitch=cw+gap,m=Math.max(0,Math.floor((mx-pl-cw/2)/pitch));w=Math.floor(pl+m*pitch+cw/2)}
     L.style.setProperty('width',w+'px','important')})};addEventListener('resize',()=>requestAnimationFrame(fitH));
-  /* order: items already on the table or added before come first (on the table, then most added), with a soft tile behind them.
+  /* order: items already on the table or added before come first (on the table, then most added); only those on the table now get a soft tile behind them.
      Docked on a side the list runs from the bottom up: the first items sit at the bottom, rows stack upward, and it opens scrolled to the bottom */
   const onTable=k=>{if(!k)return false;const fxIn=L=>(L||[]).some(f=>f.t===k||(f.items||[]).some(i=>i.t===k));
-    if(k==='rack')return S.nodes.some(n=>n.type==='drums');return fxIn(S.fx)||(S.mods||[]).some(m=>m.t===k)||S.nodes.some(n=>fxIn(n.fx)||(n.kit&&Object.keys(n.kit).some(x=>x===k||baseOf(x)===k)))};
+    if(k==='rack')return S.nodes.some(n=>n.type==='drums');return fxIn(S.fx)||(S.mods||[]).some(m=>m.t===k)||S.nodes.some(n=>fxIn(n.fx)||Object.keys(n.placed||{}).some(x=>n.placed[x]&&(x===k||baseOf(x)===k)))};
   const ukey=el=>el.dataset.rack?'rack':el.dataset.p?'p:'+el.dataset.p:(el.dataset.f||el.dataset.d||'');
   const isItem=el=>getComputedStyle(el).display!=='none'&&(el.dataset.d||el.dataset.f)&&!el.classList.contains('back');
   let arrBusy=false;const arrange=()=>{if(arrBusy)return;arrBusy=true;try{const side=/[rl]/.test(LD())&&document.body.classList.contains('libo');
     LISTS.forEach(L=>{if(!L||getComputedStyle(L).display==='none')return;const all=[...L.children],head=all.filter(e=>!isItem(e)&&e.classList.contains('back')),items=all.filter(e=>!head.includes(e));
       if(!items.length)return;if(L.dataset.base!==L.dataset.gen){/* a freshly built list: remember its own order */items.forEach((e,i)=>e.dataset.o=i);L.dataset.base=L.dataset.gen}
       const sc=e=>{const k=ukey(e);if(!isItem(e)||!k)return 0;return(onTable(k)?1e6:0)+(LUSE[k]||0)};
-      items.forEach(e=>e.classList.toggle('used',sc(e)>0));
+      items.forEach(e=>e.classList.toggle('used',!!(isItem(e)&&onTable(ukey(e)))));
       let ord=items.slice().sort((a,b)=>sc(b)-sc(a)||(+a.dataset.o)-(+b.dataset.o));
       items.forEach(e=>e.style.gridColumnStart='');if(side){const cols=Math.max(1,getComputedStyle(L).gridTemplateColumns.split(' ').filter(Boolean).length),rows=[];for(let i=0;i<ord.length;i+=cols)rows.push(ord.slice(i,i+cols));if(cols>1)rows.forEach(r=>r[0].style.gridColumnStart='1');ord=rows.reverse().flat()}
       const want=head.concat(ord);if(want.some((e,i)=>all[i]!==e)){L._self=1;want.forEach(e=>L.append(e))}

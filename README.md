@@ -120,7 +120,7 @@ Everything runs in one page with the Web Audio API: no build step, no server-sid
     - **Screen**: the eyes fill the screen in the character's colour, with their handles. The bar on top (icon buttons) has Close, the expression's name and frame, Expressions, Animation, Copy pose, Paste pose and Actions. A toolbar floats at the bottom; sheets slide up over the eyes.
     - **Handles**: drag a pupil to move it. Each lid has three handles on its line: the middle one moves the lid up and down, the square one halfway out bends it, and the ring past the outer edge tilts it.
     - **Both eyes together**: moving a pupil moves the other pupil to the same spot in its eye (both look the same way); lid angles and the distance between the eyes mirror. To move only one eye's handle, touch the screen with a second finger while dragging (on a computer, hold Ctrl or Cmd).
-    - **Undo**: Ctrl or Cmd + Z undoes the last change, Shift + Ctrl or Cmd + Z (or Ctrl + Y) redoes it. A slider's run of moves is one step.
+    - **Undo**: Ctrl or Cmd + Z undoes the last change, Ctrl or Cmd + Shift + Z (or Ctrl + Y) redoes it. On touch, tap with two fingers to undo and with three to redo. A slider's run of moves is one step.
     - **Toolbars**: the default toolbar has sliders for open and close, eye size and the distance between the eyes. Tap a pupil for round or rectangle shape and smaller or bigger; tap a lid handle for its line (draws the lid's edge, for shut eyes like ‿ or > <). Tap off the eyes to go back to the default toolbar.
     - **Animation**: Play, Loop, which frame to edit (start or end) and the duration.
     - **Copy and paste**: copies the frame's pose, to paste into the other frame or another expression.

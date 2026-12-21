@@ -1006,7 +1006,8 @@ let edSaveT=0;const edCommit=(full)=>{clearTimeout(edSaveT);edSaveT=setTimeout((
    while lid angles and the distance between the eyes mirror */
 const EDMIR=['dx','up.a','lo.a'];
 function edSet(eye,p,v,solo){const F=edF();spth(F[eye],p,v);if(!solo){const o=eye==='L'?'R':'L';spth(F[o],p,EDMIR.includes(p)?-v:v)}}
-/* undo and redo (Ctrl / Cmd + Z, Shift for redo, or Ctrl + Y): a snapshot before each change; a slider's run of moves is one step */
+/* undo and redo: Ctrl / Cmd + Z, Ctrl / Cmd + Shift + Z (or Ctrl + Y) to redo; on touch, a two-finger tap undoes and a three-finger tap redoes.
+   A snapshot before each change; a slider's run of moves is one step */
 const EUN=[],ERE=[];let eunT=0,eunK='';
 const edSnap=()=>JSON.stringify({list:EYS.list,x:EDX,f:EFR});
 function edMark(k){const now=Date.now();if(k&&k===eunK&&now-eunT<800){eunT=now;return}eunK=k||'';eunT=now;EUN.push(edSnap());if(EUN.length>100)EUN.shift();ERE.length=0}
@@ -1046,6 +1047,12 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
   if(t==='loop'){edMark();X.loop=!X.loop;edTB();edCommit();return}
   if(t==='fa'||t==='fb'){EFR=t==='fa'?'a':'b';edStop();edAll();return}});
 /* handles: drag a pupil, or a lid's position, angle or curve; a tap picks the pupil or lid for the toolbar; a tap off the eyes goes back to the eye sliders */
+/* a quick tap with two or three fingers that barely move (and isn't part of a handle drag) */
+let EMX=0;{const T=new Map();let t0=0,bad=false;
+  edS.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(!T.size){EMX=0;t0=Date.now();bad=false}T.set(e.pointerId,[e.clientX,e.clientY]);EMX=Math.max(EMX,T.size);if(EDG&&EDG.mv)bad=true},true);
+  edS.addEventListener('pointermove',e=>{const q=T.get(e.pointerId);if(q&&Math.hypot(e.clientX-q[0],e.clientY-q[1])>14)bad=true},true);
+  const up=e=>{if(!T.delete(e.pointerId)||T.size)return;if(!bad&&EMX>=2&&Date.now()-t0<450)edUndo(EMX>=3)};
+  edS.addEventListener('pointerup',up,true);edS.addEventListener('pointercancel',e=>{bad=true;up(e)},true)}
 {const pv=edS.querySelector('.ledpv'),pt=e=>{const m=pv.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return{x:p.x,y:p.y}};let tapD=null;
   edS.addEventListener('pointerdown',e=>{
     if(EDG&&e.pointerId!==EDG.id){EDG.solo=true;return}
@@ -1064,8 +1071,8 @@ edS.addEventListener('click',e=>{const b=e.target.closest('button'),row=e.target
       else S(l+'.a',cl(Math.atan((ly-Rs*L.p-lidK(l,r,Rs,x))/x)*180/Math.PI,60))}
     edPv()});
   const end=e=>{clearTimeout(edS._lp);
-    if(EDG&&e.pointerId===EDG.id){const G=EDG;EDG=null;if(!(ETB==='anim'&&G.mv))ETB=G.h==='pup'?'pup':G.h.split('.')[0];ESH=null;edAll();if(G.mv)edCommit();return}
-    if(tapD&&tapD.id===e.pointerId){const m=Math.hypot(e.clientX-tapD.x,e.clientY-tapD.y);tapD=null;if(m>6||e.type!=='pointerup')return;
+    if(EDG&&e.pointerId===EDG.id){const G=EDG;EDG=null;if(EMX>=2&&!G.mv)return;if(!(ETB==='anim'&&G.mv))ETB=G.h==='pup'?'pup':G.h.split('.')[0];ESH=null;edAll();if(G.mv)edCommit();return}
+    if(tapD&&tapD.id===e.pointerId){const m=Math.hypot(e.clientX-tapD.x,e.clientY-tapD.y);tapD=null;if(m>6||e.type!=='pointerup'||EMX>=2)return;
       const{g,y,R}=edGeo(),F=edF(),p=pt(e),inEye=['L','R'].some(k=>{const r=F[k];return Math.hypot(p.x-edX0(k,r,g,R),p.y-y)<R*r.scale});
       if(inEye&&!ESH)return;ESH=null;if(ETB!=='def'){ETB='def';edStop()}edAll()}};
   edS.addEventListener('pointerup',end);edS.addEventListener('pointercancel',end)}

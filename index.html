@@ -41,21 +41,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--dr);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* beat bar: four thin segments, one per beat of the bar, under the top bars. A tiny needle runs through them while playing and the beat it's in lights up */
+/* beat bar: four thin segments, one per beat of the bar, glued to the bottom edge of the top bars (along the inside of the side bar's outer edge in landscape, which clips anything outside it), edge to edge.
+   A needle (the brightest colour in dark mode, the darkest in light) runs through them while playing, and the beat it's in lights up in the Stop button's colour */
 #top,#ctl .ctop{position:relative}
 /* in a group the stage blurs what's outside the circle (#kblur, z 6): keep the top bar and its beat bar above it */
 body[data-view=kit] #top{z-index:7}
-.bbt{position:absolute;left:14px;right:14px;top:100%;margin-top:5px;height:3px;display:flex;gap:4px;pointer-events:none;z-index:6}
-.bbt i{flex:1;border-radius:2px;background:var(--n-19);transition:background .12s}
-.bbt i.on{background:var(--n-90);transition:none}.bbt i.on.b1{background:var(--amber-56)}
-.bbt b{position:absolute;top:-3px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:var(--n-90);left:0;opacity:0}
+.bbt{position:absolute;left:0;right:0;top:100%;margin-top:0;height:3px;display:flex;gap:4px;pointer-events:none;z-index:6}
+.bbt i{flex:1;border-radius:0;background:var(--n-19);transition:background .12s}
+.bbt i.on,.bbt i.on.b1{background:var(--dr);transition:none}
+.bbt b{position:absolute;top:0;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:var(--n-100);left:0;opacity:0}
 .bbt.run b{opacity:1}
 /* the beat bar only shows while the music plays */
 .bbt{opacity:0;transition:opacity .25s}.bbt.run{opacity:1}
-#ctl .ctop .bbt{left:12px;right:12px}
+#ctl .ctop .bbt{left:0;right:0}
 @media (orientation:landscape) and (max-height:700px){
-  #top .bbt{top:max(8px,var(--sit));bottom:max(8px,var(--sib));left:auto;right:2px;width:3px;height:auto;margin:0;flex-direction:column}
-  #top .bbt b{top:0;left:-3px!important;width:9px;height:2px;margin:-1px 0 0}
+  #top .bbt{top:0;bottom:0;left:auto;right:0;width:3px;height:auto;margin:0;flex-direction:column}
+  #top .bbt b{top:0;left:auto!important;right:0;width:9px;height:2px;margin:-1px 0 0}
   #ctl .ctop .bbt{right:calc(84px + var(--sir))}}
 </style>
 <style>

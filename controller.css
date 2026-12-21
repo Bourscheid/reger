@@ -52,12 +52,14 @@
 #ctl .wk.hls:not(.dn){background:var(--amber-72)}#ctl .bk.hls:not(.dn){background:var(--amber-39)}
 #ctl .wk.hlr:not(.dn){background:var(--green-62)}#ctl .bk.hlr:not(.dn){background:var(--green-37)}
 /* with a highlight on, every key outside it dims, so the scale or chord stands out (a pressed key still lights) */
-#ctl .hlon .wk:not(.hls,.hlr,.dn){background:color-mix(in srgb,var(--kw) 30%,var(--kbk))}#ctl .hlon .bk:not(.hls,.hlr,.dn){background:var(--kbd)}#ctl .hlon .wk:not(.hls,.hlr) em,#ctl .hlon .bk:not(.hls,.hlr) em{opacity:.35}
+#ctl .hlon .wk:not(.hls,.hlr,.dn){opacity:.3}
+/* a black key sits on the white keys, which may be lit: it fades over a dimmed white key instead, so the scale colours never show through it */
+#ctl .hlon .bk:not(.hls,.hlr,.dn){background:linear-gradient(color-mix(in srgb,var(--kbk) 30%,transparent) 0 0),linear-gradient(color-mix(in srgb,var(--kw) 30%,transparent) 0 0),var(--bg,var(--n-05i));border-color:color-mix(in srgb,var(--kbb) 30%,transparent)}#ctl .hlon .bk:not(.hls,.hlr) em{opacity:.3}
 #ctl .wk.hls em,#ctl .wk.hlr em{color:var(--kbk)}#ctl .bk.hls em,#ctl .bk.hlr em{color:var(--kw)}
 #ctl .chlf{display:grid;grid-template-columns:1fr 2fr;gap:10px}#ctl .chlf label{display:flex;flex-direction:column;gap:6px;min-width:0}#ctl .chlf span{font:500 11px var(--mono);color:var(--mute)}
 #ctl .chlf select{height:44px;border-radius:12px;border:1px solid var(--n-19);background:var(--n-12a);color:var(--ink);font:500 14px var(--mono);padding:0 10px;min-width:0}
 #ctl .chlk{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 6px 0 0}#ctl .chlk.g{background:var(--green-62)}#ctl .chlk.a{background:var(--amber-72);margin-left:12px}
 
 /* piano keys never invert: white keys stay bright and black keys dark in both modes (light mode flips the neutral scale, so it takes the other end) */
-#ctl{--kbd:color-mix(in srgb,var(--n-07d) 70%,var(--n-00));--kw:var(--n-90);--kwb:var(--n-05i);--kwt:var(--n-41);--kwo:var(--n-48a);--kbk:var(--n-07d);--kbb:var(--n-00);--kbt:var(--n-59);--kbo:var(--n-16c)}
-html[data-mode=light] #ctl{--kbd:color-mix(in srgb,var(--n-90) 70%,var(--n-100));--kw:var(--n-07d);--kwb:var(--n-45);--kwt:var(--n-59);--kwo:var(--n-26);--kbk:var(--n-90);--kbb:var(--n-100);--kbt:var(--n-41);--kbo:var(--n-57)}
+#ctl{--kw:var(--n-90);--kwb:var(--n-05i);--kwt:var(--n-41);--kwo:var(--n-48a);--kbk:var(--n-07d);--kbb:var(--n-00);--kbt:var(--n-59);--kbo:var(--n-16c)}
+html[data-mode=light] #ctl{--kw:var(--n-07d);--kwb:var(--n-45);--kwt:var(--n-59);--kwo:var(--n-26);--kbk:var(--n-90);--kbb:var(--n-100);--kbt:var(--n-41);--kbo:var(--n-57)}

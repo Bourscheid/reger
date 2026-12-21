@@ -961,6 +961,7 @@ html[data-theme=neon]{--tile:12%;--rim:42%}
 html[data-theme=neon][data-mode=light]{--tile:14%;--rim:55%}
 html[data-theme=neon] .node .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--c) var(--rim),transparent);box-shadow:none}
 html[data-theme=neon] .node .nic,html[data-theme=neon] .node b{color:var(--c)}
+html[data-theme=neon] .node.one.off .core{background:color-mix(in srgb,var(--c) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--c) var(--rim),transparent)}
 html[data-theme=neon] .node .nic .ic{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--c) 55%,transparent))}
 html[data-theme=neon] .node.paused .core{filter:saturate(.25) brightness(.7)}
 html[data-theme=neon] .sub.has,html[data-theme=neon] body[data-view=kit] .sub.has{background:color-mix(in srgb,var(--sc) var(--tile),var(--n-04));border:1.5px solid color-mix(in srgb,var(--sc) var(--rim),transparent);color:var(--sc)}
@@ -1337,7 +1338,7 @@ const icB=id=>ic(id)+(dupN(id)?`<em class="dn">${dupN(id)}</em>`:'');
 
 function subXY(d){const p=curNode&&curNode.placed[d.id];if(!p||p.auto)return subPos(d);return{x:CX()+p.x*Z,y:CY()+p.y*Z}}
 function renderNodes(spawnId){
-  nodesEl.innerHTML=S.nodes.map(n=>{const t=nodeT(n);return`<button class="node${n.id===spawnId?' spawn':''}${n.paused?' paused':''}${n.type==='one'?' one':''}" data-id="${n.id}" style="--c:var(--cat-${t.id})" aria-label="${t.n} node${n.paused?', paused':''}. Tap to open, double-tap to pause or resume"><span class="core"></span>${n.type==='one'?`<span class="nic">${icB(oneKey(n))}</span>`:`<span class="nic">${ic('T_'+(n.type==='mix'?'mix':n.type))}</span>`}${n.label?`<em class="nlab">${String(n.label).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</em>`:''}<small>${n.paused?'paused':activeCount(n)+' on'}</small></button>`}).join('');
+  nodesEl.innerHTML=S.nodes.map(n=>{const t=nodeT(n);return`<button class="node${n.id===spawnId?' spawn':''}${n.paused?' paused':''}${n.type==='one'?' one':''}" data-id="${n.id}" style="--c:${t.c}" aria-label="${t.n} node${n.paused?', paused':''}. Tap to open, double-tap to pause or resume"><span class="core"></span>${n.type==='one'?`<span class="nic">${icB(oneKey(n))}</span>`:`<span class="nic">${ic('T_'+(n.type==='mix'?'mix':n.type))}</span>`}${n.label?`<em class="nlab">${String(n.label).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</em>`:''}<small>${n.paused?'paused':activeCount(n)+' on'}</small></button>`}).join('');
   placeAll();updNodes();hint()}
 function renderSubs(){
   subsEl.innerHTML=placedList(curNode).map((d,i)=>`<button class="sub" data-d="${d.id}" style="transition-delay:${i*18}ms;--sc:${kc(d.id)}" aria-label="${d.n}">${icB(d.id)}</button>`).join('');

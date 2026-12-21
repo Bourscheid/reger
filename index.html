@@ -901,6 +901,16 @@ body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok):not(:has
 #libdots .ldot{width:18px;height:22px;flex:none;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 #libdots .ldot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.55;transition:width .2s,height .2s,opacity .2s,box-shadow .2s}
 #libdots .ldot.cur i{width:12px;height:12px;opacity:1;box-shadow:0 0 0 2px #08080a,0 0 0 3.5px var(--c)}
+/* lean library: no circles or fills, just a coloured icon and its name. The open category's name lights up; a press shows a soft tile */
+body.libo #libp :is(.tok,.stok,.ftok),body.libo #libp :is(.tok,.stok,.ftok).fxp{width:48px!important;height:36px!important;padding:0!important;border:0!important;border-radius:10px!important;background:none!important;box-shadow:none!important;color:var(--sc)!important;display:grid!important;place-items:center}
+body.libo #libp :is(.tok,.stok,.ftok) .ic{width:28px!important;height:28px!important;color:var(--sc)!important}
+body.libo #libp .ftok{--sc:#ff4fa3}body.libo #libp .ftok.mid,body.libo #libp .stok.fxp.mid{--sc:#ffc93d}body.libo #libp .ftok.mod{--sc:#3ddc84}body.libo #libp .stok.fxp{--sc:#ff4fa3}
+body.libo #libp :is(.tok,.stok,.ftok):active{background:rgba(255,255,255,.07)!important}
+body.libo #libp :is(.tok,.stok,.ftok) .tl{top:calc(100% + 2px)!important;color:var(--mute)!important}
+body.libo #libp .tok.on{box-shadow:none!important;background:rgba(255,255,255,.06)!important}body.libo #libp .tok.on .tl{color:var(--ink)!important}
+body.libo #libp :is(.tok,.stok,.ftok) .hring{inset:-4px -18px;width:calc(100% + 36px);height:calc(100% + 8px)}
+body.libo #libp :is(#tokens,#subtok,#fxtok,#ptok){row-gap:36px!important}
+
 body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
 /* scrollbars in the app's look: thin, no track, a rounded grey thumb (lavender while hovered where the browser allows it) */
 *{scrollbar-width:thin;scrollbar-color:#4a505b transparent}

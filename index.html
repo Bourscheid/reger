@@ -882,6 +882,24 @@ body.libo[data-libdock] #libp{display:flex!important;flex-direction:column}
 body.libo[data-libdock] #libp .libbody{flex:1 1 auto;min-height:0;min-width:0}
 body.libo:is([data-libdock=r],[data-libdock=l]) #libp{height:auto!important;max-height:var(--libMH)!important}
 body.libo:is([data-libdock=t],[data-libdock=b]) #libp{max-width:var(--libMW)!important;width:fit-content!important;margin-left:auto!important;margin-right:auto!important}
+
+/* the sheet always hugs what it shows, up to the room on screen; no back arrow (the category dots under the sheet replace it) */
+#libp .libback{display:none!important}
+body.libo:is([data-libdock=r],[data-libdock=l]) #libp,body.libo.pal:is([data-libdock=r],[data-libdock=l]):not([data-view=kit]) #libp,body.libo.pal2:is([data-libdock=r],[data-libdock=l]):not([data-view=kit]) #libp{width:fit-content!important}
+body.libo:is([data-libdock=r],[data-libdock=l]) #libp :is(#fxtok,#ptok){width:auto!important;grid-template-columns:repeat(2,104px)!important;padding:24px 6px 18px!important}
+body.libo:is([data-libdock=r],[data-libdock=l]) #libp :is(#fxtok,#ptok):not(:has(> :nth-child(3))){grid-template-columns:104px!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp,body.libo.pal:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp,body.libo.pal2:is([data-libdock=t],[data-libdock=b]):not([data-view=kit]) #libp{height:auto!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#tokens,#subtok,#fxtok,#ptok){height:auto!important;grid-template-rows:auto!important;padding:22px 14px 36px!important;row-gap:38px!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok){grid-template-rows:auto auto!important}
+body.libo:is([data-libdock=t],[data-libdock=b]) #libp :is(#fxtok,#ptok):not(:has(> :nth-child(3))){grid-template-rows:auto!important}
+/* room for the dots under a sheet anchored at the bottom */
+body.libo:is(.pal,.pal2):not([data-view=kit]):is([data-libdock=r],[data-libdock=l],[data-libdock=b]) #libp{bottom:calc(var(--libB) + 30px)!important}
+body.libo:is(.pal,.pal2):not([data-view=kit]):is([data-libdock=r],[data-libdock=l]) #libp{max-height:calc(var(--libMH) - 30px)!important}
+#libdots{position:fixed;z-index:41;transform:translateX(-50%);display:none;gap:4px;padding:2px 4px;align-items:center}
+#libdots.on{display:flex}body.libmv #libdots,body.libdrag #libdots{visibility:hidden}
+#libdots .ldot{width:22px;height:22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+#libdots .ldot i{display:block;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.55;transition:width .2s,height .2s,opacity .2s,box-shadow .2s}
+#libdots .ldot.cur i{width:12px;height:12px;opacity:1;box-shadow:0 0 0 2px #08080a,0 0 0 3.5px var(--c)}
 body.libscr,body.libscr *{cursor:grabbing!important;user-select:none}
 /* scrollbars in the app's look: thin, no track, a rounded grey thumb (lavender while hovered where the browser allows it) */
 *{scrollbar-width:thin;scrollbar-color:#4a505b transparent}
@@ -2557,7 +2575,6 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   hd.addEventListener('pointermove',e=>{if(!hg)return;const now=performance.now();hg.v=(e.clientY-hg.y)/Math.max(1,now-hg.t);hg.y=e.clientY;hg.t=now;const h=Math.max(90,Math.min(innerHeight*.9,hg.h0-(e.clientY-hg.y0)));lib.style.height=h+'px';lib.style.maxHeight='none'});
   const hEnd=()=>{if(!hg)return;const h=lib.offsetHeight,g=hg;hg=null;lib.classList.remove('rsz');if(h<170||(g.v>.9&&h<g.h0)){shut()}else lib.style.height=h+'px'};
   hd.addEventListener('pointerup',hEnd);hd.addEventListener('pointercancel',hEnd);
-  const bk=document.createElement('button');bk.className='libback';bk.setAttribute('aria-label','Back to the library');bk.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';lib.append(bk);bk.onclick=()=>foot.querySelector('.libbk').click();
   const grip=document.createElement('button');grip.className='libgrip';grip.setAttribute('aria-label','Move the library: drag it to the right, left, top or bottom');lib.append(grip);
   const zone=document.createElement('div');zone.id='libzone';zone.setAttribute('aria-hidden','true');document.body.append(zone);
   const zoneAt=(x,y)=>{const e=[['l',x/innerWidth],['r',1-x/innerWidth],['t',y/innerHeight],['b',1-y/innerHeight]];e.sort((a,b)=>a[1]-b[1]);return e[0][0]};
@@ -2567,6 +2584,28 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   const gEnd2=e=>{if(!gm)return;const g=gm;gm=null;if(!g.m)return;const d=e.type==='pointerup'?zoneAt(e.clientX,e.clientY):LD();document.body.classList.remove('libmv');lib.style.transform='';
     if(d!==LD()){document.body.dataset.libdock=d;try{localStorage.setItem('reger.libdock',d)}catch(_){}placeLib();buzz()}};
   grip.addEventListener('pointerup',gEnd2);grip.addEventListener('pointercancel',gEnd2);
+  /* category dots: opening one of the six categories shrinks them into coloured dots under the sheet. Tap a dot to switch category,
+     tap the lit one to go back a level (a Sounds group to Sounds, a category to the six). The dots fly from the buttons and back */
+  const dots=document.createElement('div');dots.id='libdots';dots.setAttribute('role','tablist');dots.setAttribute('aria-label','Library categories');
+  dots.innerHTML=TYPES.map(t=>`<button class="ldot" role="tab" data-t="${t.id}" style="--c:${t.c}" aria-label="${t.n}"><i></i></button>`).join('');document.body.append(dots);
+  const opNow=()=>{const B=document.body.classList;return B.contains('pal')?{a:'afx',m:'mfx',d:'mod'}[fxtok.dataset.k]:B.contains('pal2')?ptok.dataset.t:''};
+  const dotsOn=()=>{const B=document.body.classList;return B.contains('libo')&&(B.contains('pal')||B.contains('pal2'))&&document.body.dataset.view!=='kit'};
+  let tokR=null,dotR=null,wasOn=false;
+  const rectsOf=L=>{const o={};L.forEach(e=>{const r=e.getBoundingClientRect();if(r.width)o[e.dataset.t]=r});return o};
+  $('#tokens').addEventListener('pointerdown',()=>{tokR=rectsOf([...document.querySelectorAll('#tokens .tok')])},true);
+  const fly=(el,from)=>{const r=el.getBoundingClientRect();if(!from||!r.width||RM)return;const s=from.width/r.width;
+    el.animate([{transform:`translate(${from.left+from.width/2-(r.left+r.width/2)}px,${from.top+from.height/2-(r.top+r.height/2)}px) scale(${s})`,opacity:.9},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})};
+  const placeDots=()=>{const on=dotsOn();dots.classList.toggle('on',on);if(!on)return;const r=lib.getBoundingClientRect();dots.style.left=(r.left+r.width/2)+'px';dots.style.top=(r.bottom+10)+'px';
+    const op=opNow();dots.querySelectorAll('.ldot').forEach(d=>{const a=d.dataset.t===op;d.classList.toggle('cur',a);d.setAttribute('aria-selected',a)})};
+  const dotsSync=()=>{const on=dotsOn();placeDots();
+    if(on&&!wasOn&&tokR){const t=tokR;requestAnimationFrame(()=>{placeDots();dots.querySelectorAll('.ldot i').forEach(i=>fly(i,t[i.parentNode.dataset.t]))});tokR=null}
+    if(!on&&wasOn&&dotR&&document.body.classList.contains('libo')){const d=dotR;requestAnimationFrame(()=>document.querySelectorAll('#tokens .tok').forEach(e=>fly(e,d[e.dataset.t])))}
+    if(on)dotR=rectsOf([...dots.querySelectorAll('.ldot')]);wasOn=on};
+  new MutationObserver(dotsSync).observe(document.body,{attributes:true,attributeFilter:['class','data-view','data-libdock']});
+  new ResizeObserver(placeDots).observe(lib);addEventListener('resize',placeDots);
+  dots.addEventListener('click',e=>{const b=e.target.closest('.ldot');if(!b)return;const t=b.dataset.t;buzz();
+    if(t===opNow()){dotR=rectsOf([...dots.querySelectorAll('.ldot')]);foot.querySelector('.libbk').click();return}
+    const k={afx:'a',mfx:'m',mod:'d'}[t];if(k){closeIPal();openPal(k)}else openIPal(t);[fxtok,ptok].forEach(x=>{x.scrollLeft=0;x.scrollTop=0})});
   lib.addEventListener('pointerdown',()=>{libDownT=performance.now()},true);
   /* horizontal docks (top, bottom): the mouse wheel scrolls the list sideways, and a mouse drag sideways scrolls it too (touch pans natively).
      A drag up or down, or one that starts after holding until the ring is full, still picks the item up */
@@ -2582,7 +2621,7 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   lib.addEventListener('touchmove',e=>{if((td_&&td_.g)||(ft&&ft.g)||(pt&&pt.g)||(st_&&st_.g)||((td_||ft||pt||st_)&&performance.now()-libDownT>220))e.preventDefault()},{passive:false});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('libo'))shut()});
   /* a tap outside the drawer (not on the drawer, toolbar or tray) closes it; a drag or pinch on the table leaves it open */
-  let otap=null;addEventListener('pointerdown',e=>{if(otap){otap.multi=1;return}if(!document.body.classList.contains('libo')||e.target.closest('#tray,#libp,#libb'))return;otap={x:e.clientX,y:e.clientY,id:e.pointerId}},true);
+  let otap=null;addEventListener('pointerdown',e=>{if(otap){otap.multi=1;return}if(!document.body.classList.contains('libo')||e.target.closest('#tray,#libp,#libb,#libdots'))return;otap={x:e.clientX,y:e.clientY,id:e.pointerId}},true);
   addEventListener('pointerup',e=>{const o=otap;if(!o||o.id!==e.pointerId){if(o&&o.multi)otap=null;return}otap=null;if(!o.multi&&Math.hypot(e.clientX-o.x,e.clientY-o.y)<8)shut()},true);
   addEventListener('pointercancel',()=>{otap=null},true);
   /* hold ring: a token in the drawer scrolls the list when dragged up or down at first; the ring fills while you hold, and once it is full a drag in any direction picks the sound up */

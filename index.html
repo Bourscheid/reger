@@ -2796,17 +2796,41 @@ function tidyDefault(){const L={nodes:{},fx:{},mods:{}},N=S.nodes,n=N.length,ang
 function tidyFree(){const st=stage.getBoundingClientRect(),P=24;let l=P,t=P,r=W-P,b=H-P;
   const sc=$('#scn'),tr=$('#tray');if(sc&&sc.offsetWidth){const q=sc.getBoundingClientRect();if(q.width>q.height)t=Math.max(t,q.bottom-st.top+14);else l=Math.max(l,q.right-st.left+14)}
   if(tr&&tr.offsetWidth){const q=tr.getBoundingClientRect();if(q.left-st.left>W*.6)r=Math.min(r,q.left-st.left-14);else if(q.top-st.top>H*.6)b=Math.min(b,q.bottom-st.top-q.height-14)}return{l,t,r,b}}
-function tidyTarget(){const D=tidyDefault(),U=S.tidy||{},T={nodes:{},fx:{},mods:{}},fresh=[];
-  for(const[g,list]of[['nodes',S.nodes],['fx',S.fx],['mods',S.mods]])list.forEach(o=>{const u=U[g]&&U[g][o.id];if(u)T[g][o.id]={x:u.x,y:u.y};else{T[g][o.id]=D[g][o.id]||{x:o.x,y:o.y};if(S.tidy)fresh.push([g,o])}});return{T,fresh}}
+function tidyTarget(){const HX=S.tidy?null:tidyHex(),D=HX?HX.L:tidyDefault(),U=S.tidy||{},T={nodes:{},fx:{},mods:{}},fresh=[];
+  for(const[g,list]of[['nodes',S.nodes],['fx',S.fx],['mods',S.mods]])list.forEach(o=>{const u=U[g]&&U[g][o.id];if(u)T[g][o.id]={x:u.x,y:u.y};else{T[g][o.id]=D[g][o.id]||{x:o.x,y:o.y};if(S.tidy)fresh.push([g,o])}});return{T,fresh,HX}}
+/* hex grid: slots on every other vertex of a honeycomb (one of its two vertex sets, so no two shapes ever sit on neighbouring vertices),
+   rows along the screen's long side; d is the distance between slots in table units */
+function hexSlots(d,land,hw,hh){const out=[],h=d*Math.sqrt(3)/2,K=Math.ceil(Math.max(hw,hh)/h)+2;
+  for(let j=-K;j<=K;j++)for(let i=-K-Math.abs(j);i<=K+Math.abs(j);i++){let x=i*d+j*d/2,y=j*h;if(!land)[x,y]=[y,x];if(Math.abs(x)<=hw+1e-6&&Math.abs(y)<=hh+1e-6&&(x||y))out.push({x,y})}return out}
+/* the default tidy: the master in the middle of the free area; the largest zoom (up to 140%) whose on-screen slots hold everything,
+   so shapes fill the screen before it zooms out. Chains grow out from the master, effects in order and the node last, each step taking
+   the free slot nearest the previous one in its chain's direction; modulators take the slot nearest what they move */
+function tidyHex(){const fr=tidyFree(),N=S.nodes,FX=S.fx,MD=S.mods,need=N.length+FX.length+MD.length,land=(fr.r-fr.l)>=(fr.b-fr.t),M=52,D0=120;
+  let z=1.4,slots=[],d=D0,hw=0,hh=0;
+  const grid=k=>{hw=Math.max(0,((fr.r-fr.l)/2/z-M)*k);hh=Math.max(0,((fr.b-fr.t)/2/z-M)*k);const span=2*(land?hw:hh),cols=Math.floor(span/D0);d=cols>=2?span/cols:D0;slots=hexSlots(d,land,hw,hh)};
+  for(;;){grid(1);if(slots.length>=need||z<=.5)break;z=Math.max(.5,z*.92)}
+  for(let k=1.25;slots.length<need&&k<8;k+=.25)grid(k);/* still too many at the lowest zoom: the grid goes on past the screen */
+  const free=slots.map(p=>({x:p.x,y:p.y,u:false})),take=cost=>{let b=null,bc=1e18;for(const q of free){if(q.u)continue;const c=cost(q);if(c<bc){bc=c;b=q}}if(b)b.u=true;return b};
+  const L={nodes:{},fx:{},mods:{}},a0=land?Math.PI:-Math.PI/2,ex=land?1:hw/Math.max(1,hh),ey=land?hh/Math.max(1,hw):1,dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  const ch=N.map((nd,i)=>({a:a0+i*2*Math.PI/Math.max(1,N.length),seq:[...chainOf(FX,nd.id,nd)].reverse().map(f=>['fx',f]).concat([['nodes',nd]]),prev:{x:0,y:0}}));
+  const len=Math.max(0,...ch.map(c=>c.seq.length));
+  for(let j=0;j<len;j++)for(const c of ch){if(j>=c.seq.length)continue;const[g,o]=c.seq[j],r=(j+1)*d,id={x:Math.cos(c.a)*r*Math.max(1,ex*1.4),y:Math.sin(c.a)*r*Math.max(1,ey*1.4)},pv=c.prev;
+    const q=take(q=>dist(q,pv)*(j?1:.4)+dist(q,id)*.5);if(q){L[g][o.id]={x:q.x,y:q.y};c.prev=q}}
+  FX.forEach(f=>{if(!L.fx[f.id]){const q=take(q=>dist(q,f));if(q)L.fx[f.id]={x:q.x,y:q.y}}});
+  const home={};N.forEach(nd=>(nd.fx||[]).forEach(f=>{home[f.id]=nd.id}));
+  MD.forEach(m=>{const t=(m.maps||[]).map(mp=>mp.tg==='n'?mp.n:mp.tg==='f'?(L.fx[mp.f]?mp.f:home[mp.f]):null).find(id=>id&&(L.fx[id]||L.nodes[id])),P=t?(L.fx[t]||L.nodes[t]):{x:0,y:0},l=Math.hypot(P.x,P.y)||1,out={x:P.x+P.x/l*d,y:P.y+P.y/l*d};
+    const q=take(q=>dist(q,P)+dist(q,out)*.3);if(q)L.mods[m.id]={x:q.x,y:q.y}});
+  return{L,z,px:(fr.l+fr.r)/2-W/2,py:(fr.t+fr.b)/2-H/2}}
 let tidyRaf=0;
-function tidy(){if(view!=='main'||zBusy)return;cancelAnimationFrame(tidyRaf);const{T,fresh}=tidyTarget(),from={},items=[];
+function tidy(){if(view!=='main'||zBusy)return;cancelAnimationFrame(tidyRaf);const{T,fresh,HX}=tidyTarget(),from={},items=[];
   for(const[g,list]of[['nodes',S.nodes],['fx',S.fx],['mods',S.mods]])list.forEach(o=>{items.push([o,{x:o.x,y:o.y},T[g][o.id]])});
   /* things added since the save: placed at their default spot, then nudged clear of the rest */
   const keep=items.map(([o])=>({x:o.x,y:o.y}));items.forEach(([o,,t])=>{o.x=t.x;o.y=t.y});
   fresh.forEach(([g,o])=>{spaceOut(o,g==='nodes'?(o.type==='one'?36:40):30,g==='nodes'?pos:fxXY);const it=items.find(i=>i[0]===o);it[2]={x:o.x,y:o.y}});
   /* fit: the bounding box of everything, with each shape's size, in table units */
   let x0=-10,y0=-10,x1=10,y1=10;items.forEach(([o,,t])=>{const r=S.nodes.includes(o)?52:36;x0=Math.min(x0,t.x-r);y0=Math.min(y0,t.y-r);x1=Math.max(x1,t.x+r);y1=Math.max(y1,t.y+r)});
-  const fr=tidyFree(),z=Math.max(.5,Math.min(1.4,Math.min((fr.r-fr.l)/(x1-x0),(fr.b-fr.t)/(y1-y0)))),px=(fr.l+fr.r)/2-W/2-(x0+x1)/2*z,py=(fr.t+fr.b)/2-H/2-(y0+y1)/2*z;
+  /* the hex layout brings its own zoom (the master in the middle of the free area); a saved layout is fitted to its bounding box */
+  const fr=tidyFree();let z=Math.max(.5,Math.min(1.4,Math.min((fr.r-fr.l)/(x1-x0),(fr.b-fr.t)/(y1-y0)))),px=(fr.l+fr.r)/2-W/2-(x0+x1)/2*z,py=(fr.t+fr.b)/2-H/2-(y0+y1)/2*z;if(HX){z=HX.z;px=HX.px;py=HX.py}
   items.forEach(([o],i)=>{o.x=keep[i].x;o.y=keep[i].y});
   const z0=Z,p0x=PX,p0y=PY,t0=performance.now(),D=RM?0:480,ease=u=>1-Math.pow(1-u,3);
   const step=now=>{const u=D?Math.min(1,(now-t0)/D):1,e=ease(u);items.forEach(([o,a,b])=>{o.x=a.x+(b.x-a.x)*e;o.y=a.y+(b.y-a.y)*e});

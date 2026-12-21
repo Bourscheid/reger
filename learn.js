@@ -398,8 +398,8 @@ const SELF=/^(ctl\.key:|roll$|step:)/;
 const CLIP=/^(step:|roll$)/;
 function penOn(){if(R.S.pen)return;R.S.pen=true;document.body.classList.add('penon');$$('.bbar .pen').forEach(b=>{b.classList.add('on');b.setAttribute('aria-pressed','true')});R.save()}
 function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
-  (LY.all||[]).forEach((x,i)=>{const e=tEl(x.e),r=ov.querySelector(`.lring[data-i="${i}"]`);if(!r)return;if(!shown(e)){r.style.display='none';return}const q=e.getBoundingClientRect(),rad=e.virtual||(Math.min(q.width,q.height)>=q.width*.8&&getComputedStyle(e).borderRadius.includes('50%'))?'50%':'12px';
-    if(SELF.test(x.e)){r.style.display='none';if(!e.classList.contains('lself')){e.classList.add('lself');LY.self.add(e)}if(x.dim)holes.push([q,rad]);return}
+  (LY.all||[]).forEach((x,i)=>{const e=tEl(x.e),r=ov.querySelector(`.lring[data-i="${i}"]`);if(!r)return;if(!shown(e)){r.style.display='none';return}const q=e.getBoundingClientRect(),rad=e.virtual?(/^step:/.test(x.e)?'12px':'50%'):(Math.min(q.width,q.height)>=q.width*.8&&getComputedStyle(e).borderRadius.includes('50%'))?'50%':'12px';
+    if(SELF.test(x.e)&&!e.virtual){r.style.display='none';if(!e.classList.contains('lself')){e.classList.add('lself');LY.self.add(e)}if(x.dim)holes.push([q,rad]);return}
     r.style.display='';Object.assign(r.style,{left:q.left-pad+'px',top:q.top-pad+'px',width:q.width+pad*2+'px',height:q.height+pad*2+'px',borderRadius:rad});if(x.dim)holes.push([q,rad])});
   ov.classList.toggle('dim',(LY.all||[]).some(x=>x.dim));
   ov.querySelector('.lholes').innerHTML=holes.map(([q,rad])=>`<rect x="${q.left-pad}" y="${q.top-pad}" width="${q.width+pad*2}" height="${q.height+pad*2}" rx="${rad==='50%'?(q.width+pad*2)/2:12}" fill="#000"/>`).join('');
@@ -417,10 +417,12 @@ function place(){const pad=6,holes=[],vw=innerWidth,vh=innerHeight;
       return[x,y,y+bh/2>vh/2]};
     /* highlighted areas stay uncovered: try other spots when the bubble or the character would overlap one */
     const obs=[];(LY.all||[]).forEach(o=>{const t=tEl(o.e);if(t&&shown(t)){const q=t.getBoundingClientRect();obs.push([q.left-8,q.top-8,q.right+8,q.bottom+8])}});ov.querySelectorAll('.lskip,.lxpb,.lxgo').forEach(k=>{if(!k.hidden){const q=k.getBoundingClientRect();obs.push([q.left-6,q.top-6,q.right+6,q.bottom+6])}});
+    /* other nodes on the table stay visible too, at a lower weight than the highlighted ones */
+    const soft=[];if(R.view==='main')$$('#nodes .node').forEach(n=>{const q=n.getBoundingClientRect();if(q.width&&!obs.some(o=>o[0]<=q.left&&o[2]>=q.right&&o[1]<=q.top&&o[3]>=q.bottom))soft.push([q.left-4,q.top-4,q.right+4,q.bottom+4])});
     const ovl=(r,q)=>Math.max(0,Math.min(r[2],q[2])-Math.max(r[0],q[0]))*Math.max(0,Math.min(r[3],q[3])-Math.max(r[1],q[1]));
-    const P0=fit(x,y,anc),FL=b.classList.contains('flt')?(b.querySelector('.lflt').offsetWidth||200):0,cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142],ff=FL?[x+bw-FL,y+bh+6,x+bw,y+bh+54]:null;let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)+(ff?ovl(ff,q):0)});return o*2+Math.hypot(x-P0[0],y-P0[1])};
+    const P0=fit(x,y,anc),FL=b.classList.contains('flt')?(b.querySelector('.lflt').offsetWidth||200):0,cost=c=>{const[x,y,up]=c,bb=[x,y,x+bw,y+bh],aa=up?[x+16,y-144,x+112,y-24]:[x+16,y+bh+22,x+112,y+bh+142],ff=FL?[x+bw-FL,y+bh+6,x+bw,y+bh+54]:null;let o=0;obs.forEach(q=>{o+=ovl(bb,q)+ovl(aa,q)+(ff?ovl(ff,q):0)});soft.forEach(q=>{o+=(ovl(bb,q)+ovl(aa,q))/3});return o*2+Math.hypot(x-P0[0],y-P0[1])};
     let best=P0,bc=cost(P0);
-    if(bc>0&&obs.length){const xs=[P0[0],m,(vw-bw)/2,vw-bw-m];for(let yy=m;yy<=vh-bh-m;yy+=20)for(const xx of xs){const c=fit(xx,yy,null),k=cost(c);if(k<bc){bc=k;best=c}}}
+    if(bc>0&&(obs.length||soft.length)){const xs=[P0[0],m,(vw-bw)/2,vw-bw-m];for(let yy=m;yy<=vh-bh-m;yy+=20)for(const xx of xs){const c=fit(xx,yy,null),k=cost(c);if(k<bc){bc=k;best=c}}}
     if(b._x!=null&&b._t===B0){const pc=fit(b._x,b._y,null);if(Math.abs(pc[0]-b._x)<1&&Math.abs(pc[1]-b._y)<1&&cost(pc)<=bc+40)best=pc}
     b._t=B0;[x,y]=best;const up=best[2];b.classList.toggle('avup',up);b.classList.toggle('avdn',!up);
     if(b._x!==x||b._y!==y){b._x=x;b._y=y;b.style.left=x+'px';b.style.top=y+'px'}}}

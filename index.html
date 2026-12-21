@@ -960,6 +960,8 @@ html[data-mode=light] .libgrip::after{background:color-mix(in srgb,var(--ink) 40
 :root{--stroke:1.5px}
 svg.ic{stroke-width:var(--stroke);overflow:visible}svg.ic *{vector-effect:non-scaling-stroke}
 .node.one.off .core{border-width:var(--stroke)}
+/* the table's dots are drawn as particles on the canvas (pfDraw) */
+#stage{background-image:none!important}
 /* ===== Neon theme: dark tiles tinted by their color, bright neon icons (roguelike terminal look) ===== */
 html[data-theme=neon]{--tile:12%;--rim:42%}
 html[data-theme=neon][data-mode=light]{--tile:14%;--rim:55%}
@@ -2792,7 +2794,7 @@ function segBox(c,p,r,B,cb,col,hot){c.save();c.lineWidth=4;c.lineCap='butt';cons
 function segRing(c,p,r,B,cb,col,hot,box){if(box)return segBox(c,p,r,B,cb,col,hot);c.save();c.lineWidth=4;c.lineCap='butt';const g=Math.PI*2/B,gap=B>1?Math.min(.14,g*.2):0;for(let i=0;i<B;i++){const a0=-Math.PI/2+i*g+gap/2;c.strokeStyle=i===cb?(hot?TK('--n-100'):col):TKA('--n-100',0.17);c.beginPath();c.arc(p.x,p.y,r,a0,a0+g-gap);c.stroke()}c.restore()}
 function draw(prog){draw0(prog)}
 function draw0(prog,KC){
-  const c=cx2,X=CX(),Y=CY(),M={x:X,y:Y},now=performance.now();c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const c=cx2,X=CX(),Y=CY(),M={x:X,y:Y},now=performance.now();c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);pfDraw(c,X,Y,now);
   if(view==='fxg')drawG(c);else drawFx(c);drawMods(c);
   if(view==='kit'){c.setLineDash([4,7]);c.strokeStyle=TKA('--indigo-82',0.25);c.lineWidth=1.2;c.beginPath();c.arc(W/2,H/2,kB(),0,Math.PI*2);c.stroke();c.setLineDash([])}
   const path=(p,L,tid,from,on,col,amp,key)=>{const G_=wgeo(L,tid,from,p),ch=G_.ch,u=G_.u,pts=G_.pts;if(u)on=false;
@@ -2806,14 +2808,27 @@ function draw0(prog,KC){
   pulses.length=0;for(const k in lvl){lvl[k]*=.9;if(lvl[k]<.01)delete lvl[k]}for(const k in lvlT){lvlT[k]*=.975;if(lvlT[k]<.01)delete lvlT[k]}
   if(an){an.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];const rms=Math.sqrt(s/abuf.length);lv+=(Math.min(1,rms*3)-lv)*.3;master.style.setProperty('--lv',RM?0:lv.toFixed(3));mwUpd(rms,now)}
   if(view==='main')mwDraw(c,X,Y,now)}
-/* master waves: rings leave the master on each transient (louder hits go further) */
+/* master waves: each transient starts a particle wave across the table (louder hits go further); pfDraw draws them */
 const MW=[];let mwSlow=0,mwLast=0;
 function mwUpd(rms,now){const e=Math.min(1,rms*3);if(RM||!playing){mwSlow=e;return}
   if(e>.04&&e>mwSlow*1.35+.02&&now-mwLast>70){MW.push({t:now,a:Math.min(1,e*1.4)});mwLast=now;if(MW.length>24)MW.shift()}mwSlow+=(e-mwSlow)*.12}
-function mwDraw(c,X,Y,now){const r0=7.5*Z;c.save();
-  for(let i=MW.length-1;i>=0;i--){const w=MW[i],k=(now-w.t)/1400;if(k>=1){MW.splice(i,1);continue}const e=1-Math.pow(1-k,3);
-    c.strokeStyle=TKA('--n-97',(.2*(1-k)).toFixed(3));c.lineWidth=Math.max(.5,(1+1.5*w.a)*(1-k)*Z);c.beginPath();c.arc(X,Y,r0+e*(60+170*w.a)*Z,0,Math.PI*2);c.stroke()}
-  c.restore()}
+function mwDraw(){}
+/* the table: a field of particles in place of a dotted grid. Each one has a home on a 24px grid (centred like the old dots) and drifts
+   around it along a slowly turning flow field (a sum of sines over position and time). Master hits (MW) send waves out across it:
+   where a wave front passes, particles light up, grow and are pushed outward, then ease back home. Reduced motion keeps them still */
+const PF={p:null,w:0,h:0,g:24};
+function pfInit(){const g=PF.g,w=W,h=H,ox=(w/2)%g,oy=(h/2)%g,a=[];for(let y=oy;y<h+g;y+=g)for(let x=ox;x<w+g;x+=g)a.push({hx:x,hy:y,x,y,vx:0,vy:0,l:0});PF.p=a;PF.w=w;PF.h=h}
+function pfDraw(c,X,Y,now){if(!PF.p||PF.w!==W||PF.h!==H)pfInit();const t=now/1000,P=PF.p,still=RM,R=4.5,ws=[];
+  for(let i=MW.length-1;i>=0;i--){const w=MW[i],k=(now-w.t)/2200;if(k>=1){MW.splice(i,1);continue}if(view==='main')ws.push({r:7.5*Z+(1-Math.pow(1-k,2.2))*(90+Math.max(W,H)*.55*w.a)*Z,a:w.a*(1-k),bw:(18+30*k)*Z})}
+  const base=TKA('--wire',.13),lit=TK('--n-97'),glow=view==='main'&&!still?lv:0;
+  c.fillStyle=base;c.beginPath();const hot=[];
+  for(const q of P){let tx=q.hx,ty=q.hy,e=0;
+    if(!still){const an=Math.sin(q.hx*.011+t*.35)+Math.sin(q.hy*.013-t*.27)+Math.sin((q.hx+q.hy)*.006+t*.19);tx+=Math.cos(an*1.6)*R;ty+=Math.sin(an*1.6)*R}
+    if(ws.length||glow){const dx=q.hx-X,dy=q.hy-Y,d=Math.hypot(dx,dy)||1;for(const w of ws){const u=(d-w.r)/w.bw;if(u>-2.5&&u<2.5){const g=Math.exp(-u*u)*w.a;e+=g;q.vx+=dx/d*g*1.6;q.vy+=dy/d*g*1.6}}
+      if(glow)e+=glow*.35*Math.exp(-d/(140*Z))}
+    q.vx+=(tx-q.x)*.06;q.vy+=(ty-q.y)*.06;q.vx*=.82;q.vy*=.82;q.x+=q.vx;q.y+=q.vy;q.l+=(Math.min(1,e)-q.l)*(e>q.l?.5:.08);
+    if(q.l>.03)hot.push(q);else c.rect(q.x-.75,q.y-.75,1.5,1.5)}
+  c.fill();c.fillStyle=lit;for(const q of hot){const s=1.5+q.l*1.6;c.globalAlpha=.13+q.l*.75;c.fillRect(q.x-s/2,q.y-s/2,s,s)}c.globalAlpha=1}
 /* beat bar: one per top bar (table and group, controller), updated every frame from the transport */
 const BBT='<i class="b1"></i><i></i><i></i><i></i><b></b>';let bbL=[];
 function bbMount(){for(const host of [document.getElementById('top'),document.querySelector('#ctl .ctop')]){if(host&&!host.querySelector(':scope>.bbt')){const d=document.createElement('div');d.className='bbt';d.setAttribute('aria-hidden','true');d.innerHTML=BBT;host.append(d);bbL=[]}}
@@ -2850,7 +2865,7 @@ const BPLAY='<svg viewBox="0 0 20 20" width="20" height="20"><path d="M5 3l12 7-
 ['#bClose'].forEach(c=>{const bp=document.createElement('button');bp.className='bcl bplay';bp.setAttribute('aria-label','Play');bp.onclick=toggle;$(c).after(bp)});uiPlay()
 {const bar=$('#pres .bbar');if(bar){const nb=document.createElement('button');nb.className='ld pjnewb';nb.dataset.pn='1';nb.textContent='＋ New project';bar.append(nb);nb.onclick=()=>{if(pjTwoStep(nb,'pn'))newProject(PJBLANK,pjNextName())}}}
 window.__REGER={get S(){return S},get PJ(){return PJ},get PJCURID(){return PJCURID},kindOf,subDef,baseOf,midiOf,pjFlush,toast};{const sc=document.createElement('script');sc.src='export.js';document.body.append(sc)}
-Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{nodeLevel,ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});
+Object.defineProperties(window.__REGER,{ac:{get(){return ac}},playing:{get(){return playing}},tk:{get(){return tk}},nt:{get(){return nt}}});Object.assign(window.__REGER,{MW,PF,nodeLevel,ic,menu,save,audio,hit,voice,bus,eff,hz,sc,paramsOf,td,nodeT,refreshUI,DRUMS});
 Object.defineProperties(window.__REGER,{view:{get(){return view}},curNode:{get(){return curNode}},bId:{get(){return bId}},bN:{get(){return bN}},songT0:{get(){return songT0}},sceneOn:{get(){return sceneOn}},learning:{get(){return LEARN}}});
 Object.assign(window.__REGER,{mergeNodes,openOne:n=>{curNode=n;openClip(n,oneKey(n))},openClip:(n,k)=>openClip(n,k),emit,start,stop,back,normT,prCell,c3Deg,penUI:()=>penUI(),openKit0,openBass,openMst,setBpm,toggleNode,openPal:k=>openPal(k),openMod,startMap,openPick,earPlay:(...a)=>earPlay(...a),EAR:()=>EAR,addFx,addMod,newScene,launchScene,ctlFill,ctlTemp,rebuildMidx,renderFx,renderMods,renderScenes,placeSub,loadPreset,capturePreset,renderNodes,uid,emptyKit,INSTS,PJBLANK,setLearn:on=>{LEARN=!!on;document.body.classList.toggle('learning',LEARN)}});{try{if(!localStorage.getItem('reger.v7')){localStorage.setItem('reger.v7','1');const sig=L=>(L||[]).map(n=>n.type+':'+Object.keys(n.placed||{}).sort().join(',')).sort().join('|'),p=PJ.find(q=>q.n==='Project 1');
   if(p&&p.data&&sig(p.data.nodes)===sig(demoSet())){p.data=JSON.parse(JSON.stringify(PJBLANK));savePJ();if(p.id===PJCURID)loadPreset(p.data,p.n)}}}catch(e){console.warn(e)}}

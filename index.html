@@ -640,19 +640,19 @@ body[data-pg=snd] #bed .vbar,body[data-pg=snd] #bed .lin,body[data-pg=snd] #btoo
 </style>
 <style>:is(#tray,#libp) .stok .ic,#subtok .stok .ic,#ptok .stok .ic{color:var(--sc)}:is(#tray,#libp) .stok.fxp .ic,:is(#tray,#libp) .stok.fxp.mid .ic{color:var(--n-00)}:is(#tray,#libp) .stok{color:var(--sc)}:is(#tray,#libp) .stok .tl{color:var(--mute)}</style>
 <style>
-#mdl .fxn{position:absolute;scale:var(--z,1);transform-origin:0 0;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;place-content:center;justify-content:center;background:var(--green-55) var(--ht) 0 0/4px 4px;border:0;color:var(--n-00);box-shadow:none;z-index:3;touch-action:none}
+#mdl .fxn{position:absolute;scale:var(--z,1);transform-origin:0 0;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;padding:0;display:grid;place-items:center;place-content:center;justify-content:center;background:var(--cat-mod) var(--ht) 0 0/4px 4px;border:0;color:var(--n-00);box-shadow:none;z-index:3;touch-action:none}
 #mdl .fxn .ic,.fxn.ghost.mod .ic{width:28px;height:28px}
-#mdl .fxn.off{background:var(--n-04);border:var(--stroke) dashed var(--green-55);color:var(--green-72);opacity:.6}
-.fxn.ghost.mod{background:var(--green-55) var(--ht) 0 0/4px 4px;color:var(--n-00)}
-:is(#tray,#libp) .ftok.mod{border-color:var(--green-55);color:var(--green-55)}
+#mdl .fxn.off{background:var(--n-04);border:var(--stroke) dashed var(--cat-mod);color:color-mix(in srgb,var(--cat-mod) 80%,var(--n-100));opacity:.6}
+.fxn.ghost.mod{background:var(--cat-mod) var(--ht) 0 0/4px 4px;color:var(--n-00)}
+:is(#tray,#libp) .ftok.mod{border-color:var(--cat-mod);color:var(--cat-mod)}
 body[data-view=fxg] #mdl{display:none}
-body.mapping #nodes .node,body.mapping #fxl .fxn,body.mapping #master{outline:2px dashed var(--green-55);outline-offset:5px;border-radius:50%}
+body.mapping #nodes .node,body.mapping #fxl .fxn,body.mapping #master{outline:2px dashed var(--cat-mod);outline-offset:5px;border-radius:50%}
 .pk{display:flex;flex-wrap:wrap;gap:8px}.pk button{height:40px;padding:0 12px;border-radius:12px;background:var(--n-14);color:var(--ink);font:600 13px var(--mono)}
-.shp{display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px;border-radius:12px;background:var(--n-08);touch-action:none}.shp i{flex:1;background:var(--green-55);border-radius:2px 2px 0 0;min-height:2px;pointer-events:none}
-.mapb{background:var(--green-55)!important;color:var(--n-00)!important}
+.shp{display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px;border-radius:12px;background:var(--n-08);touch-action:none}.shp i{flex:1;background:var(--cat-mod);border-radius:2px 2px 0 0;min-height:2px;pointer-events:none}
+.mapb{background:var(--cat-mod)!important;color:var(--n-00)!important}
 #pres,#scs,#mas,#mded{position:fixed;inset:0;z-index:30;background:var(--n-04);overflow-y:auto;padding:max(12px,var(--sit)) 16px max(16px,var(--sib));--acc:var(--green-55)}
 #pres[hidden]{display:none}#pres:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}#pres input[type=text]{flex:1;min-width:0;height:44px;border-radius:12px;background:var(--n-08);border:1px solid var(--line);color:var(--ink);padding:0 12px;font:600 15px var(--mono)}#scs[hidden]{display:none}#scs:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}#scs{--acc:var(--ink)}#scs input[type=range]{accent-color:var(--n-90)}#scs input[type=text]{flex:1;height:44px;border-radius:12px;background:var(--n-08);border:1px solid var(--line);color:var(--ink);padding:0 12px;font:600 15px var(--mono)}#mas[hidden]{display:none}#mas:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}#mas{--acc:var(--ink)}#mas input[type=range]{accent-color:var(--n-90)}#mded[hidden]{display:none}#mded:not([hidden]){animation:sheetUp .3s cubic-bezier(.2,.8,.2,1)}
-#mded input[type=range]{accent-color:var(--green-55)}#mded .seg button[aria-pressed=true]{background:var(--green-55);color:var(--n-05f)}
+#mded input[type=range]{accent-color:var(--cat-mod)}#mded .seg button[aria-pressed=true]{background:var(--cat-mod);color:var(--n-05f)}
 #mded .pk+.sh,#mded .sh.ss{margin-top:4px}#mded .sh.ss{color:var(--mute);font-size:11px}
 </style>
 <style>
@@ -2303,9 +2303,9 @@ function drawMods(c){if(view!=='main'||!S.mods.length)return;const T=ac?ac.curre
       if(!q)return;if(wd&&wd.mod&&wd.m_&&wd.mod.m===m&&wd.mod.id===id){const dx=wd.f.x-p.x,dy=wd.f.y-p.y,L=Math.hypot(dx,dy)||1,a={x:p.x+dx/L*32*Z,y:p.y+dy/L*32*Z};c.save();c.lineCap='round';c.strokeStyle=TK('--cat-mod');c.lineWidth=SW();c.beginPath();c.moveTo(a.x,a.y);c.lineTo(wd.f.x,wd.f.y);c.stroke();c.restore();plug(c,a,wd.f);return}
       const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,r0=30*Z,r1=qc?(typeof qr==='function'?qr(-dx/L,-dy/L):qr):16*Z;if(L<r0+r1+4)return;
       /* jacks: a ring in the modulator's colour on its edge, one in the target's colour on the target's edge; the dots take the wire's colour */
-      const A0={x:p.x+dx/L*r0,y:p.y+dy/L*r0},B0={x:q.x-dx/L*r1,y:q.y-dy/L*r1},dc=on?TK('--cat-mod'):TKA('--green-55',0.22);
+      const A0={x:p.x+dx/L*r0,y:p.y+dy/L*r0},B0={x:q.x-dx/L*r1,y:q.y-dy/L*r1},dc=on?TK('--cat-mod'):TKA('--cat-mod',0.3);
       c.save();c.lineCap='round';c.lineJoin='round';jackBase(c,A0,TK('--cat-mod'));if(qc)jackBase(c,B0,qc);
-      c.strokeStyle=TKA('--green-55',0.22);c.lineWidth=WW();c.beginPath();c.moveTo(A0.x,A0.y);c.lineTo(B0.x,B0.y);c.stroke();
+      /* the resting track under the moving wave: a faint copy of the modulator's colour */c.strokeStyle=TKA('--cat-mod',0.3);c.lineWidth=WW();c.beginPath();c.moveTo(A0.x,A0.y);c.lineTo(B0.x,B0.y);c.stroke();
       if(on){const sg=mp.amt<0?-1:1,A=13*Z,u0=r0/L,u1=1-r1/L;c.strokeStyle=TK('--cat-mod');c.lineWidth=WW();c.beginPath();
         for(let s_=0;s_<=1.0001;s_+=1/Math.max(24,Math.floor(L/3))){const u=u0+(u1-u0)*s_,v=modAt(m,T-s_*span)*sg,fade=Math.sin(Math.PI*s_)**.35,x=p.x+dx*u+nx*v*A*fade,y=p.y+dy*u+ny*v*A*fade;s_?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
       jackDot(c,A0,dc);if(qc)jackDot(c,B0,dc);c.restore()})})}
@@ -2819,7 +2819,7 @@ function wire(c,a,b,col,on,joint,curve,amp,mods,ra=0,rb=0,ca,cb){let k=curve?qc(
   if(flt){kf=flt.type==='highpass'?1.9:flt.type==='bandpass'?1.25:.35+flt.freq*.8;A*=flt.type==='lowpass'?.6+flt.freq*.4:.7}
   const eq=has('eq');if(eq)A*=Math.max(.4,1+(eq.lo+eq.mid+eq.hi)/40);const cmp=has('comp');if(cmp)A=Math.max(A*.8,6);
   const nW=Math.max(3,L/22)*kf;
-  c.globalAlpha=.35;c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(k.x,k.y,b.x,b.y);c.stroke();c.globalAlpha=1;
+  /* the resting track under the moving wave: a faint copy of the wave's own colour */c.globalAlpha=.3;c.strokeStyle=joint||col;c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(k.x,k.y,b.x,b.y);c.stroke();c.globalAlpha=1;
   c.strokeStyle=joint||col;c.beginPath();const step=has('crush')?7:2.5;
   for(let s=0;s<=L;s+=2.5){const u=s/L,e=cmp?Math.sqrt(Math.sin(Math.PI*u)):Math.sin(Math.PI*u),sq=has('crush')?Math.floor(s/step)*step:s;
     let w=Math.sin(sq/L*Math.PI*2*nW-ph)*(.55+.45*Math.sin(sq*.09-ph*.6));

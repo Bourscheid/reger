@@ -170,6 +170,7 @@ body.pal #fxtok{display:flex}#ptok{display:none;gap:6px;overflow-x:auto;max-widt
   <div class="bpm"><button id="bpmDown" aria-label="Slower">−</button><input id="bpm" type="number" min="20" max="300" inputmode="numeric" aria-label="Tempo in BPM"><button id="bpmUp" aria-label="Faster">+</button></div>
   <select id="quant" aria-label="Launch quantization"></select>
   <button id="pre" aria-label="Projects"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></button>
+  <button id="tidy" aria-label="Tidy: fit and arrange the table (hold to save this layout)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="7.8" r="1"/><circle cx="16.2" cy="12" r="1"/><circle cx="12" cy="16.2" r="1"/><circle cx="7.8" cy="12" r="1"/></svg></button>
   <button id="mix" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
   <button id="play" aria-label="Play"></button>
 </header>
@@ -681,7 +682,9 @@ body:not([data-view=main]) #scn{display:none}
 .scp.q{animation:blink .5s ease-in-out infinite alternate;border-color:var(--ink)}
 .scp.add{color:var(--mute);font-size:18px;border-style:dashed}
 </style>
-<style>#pre{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--n-07a);border:1px solid var(--line);color:var(--ink);margin-left:auto;margin-right:8px;flex:none}@media (orientation:landscape) and (max-height:700px){#pre{margin:0 0 8px}}</style>
+<style>#tidy{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--n-07a);border:1px solid var(--line);color:var(--ink);flex:none;transition:transform .2s}#tidy.hold{transform:scale(.9);background:var(--n-14)}body:not([data-view=main]) #tidy{display:none}
+/* Tidy sits right before Settings at the end of the top bar (the bottom of the side rail in landscape) */html body #top #tidy{order:9!important;margin:0 0 0 auto!important}html body #top #tidy~#mix{margin:0!important}@media (orientation:landscape) and (max-height:700px){html body #top #tidy{margin:auto 0 0!important}html body #top #tidy~#mix{margin:0!important}}
+#pre{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--n-07a);border:1px solid var(--line);color:var(--ink);margin-left:auto;margin-right:8px;flex:none}@media (orientation:landscape) and (max-height:700px){#pre{margin:0 0 8px}}</style>
 <style>
 #scn{gap:0}
 .scp{width:44px;min-width:44px;height:44px;padding:0;border-radius:0;justify-content:center;gap:0}
@@ -2414,13 +2417,13 @@ scbody.addEventListener('click',e=>{const b=e.target.closest('button'),s=scCur;i
 renderScenes();
 
 /* ---------- presets ---------- */
-const PKEY='reger.presets',PFIELDS=['nodes','fx','mods','scenes','bpm','quant','groove','ret','cz','pan','sceneOn'];
+const PKEY='reger.presets',PFIELDS=['nodes','fx','mods','scenes','bpm','quant','groove','ret','cz','pan','sceneOn','tidy'];
 let UP=[];try{UP=JSON.parse(localStorage.getItem(PKEY))||[]}catch(e){}
 const saveUP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(UP))}catch(e){toast('Not enough space to save presets')}};
 const capturePreset=()=>JSON.parse(JSON.stringify(Object.fromEntries(PFIELDS.map(k=>[k,S[k]]))));
 function loadPreset(D,name){if(playing)stop();if(view!=='main'){view='main';document.body.dataset.view='main';curNode=null;subsEl.innerHTML=''}
   ['#bed','#fxed','#mded','#mas','#mst','#scs'].forEach(q=>{const el=$(q);if(el)el.hidden=true});closePal();
-  const d=JSON.parse(JSON.stringify(D));S.nodes=d.nodes||[];S.fx=d.fx||[];S.mods=d.mods||[];S.scenes=d.scenes||[];S.bpm=d.bpm||124;S.quant=d.quant??32;S.groove=d.groove||S.groove;S.ret={...S.ret,...(d.ret||{})};if(conv){mkIR();retUpd()}S.sceneOn=d.sceneOn||null;
+  const d=JSON.parse(JSON.stringify(D));S.nodes=d.nodes||[];S.fx=d.fx||[];S.mods=d.mods||[];S.scenes=d.scenes||[];S.bpm=d.bpm||124;S.quant=d.quant??32;S.groove=d.groove||S.groove;S.ret={...S.ret,...(d.ret||{})};if(conv){mkIR();retUpd()}S.sceneOn=d.sceneOn||null;S.tidy=d.tidy||null;
   sceneOn=S.sceneOn;sceneQ=null;S.nodes.forEach(n=>{if(!n.bars)n.bars=4;if(!n.fx)n.fx=[];normN(n)});rebuildMidx();setBpm(S.bpm);$('#quant').value=String(S.quant);
   PX=(d.pan||{}).x||0;PY=(d.pan||{}).y||0;S.pan={x:PX,y:PY};Z=d.cz||1;setZ(Z);renderNodes();renderFx();renderMods();renderScenes();retUpd();schedSpatial();refreshUI();save()}
 const pre=$('#pre'),pres=$('#pres'),prebody=$('#prebody');
@@ -2765,6 +2768,56 @@ document.querySelectorAll('.lpc').forEach(g=>g.addEventListener('click',e=>{cons
 function setZ(z){const z0=Z;if(view==='kit'&&curNode){Z=Math.max(.5,Math.min(2.5,z));if(z0)KX*=Z/z0,KY*=Z/z0;curNode.kz=Z;curNode.kp={x:KX,y:KY}}else if(view==='main'){Z=Math.max(.5,Math.min(2.2,z));if(z0)PX*=Z/z0,PY*=Z/z0;S.cz=Z}else return;stage.style.setProperty('--z',Z);placeAll()}
 const ptrs=new Map();let pinch=null,panG=null;
 const setPan=(x,y)=>{if(view==='kit'&&curNode){KX=x;KY=y;curNode.kp={x,y}}else{PX=x;PY=y;S.pan={x:PX,y:PY}}placeAll()};
+/* ---------- tidy: arrange the table and zoom to fit ----------
+   Tap: every node, effect and modulator goes to its saved place (hold the button to save the current layout with the project), or, with nothing
+   saved, to the default layout: nodes around the master, each node's effects in order on the line between it and the master, modulators outside
+   near what they move. Things added since the save get default places. Then the zoom and pan fit it all in the space the toolbars leave free */
+function tidyDefault(){const L={nodes:{},fx:{},mods:{}},N=S.nodes,n=N.length,ang={},home={},ST=104,fr0=tidyFree(),a0=(fr0.r-fr0.l)>=(fr0.b-fr0.t)?Math.PI:-Math.PI/2;let out=90;
+  const base=n>1?Math.max(92,118/(2*Math.sin(Math.PI/n))):92;
+  N.forEach((nd,i)=>{const a=a0+i*2*Math.PI/Math.max(1,n),ch=chainOf(S.fx,nd.id,nd),k=ch.length;ang[nd.id]=a;
+    ch.forEach((f,j)=>{const r=base+(k-1-j)*ST;L.fx[f.id]={x:Math.cos(a)*r,y:Math.sin(a)*r};ang[f.id]=a});
+    const r=k?base+(k-1)*ST+112:Math.max(base,112);L.nodes[nd.id]={x:Math.cos(a)*r,y:Math.sin(a)*r};out=Math.max(out,r);
+    /* effects inside a node (its own chain) count as the node */(nd.fx||[]).forEach(f=>{home[f.id]=nd.id})});
+  /* a modulator sits beside what it moves, off the side of its chain; unmapped ones (or ones on the master) go beside the master */
+  const tgt=S.mods.map(m=>(m.maps||[]).map(mp=>mp.tg==='n'?mp.n:mp.tg==='f'?(ang[mp.f]!=null?mp.f:home[mp.f]):null).find(id=>id&&ang[id]!=null)),cnt={},seen={};tgt.forEach(t=>{if(t)cnt[t]=(cnt[t]||0)+1});
+  S.mods.forEach((m,i)=>{const t=tgt[i];
+    /* several on the same target sit side by side along its chain */
+    if(t){const P=L.fx[t]||L.nodes[t],a=ang[t],j=seen[t]=(seen[t]??-1)+1,o=(j-(cnt[t]-1)/2)*96;let nx=-Math.sin(a),ny=Math.cos(a);if(Math.abs(a0)>2?ny>0:nx<0){nx=-nx;ny=-ny}L.mods[m.id]={x:P.x+nx*112+Math.cos(a)*o,y:P.y+ny*112+Math.sin(a)*o}}
+    else{const a=a0+Math.PI/2;L.mods[m.id]={x:Math.cos(a)*120+i*.01,y:Math.sin(a)*120}}});
+  /* keep every shape clear of the others (modulators move, then anything still too close) */
+  const IT=[];for(const g of['nodes','fx','mods'])for(const id in L[g]){const o=g==='nodes'?N.find(x=>x.id===id):null;IT.push({p:L[g][id],r:g==='nodes'?(o&&o.type==='one'?36:40):30,mv:g==='mods'?2:g==='fx'?1:0})}
+  IT.push({p:{x:0,y:0},r:8,mv:-1});
+  for(let pass=0;pass<12;pass++){let moved=false;for(const A of IT){if(A.mv<0)continue;for(const B of IT){if(A===B||B.mv>A.mv)continue;const dx=A.p.x-B.p.x,dy=A.p.y-B.p.y,d=Math.hypot(dx,dy),min=A.r+B.r+34;
+      if(d<min){const ux=d>.5?dx/d:Math.cos(pass*2.4+A.r),uy=d>.5?dy/d:Math.sin(pass*2.4+A.r),k=min-d+.5;A.p.x+=ux*k;A.p.y+=uy*k;moved=true}}}if(!moved)break}
+  /* stretch along whichever side keeps the shape closest to the free area's proportions (only ever apart, never closer) */
+  let x0=0,y0=0,x1=0,y1=0;IT.forEach(({p,r})=>{x0=Math.min(x0,p.x-r);y0=Math.min(y0,p.y-r);x1=Math.max(x1,p.x+r);y1=Math.max(y1,p.y+r)});
+  const want=(fr0.r-fr0.l)/Math.max(1,fr0.b-fr0.t),have=(x1-x0)/Math.max(1,y1-y0),k=want/have,sx=k>1?Math.min(1.5,k):1,sy=k<1?Math.min(1.5,1/k):1;
+  for(const g of['nodes','fx','mods'])for(const id in L[g]){L[g][id].x*=sx;L[g][id].y*=sy}return L}
+function tidyFree(){const st=stage.getBoundingClientRect(),P=24;let l=P,t=P,r=W-P,b=H-P;
+  const sc=$('#scn'),tr=$('#tray');if(sc&&sc.offsetWidth){const q=sc.getBoundingClientRect();if(q.width>q.height)t=Math.max(t,q.bottom-st.top+14);else l=Math.max(l,q.right-st.left+14)}
+  if(tr&&tr.offsetWidth){const q=tr.getBoundingClientRect();if(q.left-st.left>W*.6)r=Math.min(r,q.left-st.left-14);else if(q.top-st.top>H*.6)b=Math.min(b,q.bottom-st.top-q.height-14)}return{l,t,r,b}}
+function tidyTarget(){const D=tidyDefault(),U=S.tidy||{},T={nodes:{},fx:{},mods:{}},fresh=[];
+  for(const[g,list]of[['nodes',S.nodes],['fx',S.fx],['mods',S.mods]])list.forEach(o=>{const u=U[g]&&U[g][o.id];if(u)T[g][o.id]={x:u.x,y:u.y};else{T[g][o.id]=D[g][o.id]||{x:o.x,y:o.y};if(S.tidy)fresh.push([g,o])}});return{T,fresh}}
+let tidyRaf=0;
+function tidy(){if(view!=='main'||zBusy)return;cancelAnimationFrame(tidyRaf);const{T,fresh}=tidyTarget(),from={},items=[];
+  for(const[g,list]of[['nodes',S.nodes],['fx',S.fx],['mods',S.mods]])list.forEach(o=>{items.push([o,{x:o.x,y:o.y},T[g][o.id]])});
+  /* things added since the save: placed at their default spot, then nudged clear of the rest */
+  const keep=items.map(([o])=>({x:o.x,y:o.y}));items.forEach(([o,,t])=>{o.x=t.x;o.y=t.y});
+  fresh.forEach(([g,o])=>{spaceOut(o,g==='nodes'?(o.type==='one'?36:40):30,g==='nodes'?pos:fxXY);const it=items.find(i=>i[0]===o);it[2]={x:o.x,y:o.y}});
+  /* fit: the bounding box of everything, with each shape's size, in table units */
+  let x0=-10,y0=-10,x1=10,y1=10;items.forEach(([o,,t])=>{const r=S.nodes.includes(o)?52:36;x0=Math.min(x0,t.x-r);y0=Math.min(y0,t.y-r);x1=Math.max(x1,t.x+r);y1=Math.max(y1,t.y+r)});
+  const fr=tidyFree(),z=Math.max(.5,Math.min(1.4,Math.min((fr.r-fr.l)/(x1-x0),(fr.b-fr.t)/(y1-y0)))),px=(fr.l+fr.r)/2-W/2-(x0+x1)/2*z,py=(fr.t+fr.b)/2-H/2-(y0+y1)/2*z;
+  items.forEach(([o],i)=>{o.x=keep[i].x;o.y=keep[i].y});
+  const z0=Z,p0x=PX,p0y=PY,t0=performance.now(),D=RM?0:480,ease=u=>1-Math.pow(1-u,3);
+  const step=now=>{const u=D?Math.min(1,(now-t0)/D):1,e=ease(u);items.forEach(([o,a,b])=>{o.x=a.x+(b.x-a.x)*e;o.y=a.y+(b.y-a.y)*e});
+    Z=z0+(z-z0)*e;PX=p0x+(px-p0x)*e;PY=p0y+(py-p0y)*e;S.cz=Z;S.pan={x:PX,y:PY};stage.style.setProperty('--z',Z);placeAll();
+    if(u<1)tidyRaf=requestAnimationFrame(step);else{tidyRaf=0;save()}};tidyRaf=requestAnimationFrame(step)}
+function tidySave(){if(view!=='main')return;const m=o=>({x:+o.x.toFixed(2),y:+o.y.toFixed(2)}),M=L=>Object.fromEntries(L.map(o=>[o.id,m(o)]));
+  S.tidy={nodes:M(S.nodes),fx:M(S.fx),mods:M(S.mods)};save();buzz();toast('Layout saved: Tidy now puts things back here')}
+{const b=$('#tidy');let lp=0,held=false;
+  b.addEventListener('pointerdown',e=>{held=false;b.classList.add('hold');clearTimeout(lp);lp=setTimeout(()=>{lp=0;held=true;b.classList.remove('hold');tidySave()},650)});
+  const up=()=>{b.classList.remove('hold');if(lp){clearTimeout(lp);lp=0}};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{up();held=true});b.addEventListener('pointerleave',()=>{if(lp){up();held=true}});
+  b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('click',()=>{if(held){held=false;return}tidy()})}
 /* drag empty canvas to move around */
 stage.addEventListener('pointerdown',e=>{if(e.target!==cv||(view!=='main'&&view!=='kit')||mapM||ptrs.size>1)return;const k=view==='kit';panG={id:e.pointerId,sx:e.clientX,sy:e.clientY,px:k?KX:PX,py:k?KY:PY,m:false}});
 stage.addEventListener('pointermove',e=>{if(!panG||e.pointerId!==panG.id||pinch)return;const dx=e.clientX-panG.sx,dy=e.clientY-panG.sy;if(!panG.m&&Math.hypot(dx,dy)<8)return;panG.m=true;setPan(panG.px+dx,panG.py+dy)});

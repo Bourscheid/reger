@@ -11,8 +11,8 @@
 #ctl .pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#ctl .pad{aspect-ratio:1.15;border-radius:12px;border:1px solid var(--n-25b);background:linear-gradient(var(--n-15a),var(--n-10d));color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;touch-action:none;transition:background .1s}
 #ctl .pad em{font:500 10px var(--mono);font-style:normal;color:var(--mute)}#ctl .pad b{font:600 13px var(--mono)}#ctl .pad.dim{opacity:.55}#ctl .pad.off{opacity:.2}#ctl .pad.hit,#ctl .pad:active{background:var(--orange-62);border-color:var(--orange-62);color:var(--n-00)}#ctl .pad.hit em{color:var(--n-00)}
 #ctl .keys{position:relative;height:clamp(120px,24vh,190px);touch-action:none;user-select:none;-webkit-user-select:none}
-#ctl .wk{position:absolute;top:0;bottom:0;border:1px solid var(--n-05i);border-radius:0 0 7px 7px;background:var(--n-90);padding:0;display:flex;align-items:flex-end;justify-content:center}#ctl .wk em{font:500 9px var(--mono);font-style:normal;color:var(--n-33);margin-bottom:6px}
-#ctl .bk{position:absolute;top:0;height:60%;z-index:2;border-radius:0 0 5px 5px;background:var(--n-07d);border:1px solid var(--n-00);padding:0}#ctl .wk.dn{background:var(--orange-75)}#ctl .bk.dn{background:var(--orange-62)}#ctl .wk.out{background:var(--n-48a)}#ctl .bk.out{background:var(--n-16c)}
+#ctl .wk{position:absolute;top:0;bottom:0;border:1px solid var(--kwb);border-radius:0 0 7px 7px;background:var(--kw);padding:0;display:flex;align-items:flex-end;justify-content:center}#ctl .wk em{font:500 9px var(--mono);font-style:normal;color:var(--n-33);margin-bottom:6px}
+#ctl .bk{position:absolute;top:0;height:60%;z-index:2;border-radius:0 0 5px 5px;background:var(--kbk);border:1px solid var(--kbb);padding:0}#ctl .wk.dn{background:var(--orange-75)}#ctl .bk.dn{background:var(--orange-62)}#ctl .wk.out{background:var(--kwo)}#ctl .bk.out{background:var(--kbo)}
 #ctl .cbar{z-index:36}#ctl .crec i{width:16px;height:16px;border-radius:50%;background:var(--red-59);display:block;opacity:.8}#ctl .crec.on{background:var(--red-59);border-color:var(--red-59)}#ctl .crec.on i{background:var(--n-100);animation:recb 1s infinite}@keyframes recb{50%{opacity:.35}}
 #ctl .csheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}#ctl .csheet[hidden]{display:none}#ctl .csbg{position:absolute;inset:0;background:color-mix(in srgb,var(--shade) 60%,transparent)}
 #ctl .cspn{position:relative;width:min(560px,100%);max-height:80vh;overflow-y:auto;background:var(--n-08);border:1px solid var(--n-19);border-bottom:0;border-radius:22px 22px 0 0;padding:18px 16px max(16px,var(--sib));display:flex;flex-direction:column;gap:10px}
@@ -29,7 +29,7 @@
 #ctl .cgear{width:48px;height:48px;border-radius:50%;border:1px solid var(--n-19);background:var(--n-12a);color:var(--ink);display:grid;place-items:center;padding:0;flex:none}
 #ctl .chd .coctb{display:flex;gap:4px;margin-left:auto}#ctl .chd .coctb button{width:36px;height:32px;border-radius:9px;border:1px solid var(--n-19);background:var(--n-12a);color:var(--ink);font:500 18px var(--mono);padding:0}
 #ctl .keysw{display:flex;flex-direction:column;gap:10px}#ctl .keys:empty{display:none}
-#ctl .wk em{font:500 10px var(--mono);font-style:normal;color:var(--n-41);margin-bottom:6px}#ctl .bk{display:flex;align-items:flex-end;justify-content:center}#ctl .bk em{font:500 8.5px var(--mono);font-style:normal;color:var(--n-59);margin-bottom:5px}
+#ctl .wk em{font:500 10px var(--mono);font-style:normal;color:var(--kwt);margin-bottom:6px}#ctl .bk{display:flex;align-items:flex-end;justify-content:center}#ctl .bk em{font:500 8.5px var(--mono);font-style:normal;color:var(--kbt);margin-bottom:5px}
 #ctl .ctabs{margin-left:auto}
 #ctl[data-lay=split] .ctabs{display:none}
 #ctl[data-lay=one] .csec{display:none}#ctl[data-lay=one][data-tab=knobs] .ck,#ctl[data-lay=one][data-tab=pads] .cp,#ctl[data-lay=one][data-tab=keys] .cky{display:flex;flex:1;min-height:0}
@@ -51,7 +51,11 @@
 #ctl .chl{width:36px;height:32px;padding:0;border-radius:9px;border:1px solid var(--n-19);background:var(--n-12a);color:var(--ink);display:grid;place-items:center}#ctl .chl[aria-pressed=true]{background:var(--amber-56);border-color:var(--amber-56);color:var(--n-00)}
 #ctl .wk.hls:not(.dn){background:var(--amber-72)}#ctl .bk.hls:not(.dn){background:var(--amber-39)}
 #ctl .wk.hlr:not(.dn){background:var(--green-62)}#ctl .bk.hlr:not(.dn){background:var(--green-37)}
-#ctl .wk.hls em,#ctl .wk.hlr em{color:var(--n-00)}#ctl .bk.hls em,#ctl .bk.hlr em{color:var(--n-100)}
+#ctl .wk.hls em,#ctl .wk.hlr em{color:var(--kbk)}#ctl .bk.hls em,#ctl .bk.hlr em{color:var(--kw)}
 #ctl .chlf{display:grid;grid-template-columns:1fr 2fr;gap:10px}#ctl .chlf label{display:flex;flex-direction:column;gap:6px;min-width:0}#ctl .chlf span{font:500 11px var(--mono);color:var(--mute)}
 #ctl .chlf select{height:44px;border-radius:12px;border:1px solid var(--n-19);background:var(--n-12a);color:var(--ink);font:500 14px var(--mono);padding:0 10px;min-width:0}
 #ctl .chlk{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 6px 0 0}#ctl .chlk.g{background:var(--green-62)}#ctl .chlk.a{background:var(--amber-72);margin-left:12px}
+
+/* piano keys never invert: white keys stay bright and black keys dark in both modes (light mode flips the neutral scale, so it takes the other end) */
+#ctl{--kw:var(--n-90);--kwb:var(--n-05i);--kwt:var(--n-41);--kwo:var(--n-48a);--kbk:var(--n-07d);--kbb:var(--n-00);--kbt:var(--n-59);--kbo:var(--n-16c)}
+html[data-mode=light] #ctl{--kw:var(--n-07d);--kwb:var(--n-45);--kwt:var(--n-59);--kwo:var(--n-26);--kbk:var(--n-90);--kbb:var(--n-100);--kbt:var(--n-41);--kbo:var(--n-57)}

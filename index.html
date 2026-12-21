@@ -2579,7 +2579,7 @@ stage.addEventListener('pointerup',e=>{if(!bgp)return;const mv=Math.hypot(e.clie
   const zone=document.createElement('div');zone.id='libzone';zone.setAttribute('aria-hidden','true');document.body.append(zone);
   const zoneAt=(x,y)=>{const e=[['l',x/innerWidth],['r',1-x/innerWidth],['t',y/innerHeight],['b',1-y/innerHeight]];e.sort((a,b)=>a[1]-b[1]);return e[0][0]};
   let gm=null;grip.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{grip.setPointerCapture(e.pointerId)}catch(_){}gm={x:e.clientX,y:e.clientY,m:false}});
-  grip.addEventListener('pointermove',e=>{if(!gm)return;const dx=e.clientX-gm.x,dy=e.clientY-gm.y;if(!gm.m&&Math.hypot(dx,dy)<6)return;if(!gm.m){gm.m=true;document.body.classList.add('libmv')}
+  grip.addEventListener('pointermove',e=>{if(!gm)return;const dx=e.clientX-gm.x,dy=e.clientY-gm.y;if(!gm.m&&Math.hypot(dx,dy)<6)return;if(!gm.m){gm.m=true;document.body.classList.add('libmv');/* moving the sheet shows the six categories */closePal();closeIPal();[$('#tokens'),fxtok,ptok].forEach(x=>{x.scrollLeft=0;x.scrollTop=0})}
     lib.style.transform=`translate(${dx}px,${dy}px)`;zone.dataset.d=zoneAt(e.clientX,e.clientY)});
   const gEnd2=e=>{if(!gm)return;const g=gm;gm=null;if(!g.m)return;const d=e.type==='pointerup'?zoneAt(e.clientX,e.clientY):LD();document.body.classList.remove('libmv');lib.style.transform='';
     if(d!==LD()){document.body.dataset.libdock=d;try{localStorage.setItem('reger.libdock',d)}catch(_){}placeLib();buzz()}};

@@ -2884,13 +2884,17 @@ function qp(a,k,b,t){const u=1-t;return{x:u*u*a.x+2*u*t*k.x+t*t*b.x,y:u*u*a.y+2*
 /* the sag fades out on short wires, so a short hop is nearly straight */
 function wcurve(a,b){const L=Math.hypot(b.x-a.x,b.y-a.y),f=Math.max(0,Math.min(1,(L-30*Z)/(170*Z)));return{x:(a.x+b.x)/2,y:(a.y+b.y)/2+Math.min(L*.2,80*Z)*f}}
 function wDist(p,a,b){const k=wcurve(a,b);let d=1e9,q=a;for(let i=1;i<=16;i++){const r=qp(a,k,b,i/16);d=Math.min(d,segDist(p,q,r));q=r}return d}
-/* a jack: a ring in the colour of the shape it sits on (its rim in tinted themes), centred on the shape's edge and drawn under the wire;
-   the wire, as thick as the centre dot, runs into that dot, which takes the wire's colour */
+/* a jack: a solid disc in the colour of the shape it sits on (its rim in tinted themes), centred on the shape's edge so it joins the outline,
+   with a dark socket hole; the wire runs into the hole and ends there in a round dot in the wire's colour, a little narrower than the hole */
 const JDOT=1.6,WW=()=>JDOT*2*Z;
 function jackRim(col){if(document.documentElement.dataset.tiles!=='tint')return col;const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(col);if(!m)return col;
   const a=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rim'))/100||.42,bg=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(TK('--n-04'));
   return'#'+[1,2,3].map(i=>Math.round(parseInt(m[i],16)*a+(bg?parseInt(bg[i],16):0)*(1-a)).toString(16).padStart(2,'0')).join('')}
-function jackBase(c,p,col){const r=4.5*Z;c.save();c.setLineDash([]);c.lineWidth=SW();c.fillStyle=TK('--n-04');c.strokeStyle=jackRim(col);c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();c.stroke();c.restore()}
+/* the socket's hole: the page's ground with a touch of the jack's colour, like the inside of a node */
+function jackHole(col){const m=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(col),bg=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(TK('--n-04'));if(!m||!bg)return TK('--n-04');
+  return'#'+[1,2,3].map(i=>Math.round(parseInt(m[i],16)*.16+parseInt(bg[i],16)*.84).toString(16).padStart(2,'0')).join('')}
+function jackBase(c,p,col){const r=JDOT*3.5*Z,h=JDOT*1.7*Z,rim=jackRim(col);c.save();c.setLineDash([]);c.globalAlpha=1;c.fillStyle=rim;c.beginPath();c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();
+  c.fillStyle=jackHole(rim);c.beginPath();c.arc(p.x,p.y,h,0,Math.PI*2);c.fill();c.restore()}
 function jackDot(c,p,col){c.save();c.globalAlpha=1;c.fillStyle=col;c.beginPath();c.arc(p.x,p.y,JDOT*Z,0,Math.PI*2);c.fill();c.restore()}
 function wire(c,a,b,col,on,joint,curve,amp,mods,ra=0,rb=0,ca,cb){let k=curve?qc(a,b):wcurve(a,b);
   /* ra / rb: a radius, or a function of the direction (a rounded square's edge) */

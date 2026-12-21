@@ -2798,9 +2798,9 @@ function meter(c,p,r,frac,col,hot){c.save();c.lineWidth=3;c.lineCap='round';
   if(frac>0){c.strokeStyle=col;c.globalAlpha=hot?1:.55;if(GLOW&&!RM){c.shadowColor=col;c.shadowBlur=hot?16:6}c.beginPath();c.arc(p.x,p.y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,frac));c.stroke()}c.restore()}
 /* a group's loop ring follows its rounded-square shape, its corners concentric with the node's (26% of a 72px node, plus the gap): one segment per bar along the outline, starting at the top centre */
 function boxPath(c,p,h,rr){c.beginPath();c.moveTo(p.x,p.y-h);c.lineTo(p.x+h-rr,p.y-h);c.arc(p.x+h-rr,p.y-h+rr,rr,-Math.PI/2,0);c.lineTo(p.x+h,p.y+h-rr);c.arc(p.x+h-rr,p.y+h-rr,rr,0,Math.PI/2);c.lineTo(p.x-h+rr,p.y+h);c.arc(p.x-h+rr,p.y+h-rr,rr,Math.PI/2,Math.PI);c.lineTo(p.x-h,p.y-h+rr);c.arc(p.x-h+rr,p.y-h+rr,rr,Math.PI,Math.PI*1.5);c.closePath()}
-function segBox(c,p,r,B,cb,col,hot){c.save();c.lineWidth=4;c.lineCap='butt';const h=r*.96,cc=r*36/46,rr=Math.min(h,.26*2*cc+(h-cc)),L=8*h-8*rr+2*Math.PI*rr,g=L/B,gap=B>1?Math.min(r*.14,g*.2):0;
+function segBox(c,p,r,B,cb,col,hot){c.save();c.lineWidth=SW();c.lineCap='butt';const h=r*.96,cc=r*36/46,rr=Math.min(h,.26*2*cc+(h-cc)),L=8*h-8*rr+2*Math.PI*rr,g=L/B,gap=B>1?Math.min(r*.14,g*.2):0;
   for(let i=0;i<B;i++){c.strokeStyle=i===cb?(hot?TK('--n-100'):col):TKA('--n-100',0.17);c.setLineDash([0,i*g+gap/2,g-gap,L]);boxPath(c,p,h,rr);c.stroke()}c.restore()}
-function segRing(c,p,r,B,cb,col,hot,box){if(box)return segBox(c,p,r,B,cb,col,hot);c.save();c.lineWidth=4;c.lineCap='butt';const g=Math.PI*2/B,gap=B>1?Math.min(.14,g*.2):0;for(let i=0;i<B;i++){const a0=-Math.PI/2+i*g+gap/2;c.strokeStyle=i===cb?(hot?TK('--n-100'):col):TKA('--n-100',0.17);c.beginPath();c.arc(p.x,p.y,r,a0,a0+g-gap);c.stroke()}c.restore()}
+function segRing(c,p,r,B,cb,col,hot,box){if(box)return segBox(c,p,r,B,cb,col,hot);c.save();c.lineWidth=SW();c.lineCap='butt';const g=Math.PI*2/B,gap=B>1?Math.min(.14,g*.2):0;for(let i=0;i<B;i++){const a0=-Math.PI/2+i*g+gap/2;c.strokeStyle=i===cb?(hot?TK('--n-100'):col):TKA('--n-100',0.17);c.beginPath();c.arc(p.x,p.y,r,a0,a0+g-gap);c.stroke()}c.restore()}
 function draw(prog){draw0(prog)}
 function draw0(prog,KC){
   const c=cx2,X=CX(),Y=CY(),M={x:X,y:Y},now=performance.now();c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);pfDraw(c,X,Y,now);

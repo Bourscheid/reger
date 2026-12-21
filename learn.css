@@ -359,3 +359,6 @@ body.lxsim #ctl .cbody{padding:calc(200px + var(--sit)) 12px calc(92px + var(--s
 #lrs,#lcm,#ltsc,#lrs *,#lcm *,#ltsc *{scrollbar-width:none}
 #lrs::-webkit-scrollbar,#lcm::-webkit-scrollbar,#ltsc::-webkit-scrollbar,#lrs *::-webkit-scrollbar,#lcm *::-webkit-scrollbar,#ltsc *::-webkit-scrollbar{display:none;width:0;height:0}
 #lcm,#ltsc,#lrs{overflow-x:hidden}
+
+/* lesson circles and steps are flat colour, no halftone texture (like the table's nodes) */
+#lrs,#lrn,#lcm,#ltsc{--ht:none}
